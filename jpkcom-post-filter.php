@@ -3,15 +3,15 @@
 Plugin Name: JPKCom Post Filter
 Plugin URI: https://github.com/JPKCom/jpkcom-post-filter
 Description: Faceted navigation and filtering for Posts, Pages and Custom Post Types via WordPress taxonomies. Supports SEO-friendly URLs, AJAX filtering with history.pushState, and No-JS fallback.
-Version: 1.7.2
+Version: 1.7.3
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com/
 Contributors: JPKCom
 Tags: Taxonomy, Tags, Filters, Facets, Navigation
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: jpkcom-post-filter
@@ -33,7 +33,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 1.0.0
  */
 if ( ! defined( 'JPKCOM_POSTFILTER_VERSION' ) ) {
-    define( 'JPKCOM_POSTFILTER_VERSION', '1.7.2' );
+    define( 'JPKCOM_POSTFILTER_VERSION', '1.7.3' );
 }
 
 if ( ! defined( 'JPKCOM_POSTFILTER_BASENAME' ) ) {
@@ -80,6 +80,7 @@ $jpkcom_postfilter_includes = [
     'includes/cache-manager.php',
     'includes/settings.php',
     'includes/template-loader.php',
+    'includes/rewrite-lifecycle.php',
     'includes/taxonomies.php',
     'includes/url-policy.php',
     'includes/url-routing.php',
@@ -160,9 +161,15 @@ add_action( 'plugins_loaded', 'jpkcom_postfilter_textdomain' );
 /**
  * Plugin activation hook
  *
- * Sets up rewrite rules and settings cache directory on activation.
+ * Sets up the settings cache directory and has the next request flush the
+ * rewrite rules. Not inline: WordPress includes a plugin to activate it after
+ * `init`, where the filter routes are added, so an inline flush wrote the
+ * rules without them (1.7.2 and earlier: every filter URL answered 404 after
+ * an activation until the permalinks were saved; see
+ * `includes/rewrite-lifecycle.php`).
  *
  * @since 1.0.0
+ * @since 1.7.3 The flush runs on the next request (init, priority 999).
  * @return void
  */
 function jpkcom_postfilter_activate(): void {
@@ -170,8 +177,8 @@ function jpkcom_postfilter_activate(): void {
     if ( function_exists( 'jpkcom_postfilter_ensure_settings_dir' ) ) {
         jpkcom_postfilter_ensure_settings_dir();
     }
-    // Flush rewrite rules after activation
-    flush_rewrite_rules();
+    // Flush on the next request, once every filter route is registered.
+    jpkcom_postfilter_schedule_rewrite_flush();
 
     // 1.6.0: a managed .htaccess block left from an earlier installation is
     // synced (option still set) or removed (option gone). Nothing is set up.
@@ -186,16 +193,23 @@ register_activation_hook( __FILE__, 'jpkcom_postfilter_activate' );
 /**
  * Plugin deactivation hook
  *
- * Flushes rewrite rules on deactivation. Since 1.6.0 it also removes the
- * managed .htaccess block and its option: with the plugin gone, a server rule
- * built from its settings would only be in the way.
+ * Takes the plugin's own routes and custom taxonomies out of the rewrite
+ * rules, then flushes. Up to 1.7.2 it flushed while they were still
+ * registered in this request, so they stayed in the database after the
+ * deactivation. Since 1.6.0 it also removes the managed .htaccess block and
+ * its option: with the plugin gone, a server rule built from its settings
+ * would only be in the way.
  *
  * @since 1.0.0
+ * @since 1.7.3 Removes its own rewrite rules before the flush.
  * @return void
  */
 function jpkcom_postfilter_deactivate(): void {
     if ( function_exists( 'jpkcom_postfilter_htaccess_deactivate' ) ) {
         jpkcom_postfilter_htaccess_deactivate();
+    }
+    if ( isset( $GLOBALS['wp_rewrite'] ) && is_object( $GLOBALS['wp_rewrite'] ) ) {
+        jpkcom_postfilter_remove_own_rewrites( $GLOBALS['wp_rewrite'] );
     }
     flush_rewrite_rules();
 }
@@ -238,6 +252,18 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
     }
 
     flush_rewrite_rules();
+
+    // 1.7.3: the flush above only runs on `wp_loaded`, and the marker below is
+    // written before that, so a request that started in between saw the new
+    // marker with the old rules. The flag makes every such request flush too
+    // until the rules are written (jpkcom_postfilter_clear_rewrite_flush());
+    // set before the marker, so a request that sees the marker sees the flag.
+    // The reset is hooked here too, not only through the flag: parallel
+    // requests that all saw the old marker all set it, and for all but the
+    // first core's update_option() finds no changed row and leaves their
+    // option cache on '0', so their init-999 handler would not hook it.
+    jpkcom_postfilter_schedule_rewrite_flush();
+    add_action( 'wp_loaded', 'jpkcom_postfilter_clear_rewrite_flush', PHP_INT_MAX );
 
     // 1.6.0: a new version may build other rules from the same settings.
     if ( function_exists( 'jpkcom_postfilter_htaccess_lifecycle' ) ) {

@@ -1806,7 +1806,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <td>
                                     <input type="text"
                                         name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][taxonomy]"
-                                        value="<?php echo esc_attr( $group['taxonomy'] ); ?>"
+                                        value="<?php echo esc_attr( (string) ( $group['taxonomy'] ?? '' ) ); ?>"
                                         class="regular-text"
                                         required
                                         <?php echo empty( $group['custom'] ) ? 'disabled' : ''; ?>>
@@ -1819,7 +1819,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                     <select name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][taxonomy]"
                                             <?php echo ! empty( $group['custom'] ) ? 'disabled' : ''; ?>>
                                         <?php foreach ( $all_taxonomies as $tax ) : ?>
-                                            <option value="<?php echo esc_attr( $tax->name ); ?>" <?php selected( $group['taxonomy'], $tax->name ); ?>>
+                                            <option value="<?php echo esc_attr( $tax->name ); ?>" <?php selected( (string) ( $group['taxonomy'] ?? '' ), $tax->name ); ?>>
                                                 <?php echo esc_html( $tax->labels->singular_name ?? $tax->name ); ?>
                                                 (<?php echo esc_html( $tax->name ); ?>)
                                             </option>
@@ -1833,7 +1833,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <td>
                                     <input type="text"
                                         name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][slug]"
-                                        value="<?php echo esc_attr( $group['slug'] ); ?>"
+                                        value="<?php echo esc_attr( (string) ( $group['slug'] ?? '' ) ); ?>"
                                         class="regular-text">
                                     <p class="description"><?php esc_html_e( 'URL rewrite slug for this custom taxonomy (e.g. "my-topics"). Defaults to the taxonomy name if left empty.', 'jpkcom-post-filter' ); ?></p>
                                 </td>
@@ -1928,7 +1928,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <td>
                                     <input type="text"
                                         name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][label]"
-                                        value="<?php echo esc_attr( $group['label'] ); ?>"
+                                        value="<?php echo esc_attr( (string) ( $group['label'] ?? '' ) ); ?>"
                                         class="regular-text">
                                     <p class="description"><?php esc_html_e( 'Shown in the filter bar and (for custom taxonomies) in the WordPress backend.', 'jpkcom-post-filter' ); ?></p>
                                 </td>
@@ -1938,7 +1938,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <td>
                                     <input type="number"
                                         name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][order]"
-                                        value="<?php echo esc_attr( (string) $group['order'] ); ?>"
+                                        value="<?php echo esc_attr( (string) ( $group['order'] ?? $index ) ); ?>"
                                         min="0" class="small-text">
                                 </td>
                             </tr>

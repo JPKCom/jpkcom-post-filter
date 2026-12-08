@@ -133,4 +133,33 @@ $GLOBALS['__active_filters'] = [];
 $r                          = robots_for( [] );
 chk( 'non-filter request is untouched', empty( $r['noindex'] ) );
 
+// ---------------------------------------------------------------------------
+// 1.7.3: a stored filter group may lack keys (written past the sanitizer, e.g.
+// direct SQL or an option written by another tool). Measured on WordPress
+// 7.2-RC6: the Filter Groups page emitted "Undefined array key" for `slug` and
+// `order`. Every read of these two keys from a group must carry a default.
+
+$jpkpf_group_reads = [];
+foreach ( [ 'includes', 'templates', 'debug-templates' ] as $jpkpf_dir ) {
+	$jpkpf_it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/' . $jpkpf_dir, FilesystemIterator::SKIP_DOTS ) );
+	foreach ( $jpkpf_it as $jpkpf_file ) {
+		if ( ! str_ends_with( $jpkpf_file->getPathname(), '.php' ) ) {
+			continue;
+		}
+		foreach ( file( $jpkpf_file->getPathname() ) as $jpkpf_no => $jpkpf_line ) {
+			// $group / $g / $a / $b are the group arrays; a read must be followed by ?? or sit in isset().
+			if ( preg_match_all( '/\$(?:group|g)\[\s*\'(slug|order)\'\s*\](?!\s*\?\?)/', $jpkpf_line, $jpkpf_m, PREG_OFFSET_CAPTURE ) ) {
+				foreach ( $jpkpf_m[0] as $jpkpf_hit ) {
+					$jpkpf_before = substr( $jpkpf_line, 0, (int) $jpkpf_hit[1] );
+					if ( preg_match( '/isset\(\s*$/', $jpkpf_before ) || str_contains( $jpkpf_line, '=> sanitize_key( (string) ( $group' ) ) {
+						continue;
+					}
+					$jpkpf_group_reads[] = basename( $jpkpf_file->getPathname() ) . ':' . ( $jpkpf_no + 1 );
+				}
+			}
+		}
+	}
+}
+chk( 'every read of a group\'s slug / order has a default (1.7.3)', [] === $jpkpf_group_reads, implode( ', ', $jpkpf_group_reads ) );
+
 exit( summary() );

@@ -494,6 +494,56 @@ that changes rewrite rules would ship rules that never reach the database.
 `jpkcom_postfilter_rewrite_version` against the plugin version on `init`
 (priority 99) and flushes once.
 
+### Rewrite rules on activation and deactivation (since 1.7.3)
+
+`includes/rewrite-lifecycle.php`. **The activation hook must not flush.** WordPress includes a plugin
+to activate it long after `init` has run, so the filter routes (`url-routing.php`) and the filter
+groups' taxonomies (`taxonomies.php`), both added on `init`, do not exist in that request, and an
+inline `flush_rewrite_rules()` wrote the rules without them. Measured on 7.2-RC6 with WP-CLI 2.12 and
+3.0.1: 6 filter rules before `wp plugin activate`, 0 after, every filter URL a 404 until the
+permalinks were saved by hand; nothing else repaired it, because the version marker of the update
+flush above does not change on a re-activation. Not new in 7.2 - every version up to 1.7.2 did this.
+
+- **Activation** calls `jpkcom_postfilter_schedule_rewrite_flush()`: it sets the autoloaded option
+  `jpkcom_postfilter_flush_rewrite` to `'1'`, and the `init` priority 999 handler in
+  `taxonomies.php` (which already existed for settings saves) flushes once on the next request,
+  after every route and taxonomy is registered.
+- **Deactivation** had the opposite fault: it flushed while the plugin's own rules were still
+  registered in that request, so they stayed in the database. It now calls
+  `jpkcom_postfilter_remove_own_rewrites( $GLOBALS['wp_rewrite'] )` first, which removes every
+  `extra_rules_top` rule whose query names a `jpkcom_filter_` var (filter, page and fragment routes)
+  and unregisters the taxonomies `taxonomies.php` recorded through
+  `jpkcom_postfilter_note_own_taxonomy()` in this request - only those it registered itself: a filter
+  group may point at a taxonomy of another plugin or the theme, and that one stays.
+- Tests: `tests/test-rewrite-lifecycle.php` (red against 1.7.2). Measured after the fix on 7.2-RC6,
+  with WP-CLI 3.0.1 and 2.12 alike: deactivate → 0 `jpkcom_filter_` rules in `rewrite_rules`, filter
+  URL 404; activate → still 0 rules, flag `1`; the first request → 200, 6 rules, flag `0`. (Only
+  the filter rules were counted; the taxonomy part is covered by the test, the posts instance's groups
+  use core taxonomies.)
+- **Parallel requests (1.7.3).** Sequential tests were green; four requests fired in parallel right
+  after the activation were not (for the same pattern in `jpkcom-acf-references`: 31 of 40 → 404).
+  Two causes, both fixed for every flush path that runs during `init`:
+  1. `flush_rewrite_rules()` during `init` only **schedules** the rebuild for `wp_loaded`
+     (`WP_Rewrite::flush_rules()`). The `init` 999 handler reset the flag before that (since 1.0.0),
+     so every request started in between saw `'0'` together with the old rules. The flag now stays
+     `'1'` until `jpkcom_postfilter_clear_rewrite_flush()` resets it on `wp_loaded` at `PHP_INT_MAX`;
+     until then each such request flushes too.
+  2. **Core quirk:** when a parallel request has already written the same rules, MySQL reports 0
+     *changed* rows, `update_option()` returns `false` before it updates this request's option
+     cache, and `WP::parse_request()` reads the rules back through `get_option()`: the old ones.
+     Measured with an instrumented request: 6 filter rules in memory at `wp_loaded`,
+     `update_option_rewrite_rules` never fired, 0 at `parse_request`. The reset therefore first
+     compares `get_option( 'rewrite_rules' )` with `$wp_rewrite->rules` and, when they differ, drops
+     the `alloptions` and `rewrite_rules` cache entries, so they reload from the database, which
+     holds the new rules.
+  The version-change flush (`jpkcom_postfilter_maybe_flush_rewrites()`, `init` 99) had the same
+  window since 1.2.0: a parallel request saw the new marker with the old rules. It now sets the flag
+  before the marker **and** hooks the reset itself - only through the flag was not enough, because
+  every parallel request that saw the old marker sets it, and for all but the first quirk 2 left the
+  cache on `'0'`. Measured on 7.2-RC6 after the fix: activation 0 of 40 parallel first requests 404;
+  a simulated update (filter rules removed, marker set back to 1.7.2) 0 of 36 (2-3 of 6 per cycle
+  with only the flag).
+
 ### Verified on a live installation
 
 Measured 2026-07-28 on a DDEV instance (WordPress, PHP 8.4, theme
@@ -790,6 +840,13 @@ discovery and execution. Rank Math vendors that adapter, so it is present on the
 `JPKCOM_POSTFILTER_ABILITIES = false` in `wp-config.php` suppresses registration entirely. Per-ability
 control goes through `jpkcom_postfilter_ability_meta` and `jpkcom_postfilter_ability_capability`
 (default capability `read`).
+
+**`required_capabilities` (WordPress 7.2, since 1.7.3).** The registration loop also declares the capability as `required_capabilities`: `jpkcom_postfilter_ability_required_capabilities()` returns `[ jpkcom_postfilter_ability_capability_name() ]`, the same filtered value the permission callback checks. Core checks each declared capability with `current_user_can()` before the permission callback, which stays; on a missing one `wp_ability_permission_result` receives `false`. The REST list and `wp_get_abilities()` accept `has_required_capabilities=true` and then return only what the current user may run, and every REST item carries a `required_capabilities` field.
+
+- **Read once, at registration.** The registry initialises at the earliest during `init`, so a filter callback added in a plugin file or a theme's `functions.php` counts. One added later still reaches the permission callback and can narrow the capability there, but it cannot loosen it below the declared one, because core checks both.
+- **Only on 7.2.** Gated on `method_exists( 'WP_Ability', 'get_required_capabilities' )`. On 7.0 and 7.1 `WP_Ability` reports the unknown property through `_doing_it_wrong()` (measured on 7.0.3 and 7.1.5: the notice comes, the ability still registers), so nothing is declared there.
+- **A blank capability declares nothing.** Core throws on a list that holds an empty or whitespace-only string, and the whole registration would fail; the permission callback still refuses everyone in that case.
+- Tests: `tests/test-required-capabilities.php` runs in three processes (no `WP_Ability`, the 7.1 shape, the 7.2 shape) and asserts, for every filter value, that the declared list is exactly the capability the permission check asks `current_user_can()` for. Red against 1.7.2. Measured on 7.2-RC6 with a subscriber, contributor, author and administrator: the `has_required_capabilities` list, the REST list and the set the plugin's own permission callback allows were identical for every role; on 7.0.3 the plugin registers without `_doing_it_wrong()`.
 
 Listing over REST is gated only by `current_user_can( 'read' )`, so **every logged-in user can read
 both abilities' labels, descriptions and full schemas**. Execution is gated by the permission callback,
@@ -1154,11 +1211,11 @@ Validation reuses the transient-cached per-taxonomy term list, keyed by **taxono
 
 **Family updates (updater 1.5.0).** WordPress only runs the code of active plugins, so the updater copy inside an inactive JPKCom plugin never runs and that plugin was never offered an update. Since 1.5.0 every copy registers in a shared registry (`$GLOBALS['jpkcom_git_updater_registry']`); the copy with the highest `UPDATER_VERSION` is elected leader (ties: the first registered) and serves every installed JPKCom plugin, active or inactive. A plugin counts as JPKCom when its Plugin URI is `https://github.com/JPKCom/<slug>` and it sits in the canonical `<slug>/<slug>.php` layout. The leader provides the update rows with icons, "View details" and the SHA-256 gate (`upgrader_pre_download` at priority `PHP_INT_MAX - 100`, which also hashes a package an earlier filter supplied instead of trusting it). All other 1.5+ copies stay passive; a plugin whose pre-1.5 copy is loaded keeps serving itself and the leader leaves it alone.
 - Package URLs are removed before the update transient is stored (`pre_set_site_transient_update_plugins`) and re-injected on read. A request in which no 1.5+ copy is loaded therefore finds an empty package and core refuses the update ("Update package not available") instead of installing an unverified ZIP.
-- Version-control checkouts (`.git`, `.svn`, `.hg`, `.bzr`; core's `automatic_updates_is_vcs_checkout` filter applies) and renamed folders (e.g. `<slug>-main`) are told about a new release but never get a package (core shows "Automatic update is unavailable for this plugin", and the gate refuses an update through a stale row with core's `no_package` error): an update would wipe the working tree, or unpack into `<slug>/` and orphan the active plugin.
+- Version-control checkouts (`.git`, `.svn`, `.hg`, `.bzr` as a directory **or a file** - in a Git worktree or submodule `.git` is a file; since updater 1.5.1, like WordPress 7.2's automatic updater; only the plugin's own directory, not its parents; core's `automatic_updates_is_vcs_checkout` filter applies) and renamed folders (e.g. `<slug>-main`) are told about a new release but never get a package (core shows "Automatic update is unavailable for this plugin", and the gate refuses an update through a stale row with core's `no_package` error): an update would wipe the working tree, or unpack into `<slug>/` and orphan the active plugin.
 - Installs without a plugin name (`wp plugin install <url>`, the details modal) are claimed by the asset's file name `<slug>.zip`, as in 1.4, so every URL GitHub serves for a release asset (`releases/latest/download/`, any case, `www.`, `http`, a query string) must match the manifest checksum.
 - Manifests are fetched while rendering update data only for users with `update_plugins`, in cron and in WP-CLI; an interactive request fetches at most 5 uncached manifests, and a host breaker (`jpk_git_update_host_fail`, 15 min) stops further reads after a transport error, a 429/5xx or a fetch slower than 3 s. Installs, updates and the details modal always may fetch. The manifest cache (`jpk_git_update_<md5(slug)>`, shared with older copies) lives 24–30 h, spread per plugin.
 - Multisite: at least one JPKCom plugin with updater 1.5+ must be network-active or active on the main site. A plugin that is active only on a subsite cannot serve updates (nothing is offered; nothing unverified is installed).
-- Covered by `tests/test-updater-family.php`, identical in every JPKCom plugin (170 checks, red against 1.4.0). Measured live on WordPress 7.1.3, single site and multisite.
+- Covered by `tests/test-updater-family.php`, identical in every JPKCom plugin (173 checks, red against 1.4.0; the three Git-worktree checks are red against 1.5.0). Measured live on WordPress 7.1.3, single site and multisite.
 
 ---
 

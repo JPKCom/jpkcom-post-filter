@@ -353,7 +353,7 @@ add_action( 'init', static function (): void {
 
         $label    = (string) ( $group['label'] ?? ucfirst( $taxonomy ) );
         $label_pl = $label . 's'; // Simple plural – proper i18n in Phase 5
-        $slug     = sanitize_title( (string) ( $group['slug'] ?: $taxonomy ) );
+        $slug     = sanitize_title( (string) ( ( $group['slug'] ?? '' ) ?: $taxonomy ) );
 
         register_taxonomy(
             $taxonomy,
@@ -389,6 +389,7 @@ add_action( 'init', static function (): void {
                 ],
             ]
         );
+        jpkcom_postfilter_note_own_taxonomy( $taxonomy );
 
         jpkcom_postfilter_debug_log( "Registered custom taxonomy: {$taxonomy}", [
             'post_types' => $post_types,
@@ -423,10 +424,13 @@ add_action( 'jpkcom_postfilter_settings_saved', static function ( string $group 
  */
 add_action( 'init', static function (): void {
     if ( get_option( 'jpkcom_postfilter_flush_rewrite' ) === '1' ) {
-        // Reset rather than delete: a missing option is looked up again on
-        // every request, an autoloaded '0' costs nothing.
-        update_option( 'jpkcom_postfilter_flush_rewrite', '0', true );
+        // The flag stays '1' until the rules are written (1.7.3): during
+        // `init` flush_rewrite_rules() only schedules the rebuild for
+        // `wp_loaded`, and a request that started in between saw '0' and the
+        // old rules. Until the reset on `wp_loaded` every such request
+        // flushes as well. See jpkcom_postfilter_clear_rewrite_flush().
         flush_rewrite_rules( false );
+        add_action( 'wp_loaded', 'jpkcom_postfilter_clear_rewrite_flush', PHP_INT_MAX );
         jpkcom_postfilter_debug_log( 'Rewrite rules flushed' );
     }
 }, 999 );

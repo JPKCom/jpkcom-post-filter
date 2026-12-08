@@ -103,7 +103,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_filter' ) ) {
         if ( ! empty( $group_filter ) ) {
             $groups = array_values( array_filter(
                 $groups,
-                static fn( array $g ): bool => in_array( $g['slug'], $group_filter, true )
+                static fn( array $g ): bool => in_array( (string) ( $g['slug'] ?? '' ), $group_filter, true )
             ) );
         }
 
