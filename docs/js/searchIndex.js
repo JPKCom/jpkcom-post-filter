@@ -116,10 +116,20 @@ Search.appendIndex(
             "summary": "Build\u0020the\u0020meta\u0020array\u0020for\u0020an\u0020ability",
             "url": "namespaces/default.html#function_jpkcom_postfilter_ability_meta"
         },                {
+            "fqsen": "\\jpkcom_postfilter_ability_capability_name\u0028\u0029",
+            "name": "jpkcom_postfilter_ability_capability_name",
+            "summary": "Capability\u0020required\u0020to\u0020run\u0020an\u0020ability,\u0020after\u0020the\u0020filter.",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_ability_capability_name"
+        },                {
             "fqsen": "\\jpkcom_postfilter_ability_user_can\u0028\u0029",
             "name": "jpkcom_postfilter_ability_user_can",
             "summary": "Check\u0020the\u0020capability\u0020required\u0020to\u0020run\u0020an\u0020ability",
             "url": "namespaces/default.html#function_jpkcom_postfilter_ability_user_can"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_ability_required_capabilities\u0028\u0029",
+            "name": "jpkcom_postfilter_ability_required_capabilities",
+            "summary": "Capabilities\u0020the\u0020ability\u0020declares\u0020as\u0020\u0060required_capabilities\u0060\u0020\u0028WordPress\u00207.2\u0029.",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities"
         },                {
             "fqsen": "\\jpkcom_postfilter_ability_permission_list_filters\u0028\u0029",
             "name": "jpkcom_postfilter_ability_permission_list_filters",
@@ -1665,6 +1675,26 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_run_query",
             "summary": "Execute\u0020a\u0020WP_Query\u0020with\u0020object\u002Dcache\u0020caching",
             "url": "namespaces/default.html#function_jpkcom_postfilter_run_query"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_schedule_rewrite_flush\u0028\u0029",
+            "name": "jpkcom_postfilter_schedule_rewrite_flush",
+            "summary": "Have\u0020the\u0020next\u0020request\u0020flush\u0020the\u0020rewrite\u0020rules",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_schedule_rewrite_flush"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_clear_rewrite_flush\u0028\u0029",
+            "name": "jpkcom_postfilter_clear_rewrite_flush",
+            "summary": "Reset\u0020the\u0020flush\u0020flag\u0020once\u0020the\u0020rules\u0020are\u0020written",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_note_own_taxonomy\u0028\u0029",
+            "name": "jpkcom_postfilter_note_own_taxonomy",
+            "summary": "Remember\u0020a\u0020custom\u0020taxonomy\u0020this\u0020plugin\u0020registered\u0020in\u0020this\u0020request",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_remove_own_rewrites\u0028\u0029",
+            "name": "jpkcom_postfilter_remove_own_rewrites",
+            "summary": "Take\u0020the\u0020plugin\u0027s\u0020own\u0020routes\u0020out\u0020of\u0020the\u0020rules\u0020about\u0020to\u0020be\u0020flushed",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_remove_own_rewrites"
         },                {
             "fqsen": "\\jpkcom_postfilter_detect_server\u0028\u0029",
             "name": "jpkcom_postfilter_detect_server",

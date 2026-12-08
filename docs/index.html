@@ -283,7 +283,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_POSTFILTER_VERSION">JPKCOM_POSTFILTER_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.7.2&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.7.3&#039;                            </span>
 </dt>
 
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
@@ -438,11 +438,25 @@
 <dd>Build the meta array for an ability</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name">jpkcom_postfilter_ability_capability_name()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Capability required to run an ability, after the filter.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_user_can">jpkcom_postfilter_ability_user_can()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Check the capability required to run an ability</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities">jpkcom_postfilter_ability_required_capabilities()</a>
+    <span>
+                                &nbsp;: array&lt;int, string&gt;    </span>
+</dt>
+<dd>Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_permission_list_filters">jpkcom_postfilter_ability_permission_list_filters()</a>
@@ -1777,6 +1791,34 @@ settings cache file, with the commit still to come?</dd>
                                 &nbsp;: <abbr title="\WP_Query">WP_Query</abbr>    </span>
 </dt>
 <dd>Execute a WP_Query with object-cache caching</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_schedule_rewrite_flush">jpkcom_postfilter_schedule_rewrite_flush()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Have the next request flush the rewrite rules</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush">jpkcom_postfilter_clear_rewrite_flush()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Reset the flush flag once the rules are written</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy">jpkcom_postfilter_note_own_taxonomy()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Remember a custom taxonomy this plugin registered in this request</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_remove_own_rewrites">jpkcom_postfilter_remove_own_rewrites()</a>
+    <span>
+                                &nbsp;: int    </span>
+</dt>
+<dd>Take the plugin&#039;s own routes out of the rules about to be flushed</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_detect_server">jpkcom_postfilter_detect_server()</a>
@@ -3466,7 +3508,7 @@ so instead of being empty, because an empty 200 is indistinguishable from
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_POSTFILTER_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.7.2&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.7.3&#039;</span>
 </code>
 
 
@@ -4866,6 +4908,71 @@ key is the MCP Adapter's own gate and is ignored by core.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_capability_name">
+        jpkcom_postfilter_ability_capability_name()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1018</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Capability required to run an ability, after the filter.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_ability_capability_name</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ability_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The one place the capability filter is read: the permission check uses it
+on every call, and from WordPress 7.2 on it is also declared as the
+ability's <code class="prettyprint">required_capabilities</code>
+(jpkcom_postfilter_ability_required_capabilities()).</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$ability_name</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Ability name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_ability_capability_name_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Capability name.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_user_can">
         jpkcom_postfilter_ability_user_can()
         <a href="namespaces/default.html#function_jpkcom_postfilter_ability_user_can" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4874,7 +4981,7 @@ key is the MCP Adapter's own gate and is ignored by core.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1016</span>
+    <span class="phpdocumentor-element-found-in__line">1049</span>
 
     </aside>
 
@@ -4930,6 +5037,76 @@ access, which a site may want to restrict further.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_required_capabilities">
+        jpkcom_postfilter_ability_required_capabilities()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1074</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_ability_required_capabilities</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ability_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>From 7.2 on core checks each of them with current_user_can() before the
+permission callback, and its REST list reports them, so a client can ask for
+only the abilities the current user may run (<code class="prettyprint">has_required_capabilities</code>).
+The value is the capability the permission callback checks
+(jpkcom_postfilter_ability_capability_name()), read once at registration;
+the permission callback stays and both must pass. Empty before 7.2,
+where WP_Ability knows no such property and reports it through
+_doing_it_wrong(), and for a blank capability, which core would refuse
+together with the whole registration.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$ability_name</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Ability name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_ability_required_capabilities_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Capabilities, or an empty list.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_permission_list_filters">
         jpkcom_postfilter_ability_permission_list_filters()
         <a href="namespaces/default.html#function_jpkcom_postfilter_ability_permission_list_filters" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4938,7 +5115,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1041</span>
+    <span class="phpdocumentor-element-found-in__line">1098</span>
 
     </aside>
 
@@ -4998,7 +5175,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1056</span>
+    <span class="phpdocumentor-element-found-in__line">1113</span>
 
     </aside>
 
@@ -5058,7 +5235,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1076</span>
+    <span class="phpdocumentor-element-found-in__line">1133</span>
 
     </aside>
 
@@ -5112,7 +5289,7 @@ third-party callbacks run whenever this is called.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1284</span>
+    <span class="phpdocumentor-element-found-in__line">1341</span>
 
     </aside>
 
@@ -5160,7 +5337,7 @@ third-party callbacks run whenever this is called.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1308</span>
+    <span class="phpdocumentor-element-found-in__line">1365</span>
 
     </aside>
 
@@ -5204,7 +5381,7 @@ this call fail silently.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1347</span>
+    <span class="phpdocumentor-element-found-in__line">1404</span>
 
     </aside>
 
@@ -16333,6 +16510,230 @@ paged      (int)     Current pagination page.     Default: auto-detected</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_schedule_rewrite_flush">
+        jpkcom_postfilter_schedule_rewrite_flush()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_schedule_rewrite_flush" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">41</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Have the next request flush the rewrite rules</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_schedule_rewrite_flush</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>The flag is read on <code class="prettyprint">init</code> at priority 999 (<code class="prettyprint">includes/taxonomies.php</code>),
+after every filter route and custom taxonomy is registered. Used by the
+activation hook instead of an inline flush.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_schedule_rewrite_flush_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_schedule_rewrite_flush_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_clear_rewrite_flush">
+        jpkcom_postfilter_clear_rewrite_flush()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">72</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Reset the flush flag once the rules are written</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_clear_rewrite_flush</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Hooked by the <code class="prettyprint">init</code> 999 handler (<code class="prettyprint">includes/taxonomies.php</code>) on
+<code class="prettyprint">wp_loaded</code> at the last priority: during <code class="prettyprint">init</code>, flush_rewrite_rules()
+only schedules the rebuild for <code class="prettyprint">wp_loaded</code> (WP_Rewrite::flush_rules()),
+at the default priority. Up to 1.7.2 the handler reset the flag before
+that, so every request that started in between saw '0' together with the
+old rules; for the same pattern in jpkcom-acf-references, 31 of 40
+requests fired in parallel right after <code class="prettyprint">wp plugin activate</code> answered 404
+(7.2-RC6). Now each of them flushes too until the flag is reset. Reset
+rather than deleted: a missing option is looked up again on every
+request, an autoloaded '0' costs nothing.</p>
+<p>A parallel request that flushed first has already written the same
+rules. Core's update_option() then finds no changed row and returns
+before it updates this request's option cache, and WP::parse_request()
+reads the rules back from that cache: the old ones (measured on
+7.2-RC6: 3 of 4 parallel requests answered 404 although each had built
+the new rules). The cache is dropped in that case, so it is reloaded
+from the database, which holds the new rules.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_clear_rewrite_flush_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_note_own_taxonomy">
+        jpkcom_postfilter_note_own_taxonomy()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">96</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Remember a custom taxonomy this plugin registered in this request</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_note_own_taxonomy</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$taxonomy</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Only taxonomies the plugin itself registered: a filter group may point
+at a taxonomy another plugin or the theme registered, and that one must
+survive the deactivation.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$taxonomy</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Taxonomy name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_note_own_taxonomy_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_remove_own_rewrites">
+        jpkcom_postfilter_remove_own_rewrites()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_remove_own_rewrites" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">115</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Take the plugin&#039;s own routes out of the rules about to be flushed</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_remove_own_rewrites</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Rewrite">WP_Rewrite</abbr>|object&nbsp;</span><span class="phpdocumentor-signature__argument__name">$wp_rewrite</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">int</span></code>
+
+        <section class="phpdocumentor-description"><p>Removes every <code class="prettyprint">top</code> rule whose query names a <code class="prettyprint">jpkcom_filter_</code> query var
+(all filter, page and fragment routes) and unregisters the custom
+taxonomies the plugin registered in this request, which takes their
+permastructs and query vars with them. Other plugins' rules and
+taxonomies are left alone.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$wp_rewrite</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Rewrite">WP_Rewrite</abbr>|object</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The rewrite instance (<code class="prettyprint">$GLOBALS['wp_rewrite']</code>).</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_remove_own_rewrites_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_remove_own_rewrites_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">int</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Number of rules and taxonomies removed.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_detect_server">
         jpkcom_postfilter_detect_server()
         <a href="namespaces/default.html#function_jpkcom_postfilter_detect_server" class="headerlink"><i class="fas fa-link"></i></a>
@@ -25670,7 +26071,7 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">149</span>
+    <span class="phpdocumentor-element-found-in__line">150</span>
 
     </aside>
 
@@ -25712,7 +26113,7 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">175</span>
 
     </aside>
 
@@ -25723,7 +26124,12 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_activate</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Sets up rewrite rules and settings cache directory on activation.</p>
+        <section class="phpdocumentor-description"><p>Sets up the settings cache directory and has the next request flush the
+rewrite rules. Not inline: WordPress includes a plugin to activate it after
+<code class="prettyprint">init</code>, where the filter routes are added, so an inline flush wrote the
+rules without them (1.7.2 and earlier: every filter URL answered 404 after
+an activation until the permalinks were saved; see
+<code class="prettyprint">includes/rewrite-lifecycle.php</code>).</p>
 </section>
 
     
@@ -25741,6 +26147,12 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                            <section class="phpdocumentor-description"><p>The flush runs on the next request (init, priority 999).</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -25754,7 +26166,7 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">196</span>
+    <span class="phpdocumentor-element-found-in__line">207</span>
 
     </aside>
 
@@ -25765,9 +26177,12 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_deactivate</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Flushes rewrite rules on deactivation. Since 1.6.0 it also removes the
-managed .htaccess block and its option: with the plugin gone, a server rule
-built from its settings would only be in the way.</p>
+        <section class="phpdocumentor-description"><p>Takes the plugin's own routes and custom taxonomies out of the rewrite
+rules, then flushes. Up to 1.7.2 it flushed while they were still
+registered in this request, so they stayed in the database after the
+deactivation. Since 1.6.0 it also removes the managed .htaccess block and
+its option: with the plugin gone, a server rule built from its settings
+would only be in the way.</p>
 </section>
 
     
@@ -25785,6 +26200,12 @@ built from its settings would only be in the way.</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Removes its own rewrite rules before the flush.</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -25798,7 +26219,7 @@ built from its settings would only be in the way.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">220</span>
+    <span class="phpdocumentor-element-found-in__line">234</span>
 
     </aside>
 

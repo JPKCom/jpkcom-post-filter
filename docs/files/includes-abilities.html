@@ -340,11 +340,25 @@ when JPKCOM_POSTFILTER_ABILITIES is false.</p>
 <dd>Build the meta array for an ability</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name">jpkcom_postfilter_ability_capability_name()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Capability required to run an ability, after the filter.</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_user_can">jpkcom_postfilter_ability_user_can()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Check the capability required to run an ability</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities">jpkcom_postfilter_ability_required_capabilities()</a>
+    <span>
+                                &nbsp;: array&lt;int, string&gt;    </span>
+</dt>
+<dd>Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ability_permission_list_filters">jpkcom_postfilter_ability_permission_list_filters()</a>
@@ -1842,6 +1856,71 @@ key is the MCP Adapter's own gate and is ignored by core.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_capability_name">
+        jpkcom_postfilter_ability_capability_name()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1018</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Capability required to run an ability, after the filter.</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_ability_capability_name</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ability_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The one place the capability filter is read: the permission check uses it
+on every call, and from WordPress 7.2 on it is also declared as the
+ability's <code class="prettyprint">required_capabilities</code>
+(jpkcom_postfilter_ability_required_capabilities()).</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$ability_name</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Ability name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_ability_capability_name_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Capability name.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_user_can">
         jpkcom_postfilter_ability_user_can()
         <a href="namespaces/default.html#function_jpkcom_postfilter_ability_user_can" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1850,7 +1929,7 @@ key is the MCP Adapter's own gate and is ignored by core.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1016</span>
+    <span class="phpdocumentor-element-found-in__line">1049</span>
 
     </aside>
 
@@ -1906,6 +1985,76 @@ access, which a site may want to restrict further.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_required_capabilities">
+        jpkcom_postfilter_ability_required_capabilities()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1074</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_ability_required_capabilities</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ability_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>From 7.2 on core checks each of them with current_user_can() before the
+permission callback, and its REST list reports them, so a client can ask for
+only the abilities the current user may run (<code class="prettyprint">has_required_capabilities</code>).
+The value is the capability the permission callback checks
+(jpkcom_postfilter_ability_capability_name()), read once at registration;
+the permission callback stays and both must pass. Empty before 7.2,
+where WP_Ability knows no such property and reports it through
+_doing_it_wrong(), and for a blank capability, which core would refuse
+together with the whole registration.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$ability_name</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Ability name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_ability_required_capabilities_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Capabilities, or an empty list.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ability_permission_list_filters">
         jpkcom_postfilter_ability_permission_list_filters()
         <a href="namespaces/default.html#function_jpkcom_postfilter_ability_permission_list_filters" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1914,7 +2063,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1041</span>
+    <span class="phpdocumentor-element-found-in__line">1098</span>
 
     </aside>
 
@@ -1974,7 +2123,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1056</span>
+    <span class="phpdocumentor-element-found-in__line">1113</span>
 
     </aside>
 
@@ -2034,7 +2183,7 @@ access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1076</span>
+    <span class="phpdocumentor-element-found-in__line">1133</span>
 
     </aside>
 
@@ -2088,7 +2237,7 @@ third-party callbacks run whenever this is called.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1284</span>
+    <span class="phpdocumentor-element-found-in__line">1341</span>
 
     </aside>
 
@@ -2136,7 +2285,7 @@ third-party callbacks run whenever this is called.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1308</span>
+    <span class="phpdocumentor-element-found-in__line">1365</span>
 
     </aside>
 
@@ -2180,7 +2329,7 @@ this call fail silently.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1347</span>
+    <span class="phpdocumentor-element-found-in__line">1404</span>
 
     </aside>
 
@@ -2250,6 +2399,7 @@ is checked explicitly.</p>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_abilities_enabled">jpkcom_postfilter_abilities_enabled()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_allowed_taxonomies">jpkcom_postfilter_ability_allowed_taxonomies()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_capability_name">jpkcom_postfilter_ability_capability_name()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_clamp_per_page">jpkcom_postfilter_ability_clamp_per_page()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_enabled_post_types">jpkcom_postfilter_ability_enabled_post_types()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_excerpt">jpkcom_postfilter_ability_excerpt()</a></li>
@@ -2263,6 +2413,7 @@ is checked explicitly.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_permission_query_posts">jpkcom_postfilter_ability_permission_query_posts()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_project_post">jpkcom_postfilter_ability_project_post()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_query_posts">jpkcom_postfilter_ability_query_posts()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_required_capabilities">jpkcom_postfilter_ability_required_capabilities()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_resolve_post_type">jpkcom_postfilter_ability_resolve_post_type()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_unknown_post_type_error">jpkcom_postfilter_ability_unknown_post_type_error()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ability_unknown_terms">jpkcom_postfilter_ability_unknown_terms()</a></li>

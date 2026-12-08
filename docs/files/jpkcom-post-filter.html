@@ -198,7 +198,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_POSTFILTER_VERSION">JPKCOM_POSTFILTER_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.7.2&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.7.3&#039;                            </span>
 </dt>
 
     </dl>
@@ -510,7 +510,7 @@
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_POSTFILTER_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.7.2&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.7.3&#039;</span>
 </code>
 
 
@@ -537,7 +537,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">149</span>
+    <span class="phpdocumentor-element-found-in__line">150</span>
 
     </aside>
 
@@ -579,7 +579,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">175</span>
 
     </aside>
 
@@ -590,7 +590,12 @@
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_activate</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Sets up rewrite rules and settings cache directory on activation.</p>
+        <section class="phpdocumentor-description"><p>Sets up the settings cache directory and has the next request flush the
+rewrite rules. Not inline: WordPress includes a plugin to activate it after
+<code class="prettyprint">init</code>, where the filter routes are added, so an inline flush wrote the
+rules without them (1.7.2 and earlier: every filter URL answered 404 after
+an activation until the permalinks were saved; see
+<code class="prettyprint">includes/rewrite-lifecycle.php</code>).</p>
 </section>
 
     
@@ -608,6 +613,12 @@
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                            <section class="phpdocumentor-description"><p>The flush runs on the next request (init, priority 999).</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -621,7 +632,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">196</span>
+    <span class="phpdocumentor-element-found-in__line">207</span>
 
     </aside>
 
@@ -632,9 +643,12 @@
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_deactivate</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Flushes rewrite rules on deactivation. Since 1.6.0 it also removes the
-managed .htaccess block and its option: with the plugin gone, a server rule
-built from its settings would only be in the way.</p>
+        <section class="phpdocumentor-description"><p>Takes the plugin's own routes and custom taxonomies out of the rewrite
+rules, then flushes. Up to 1.7.2 it flushed while they were still
+registered in this request, so they stayed in the database after the
+deactivation. Since 1.6.0 it also removes the managed .htaccess block and
+its option: with the plugin gone, a server rule built from its settings
+would only be in the way.</p>
 </section>
 
     
@@ -652,6 +666,12 @@ built from its settings would only be in the way.</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.7.3</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Removes its own rewrite rules before the flush.</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -665,7 +685,7 @@ built from its settings would only be in the way.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="jpkcom-post-filter.php"><a href="files/jpkcom-post-filter.html">jpkcom-post-filter.php</a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">220</span>
+    <span class="phpdocumentor-element-found-in__line">234</span>
 
     </aside>
 

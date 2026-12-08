@@ -3,15 +3,15 @@
 **Plugin Name:** JPKCom Post Filter  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-post-filter  
 **Description:** Faceted navigation and filtering of Posts, Pages, and Custom Post Types via WordPress taxonomies — SEO-friendly URLs, AJAX updates, and full screen reader support.  
-**Version:** 1.7.2  
+**Version:** 1.7.3  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
 **Tags:** filter, taxonomy, faceted search, custom post type, AJAX  
 **Requires at least:** 7.0  
-**Tested up to:** 7.1  
+**Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.7.2  
+**Stable tag:** 1.7.3  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-post-filter  
@@ -674,6 +674,14 @@ Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → A
 ---
 
 ## Changelog
+
+### 1.7.3
+* Fixed: after activating the plugin every filter URL answered 404 until the permalinks were saved by hand: the activation flushed the rewrite rules before the filter routes were registered (measured on WordPress 7.2-RC6: 6 filter rules before `wp plugin activate`, 0 after; not new in 7.2). The rules are now rebuilt once on the next request, when the filter routes and the filter groups' taxonomies are registered. The deactivation now removes the plugin's own routes and taxonomies before flushing, so they no longer stay in the database. Requests that arrive in parallel right after the activation get the new rules too: they each rebuild them until the first request has written them, and a WordPress quirk that left such a request on the old rules (its option cache is not refreshed when another request has just written the same rules) is handled. Measured: 31 of 40 parallel first requests answered 404 without this, 0 of 40 with it
+* Fixed: after an update of this plugin, requests arriving in parallel with the first one could still be routed with the old rewrite rules for a moment (since 1.2.0): the new version marker was stored before the rules were rebuilt. Every request of that moment now rebuilds them until they are written; measured with a simulated update: 2 to 3 of 6 parallel requests answered 404 without this, 0 of 36 with it
+* Fixed: a filter group stored without a `slug`, `order`, `label` or `taxonomy` key (written by an older version, an import or by hand) no longer raises PHP warnings on the Filter Groups page, in the shortcodes' `groups` attribute and in the taxonomy registration; a missing slug falls back to the taxonomy, a missing order to the group's position
+* Added: on WordPress 7.2 the abilities declare the capability they need (`read`, or what the `jpkcom_postfilter_ability_capability` filter returns) as `required_capabilities`. WordPress checks it before the permission check of each ability, which stays as it is, and the abilities list over REST with `has_required_capabilities=true` shows each user only the abilities they may run. Nothing changes on WordPress 7.0 and 7.1
+* Fixed: a JPKCom plugin installed as a Git worktree or submodule, where `.git` is a file rather than a folder, is now recognised as a version-control checkout and is no longer offered the release package, which would have replaced the working tree. WordPress 7.2's own automatic updater checks the same way (updater 1.5.1)
+* Changed: `Tested up to` raised to WordPress 7.2 (tested against 7.2-RC6), and tested with WP-CLI 3.0.1
 
 ### 1.7.2
 
