@@ -164,8 +164,8 @@ $GLOBALS['__options']['blog_public']             = 1;
 $GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => false ];
 $GLOBALS['__taxonomies']                         = [ 'category', 'post_tag' ];
 $GLOBALS['__terms']                              = [
-	'category' => [ 'sichtschutz', 'tueren-tore', 'zaeune' ],
-	'post_tag' => [ 'einbruchschutz', 'privat' ],
+	'category' => [ 'kirschen', 'obst-salat', 'zitronen' ],
+	'post_tag' => [ 'bio', 'privat' ],
 	'region'   => [ 'nord' ],
 	'internal' => [ 'geheim' ],
 	'quiet'    => [ 'leise' ],
@@ -234,11 +234,11 @@ function seo_reset(): void {
 	set_general( [] );
 }
 
-$zaeune = 'https://example.test/kategorie/zaeune/';
+$zitronen = 'https://example.test/kategorie/zitronen/';
 
 seo_reset();
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'a public category archive of posts is a target', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'a public category archive of posts is a target', $u === $zitronen, var_export( $u, true ) );
 
 $u = call( 'jpkcom_postfilter_term_archive_url', 'internal', 'geheim', 'produkt' );
 chk( 'a taxonomy that is not public has no archive', $u === '', var_export( $u, true ) );
@@ -247,11 +247,11 @@ chk( 'a taxonomy that is not publicly queryable has no archive', $u === '', var_
 
 $GLOBALS['__term_link_error'] = true;
 call( 'jpkcom_postfilter_canonical_target_memo_reset' ); // memoised per request
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'get_term_link() failing means no target', $u === '', var_export( $u, true ) );
 seo_reset();
 
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'produkt' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'produkt' );
 chk( 'a category archive lists posts only - not the target of a produkt filter page', $u === '', var_export( $u, true ) );
 chk( '... category archives list post', call( 'jpkcom_postfilter_term_archive_lists_post_type', 'category', 'post' ) === true );
 chk( '... and not produkt', call( 'jpkcom_postfilter_term_archive_lists_post_type', 'category', 'produkt' ) === false );
@@ -265,76 +265,76 @@ $u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'gibt-es-nicht', 'p
 chk( 'an unknown term has no archive', $u === '', var_export( $u, true ) );
 
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'on', 'tax_category_robots' => [ 'noindex' ] ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Rank Math: a taxonomy set to noindex is no target', $u === '', var_export( $u, true ) );
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'off', 'tax_category_robots' => [ 'noindex' ] ];
 call( 'jpkcom_postfilter_canonical_target_memo_reset' );
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Rank Math: the taxonomy robots count only with custom robots on', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Rank Math: the taxonomy robots count only with custom robots on', $u === $zitronen, var_export( $u, true ) );
 seo_reset();
 
-$t = get_term_by( 'slug', 'zaeune', 'category' );
+$t = get_term_by( 'slug', 'zitronen', 'category' );
 $GLOBALS['__term_meta'][ $t->term_id ]['rank_math_robots'] = [ 'noindex', 'follow' ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Rank Math: a term set to noindex is no target', $u === '', var_export( $u, true ) );
 $GLOBALS['__term_meta'][ $t->term_id ]['rank_math_robots']        = [ 'index' ];
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'on', 'tax_category_robots' => [ 'noindex' ] ];
 call( 'jpkcom_postfilter_canonical_target_memo_reset' );
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Rank Math: a term set to index overrides its taxonomy', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Rank Math: a term set to index overrides its taxonomy', $u === $zitronen, var_export( $u, true ) );
 seo_reset();
 
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'robots_global' => [ 'noindex' ] ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Rank Math: the global robots apply when nothing more specific is set', $u === '', var_export( $u, true ) );
 seo_reset();
 
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'noindex_empty_taxonomies' => 'on' ];
-$GLOBALS['__term_count']['category:zaeune']       = 0;
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$GLOBALS['__term_count']['category:zitronen']       = 0;
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Rank Math: an empty term with "noindex empty taxonomies" is no target', $u === '', var_export( $u, true ) );
 seo_reset();
 
 $GLOBALS['__options']['wpseo_titles'] = [ 'noindex-tax-category' => true ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Yoast: a taxonomy set to noindex is no target', $u === '', var_export( $u, true ) );
 seo_reset();
 
 $GLOBALS['__options']['wpseo_taxonomy_meta'] = [ 'category' => [ $t->term_id => [ 'wpseo_noindex' => 'noindex' ] ] ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Yoast: a term set to noindex is no target', $u === '', var_export( $u, true ) );
 $GLOBALS['__options']['wpseo_taxonomy_meta'] = [ 'category' => [ $t->term_id => [ 'wpseo_noindex' => 'index' ] ] ];
 $GLOBALS['__options']['wpseo_titles']        = [ 'noindex-tax-category' => true ];
 call( 'jpkcom_postfilter_canonical_target_memo_reset' );
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Yoast: a term set to index overrides its taxonomy', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Yoast: a term set to index overrides its taxonomy', $u === $zitronen, var_export( $u, true ) );
 seo_reset();
 
 $GLOBALS['__options']['blog_public'] = 0;
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'a site that discourages search engines has no indexable target', $u === '', var_export( $u, true ) );
 seo_reset();
 
 // A manual canonical on the archive would make ours a chain (review, 1.7.0).
-$GLOBALS['__term_meta'][ $t->term_id ]['rank_math_canonical_url'] = 'https://example.test/zaeune-ratgeber/';
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$GLOBALS['__term_meta'][ $t->term_id ]['rank_math_canonical_url'] = 'https://example.test/zitronen-ratgeber/';
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Rank Math: an archive with its own canonical elsewhere is no target', $u === '', var_export( $u, true ) );
-$GLOBALS['__term_meta'][ $t->term_id ]['rank_math_canonical_url'] = $zaeune;
+$GLOBALS['__term_meta'][ $t->term_id ]['rank_math_canonical_url'] = $zitronen;
 call( 'jpkcom_postfilter_canonical_target_memo_reset' );
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Rank Math: a manual canonical equal to the archive is fine', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Rank Math: a manual canonical equal to the archive is fine', $u === $zitronen, var_export( $u, true ) );
 seo_reset();
-$GLOBALS['__options']['wpseo_taxonomy_meta'] = [ 'category' => [ $t->term_id => [ 'wpseo_canonical' => 'https://example.test/zaeune-ratgeber/' ] ] ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
+$GLOBALS['__options']['wpseo_taxonomy_meta'] = [ 'category' => [ $t->term_id => [ 'wpseo_canonical' => 'https://example.test/zitronen-ratgeber/' ] ] ];
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
 chk( 'Yoast: an archive with its own canonical elsewhere is no target', $u === '', var_export( $u, true ) );
 seo_reset();
 
 // 1.7.1: Rank Math leaves an empty term with children indexable (Paper\Taxonomy::noindex_term()).
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'noindex_empty_taxonomies' => 'on' ];
-$GLOBALS['__term_count']['category:zaeune']       = 0;
+$GLOBALS['__term_count']['category:zitronen']       = 0;
 $GLOBALS['__term_children'][ $t->term_id ]        = [ 9 ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Rank Math: an empty term with children stays a target (1.7.1)', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Rank Math: an empty term with children stays a target (1.7.1)', $u === $zitronen, var_export( $u, true ) );
 $a = $GLOBALS['__get_terms_args'] ?? [];
 chk( '... asked like Rank Math asks it', ( $a['parent'] ?? null ) === $t->term_id && ( $a['number'] ?? null ) === 1 && ( $a['fields'] ?? null ) === 'ids' && ! array_key_exists( 'hide_empty', $a ), json_encode( $a ) );
 seo_reset();
@@ -342,15 +342,15 @@ seo_reset();
 // 1.7.1: custom robots on with an empty list - Taxonomy and Singular combine with
 // index as the default, Archive and Blog do not (Rank Math 1.0.280).
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'on', 'tax_category_robots' => [], 'robots_global' => [ 'noindex' ] ];
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'Rank Math: taxonomy custom robots on with an empty list means index (1.7.1)', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'Rank Math: taxonomy custom robots on with an empty list means index (1.7.1)', $u === $zitronen, var_export( $u, true ) );
 seo_reset();
 
 // The filter has the last word; it is applied through the test's own runner.
 $GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'on', 'tax_category_robots' => [ 'noindex' ] ];
 $GLOBALS['__run_filters']['jpkcom_postfilter_canonical_archive_indexable'] = static fn( bool $indexable ): bool => true;
-$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zaeune', 'post' );
-chk( 'jpkcom_postfilter_canonical_archive_indexable has the last word', $u === $zaeune, var_export( $u, true ) );
+$u = call( 'jpkcom_postfilter_term_archive_url', 'category', 'zitronen', 'post' );
+chk( 'jpkcom_postfilter_canonical_archive_indexable has the last word', $u === $zitronen, var_export( $u, true ) );
 unset( $GLOBALS['__run_filters']['jpkcom_postfilter_canonical_archive_indexable'] );
 seo_reset();
 
@@ -513,8 +513,8 @@ function row( string $name, array $filters, array $general, string $kind, string
 $if   = [ 'index' => true, 'follow' => true ];
 $inf  = [ 'index' => true, 'follow' => false ];
 $ninf = [ 'index' => false, 'follow' => false ];
-$one  = [ 'category' => [ 'zaeune' ] ];
-$two  = [ 'category' => [ 'sichtschutz', 'zaeune' ] ];
+$one  = [ 'category' => [ 'zitronen' ] ];
+$two  = [ 'category' => [ 'kirschen', 'zitronen' ] ];
 $rm_cat_noindex = static function (): void {
 	$GLOBALS['__options']['rank-math-options-titles'] = [ 'tax_category_custom_robots' => 'on', 'tax_category_robots' => [ 'noindex' ] ];
 };
@@ -522,27 +522,27 @@ $rm_blog_noindex = static function (): void {
 	$GLOBALS['__post_meta'][5]['rank_math_robots'] = [ 'noindex' ];
 };
 
-row( 'one term, defaults: the term archive', $one, [], 'archive', $zaeune, $if );
+row( 'one term, defaults: the term archive', $one, [], 'archive', $zitronen, $if );
 // 1.7.1: page 2+ points to itself (was: the archive, page 1).
-row( 'one term, page 2: itself, with the page', $one, [], 'self', $base . 'filter/zaeune/page/2/', $if, 2 );
-row( 'one term, archive noindex: falls back to the filter URL', $one, [], 'self', $base . 'filter/zaeune/', $if, 0, $rm_cat_noindex );
+row( 'one term, page 2: itself, with the page', $one, [], 'self', $base . 'filter/zitronen/page/2/', $if, 2 );
+row( 'one term, archive noindex: falls back to the filter URL', $one, [], 'self', $base . 'filter/zitronen/', $if, 0, $rm_cat_noindex );
 row( 'one term, archive noindex, nothing indexable: noindex without canonical', $one, [ 'seo_index_max_terms' => 0 ], 'none', '', $ninf, 0, $rm_cat_noindex );
-row( 'one term, nothing indexable: the archive, and the noindex goes', $one, [ 'seo_index_max_terms' => 0 ], 'archive', $zaeune, $inf );
+row( 'one term, nothing indexable: the archive, and the noindex goes', $one, [ 'seo_index_max_terms' => 0 ], 'archive', $zitronen, $inf );
 // 1.7.1: with the page again (1.7.0: page 1).
-row( 'one term, filter, page 2: itself, with the page', $one, [ 'canonical_single' => 'filter' ], 'self', $base . 'filter/zaeune/page/2/', $if, 2 );
+row( 'one term, filter, page 2: itself, with the page', $one, [ 'canonical_single' => 'filter' ], 'self', $base . 'filter/zitronen/page/2/', $if, 2 );
 row( 'one term, off: no canonical, robots as before', $one, [ 'canonical_single' => 'off' ], 'none', '', $if );
 row( 'two terms, defaults: the archive base, index, nofollow', $two, [], 'home', $base, $inf );
-row( 'two groups, defaults: the archive base', [ 'category' => [ 'zaeune' ], 'post_tag' => [ 'privat' ] ], [], 'home', $base, $inf );
+row( 'two groups, defaults: the archive base', [ 'category' => [ 'zitronen' ], 'post_tag' => [ 'privat' ] ], [], 'home', $base, $inf );
 // 1.7.1: a self canonical lifts no noindex - page 2 of a combination is noindex again.
 row( 'two terms, page 2: noindex, no canonical', $two, [], 'none', '', $ninf, 2 );
 row( 'two terms, base noindex: falls back to filter, which is noindex', $two, [], 'none', '', $ninf, 0, $rm_blog_noindex );
 row( 'two terms, filter: as in 1.6.1', $two, [ 'canonical_multi' => 'filter' ], 'none', '', $ninf );
-row( 'two terms, filter, two indexable, page 2: itself, with the page', $two, [ 'canonical_multi' => 'filter', 'seo_index_max_terms' => 2 ], 'self', $base . 'filter/sichtschutz+zaeune/page/2/', $if, 2 );
+row( 'two terms, filter, two indexable, page 2: itself, with the page', $two, [ 'canonical_multi' => 'filter', 'seo_index_max_terms' => 2 ], 'self', $base . 'filter/kirschen+zitronen/page/2/', $if, 2 );
 row( 'two terms, off: no canonical, robots as before', $two, [ 'canonical_multi' => 'off' ], 'none', '', $ninf );
 row( 'an unknown term: a bot page, whatever the settings', [ 'category' => [ 'gibt-es-nicht' ] ], [], 'none', '', $ninf );
 row( 'one term, page 2, single off: no canonical', $one, [ 'canonical_single' => 'off' ], 'none', '', $if, 2 );
 row( 'one term, page 2, nothing indexable: noindex', $one, [ 'seo_index_max_terms' => 0 ], 'none', '', $ninf, 2 );
-row( 'two terms, page 2, two indexable: itself, with the page', $two, [ 'seo_index_max_terms' => 2 ], 'self', $base . 'filter/sichtschutz+zaeune/page/2/', $if, 2 );
+row( 'two terms, page 2, two indexable: itself, with the page', $two, [ 'seo_index_max_terms' => 2 ], 'self', $base . 'filter/kirschen+zitronen/page/2/', $if, 2 );
 row( 'two terms, two indexable, page 1: the base, index, follow', $two, [ 'seo_index_max_terms' => 2 ], 'home', $base, $if );
 row( 'one term, nothing indexable, single off: noindex, no canonical', $one, [ 'seo_index_max_terms' => 0, 'canonical_single' => 'off' ], 'none', '', $ninf );
 row(
@@ -595,7 +595,7 @@ $GLOBALS['__run_filters']['jpkcom_postfilter_canonical'] = static function ( str
 	return is_string( $inner ) && $inner !== '' ? $url : $url;
 };
 as_filter_page( $one );
-chk( 'a canonical filter that asks for the canonical itself does not recurse', call( 'jpkcom_postfilter_canonical_url' ) === $zaeune );
+chk( 'a canonical filter that asks for the canonical itself does not recurse', call( 'jpkcom_postfilter_canonical_url' ) === $zitronen );
 unset( $GLOBALS['__run_filters']['jpkcom_postfilter_canonical'] );
 
 // ---------------------------------------------------------------------------
@@ -656,7 +656,7 @@ seo_reset();
 // plugins and core send them; the plugin must not force index there.
 seo_reset();
 as_filter_page( $one );
-$GLOBALS['__query_vars']['s'] = 'zaun';
+$GLOBALS['__query_vars']['s'] = 'zwiebel';
 chk( 'a search on a filter page is noindex (follow stays)', call( 'jpkcom_postfilter_robots_directives' ) === [ 'index' => false, 'follow' => true ], json_encode( call( 'jpkcom_postfilter_robots_directives' ) ) );
 chk( '... without a canonical', call( 'jpkcom_postfilter_canonical_url' ) === '' );
 unset( $GLOBALS['__query_vars']['s'] );
@@ -680,7 +680,7 @@ as_filter_page( $one, 99 );
 $GLOBALS['__is_404'] = true;
 chk( 'a filter page past the last page: no canonical redirect (stays a 404)', run_cbs( 'redirect_canonical', 'https://example.test/blog/' ) === false );
 $GLOBALS['__is_404'] = false;
-chk( '... a filter page that exists keeps WordPress\'s canonical redirect (trailing slash etc.)', run_cbs( 'redirect_canonical', 'https://example.test/blog/filter/zaeune' ) === 'https://example.test/blog/filter/zaeune' );
+chk( '... a filter page that exists keeps WordPress\'s canonical redirect (trailing slash etc.)', run_cbs( 'redirect_canonical', 'https://example.test/blog/filter/zitronen' ) === 'https://example.test/blog/filter/zitronen' );
 as_filter_page( [] );
 $GLOBALS['__is_404'] = true;
 chk( '... and a 404 outside the filter pages is left to WordPress', run_cbs( 'redirect_canonical', 'https://example.test/x/' ) === 'https://example.test/x/' );

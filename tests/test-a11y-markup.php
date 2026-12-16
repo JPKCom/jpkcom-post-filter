@@ -100,8 +100,8 @@ $GLOBALS['__options']['page_for_posts']          = 5;
 $GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => false ];
 $GLOBALS['__taxonomies']                         = [ 'category', 'post_tag' ];
 $GLOBALS['__terms']                              = [
-	'category' => [ 'sichtschutz', 'tueren-tore', 'zaeune' ],
-	'post_tag' => [ 'privat', 'gewerbe' ],
+	'category' => [ 'kirschen', 'obst-salat', 'zitronen' ],
+	'post_tag' => [ 'privat', 'frisch' ],
 ];
 
 function make_term( string $slug, string $name, int $count ): object {
@@ -124,13 +124,13 @@ function render_partial( string $dir, string $layout, array $active ): DOMXPath 
 				'slug'     => 'category',
 				'label'    => 'Category',
 				'taxonomy' => 'category',
-				'terms'    => [ make_term( 'sichtschutz', 'Sichtschutz', 4 ), make_term( 'tueren-tore', 'Tueren', 2 ), make_term( 'zaeune', 'Zaeune', 7 ) ],
+				'terms'    => [ make_term( 'kirschen', 'Kirschen', 4 ), make_term( 'obst-salat', 'Obstsalat', 2 ), make_term( 'zitronen', 'Zitronen', 7 ) ],
 			],
 			[
 				'slug'     => 'post_tag',
 				'label'    => 'Tag',
 				'taxonomy' => 'post_tag',
-				'terms'    => [ make_term( 'privat', 'Privat', 3 ), make_term( 'gewerbe', 'Gewerbe', 1 ) ],
+				'terms'    => [ make_term( 'privat', 'Privat', 3 ), make_term( 'frisch', 'Frisch', 1 ) ],
 			],
 		],
 		'active_filters' => $active,
@@ -162,8 +162,8 @@ function has_class( DOMElement $e, string $c ): bool {
 // ---------------------------------------------------------------------------
 set_general( [ 'max_filters_per_group' => 3 ] );
 
-$active_one = [ 'category' => [ 'zaeune' ] ];
-$active_two = [ 'category' => [ 'zaeune', 'sichtschutz' ], 'post_tag' => [ 'privat' ] ];
+$active_one = [ 'category' => [ 'zitronen' ] ];
+$active_two = [ 'category' => [ 'zitronen', 'kirschen' ], 'post_tag' => [ 'privat' ] ];
 
 foreach ( [ 'single', 'combo', 'none' ] as $mode ) {
 	set_general( [ 'max_filters_per_group' => 3, 'filter_link_mode' => $mode ] );
@@ -220,15 +220,15 @@ section( 'term_link_attributes: aria key' );
 $base = 'https://example.test/blog/';
 
 set_general( [ 'filter_link_mode' => 'none' ] );
-$a = jpkcom_postfilter_term_link_attributes( $base, [ 'category' => [ 'zaeune' ] ], 'category', 'zaeune', true );
+$a = jpkcom_postfilter_term_link_attributes( $base, [ 'category' => [ 'zitronen' ] ], 'category', 'zitronen', true );
 chk( 'none, active: aria-pressed="true"', ( $a['aria'] ?? null ) === 'aria-pressed="true"', json_encode( $a ) );
-$a = jpkcom_postfilter_term_link_attributes( $base, [], 'category', 'zaeune', false );
+$a = jpkcom_postfilter_term_link_attributes( $base, [], 'category', 'zitronen', false );
 chk( 'none, inactive: aria-pressed="false"', ( $a['aria'] ?? null ) === 'aria-pressed="false"', json_encode( $a ) );
 
 set_general( [ 'filter_link_mode' => 'combo' ] );
-$a = jpkcom_postfilter_term_link_attributes( $base, [ 'category' => [ 'zaeune' ] ], 'category', 'zaeune', true );
+$a = jpkcom_postfilter_term_link_attributes( $base, [ 'category' => [ 'zitronen' ] ], 'category', 'zitronen', true );
 chk( 'combo, active: a with aria-current="true"', $a['tag'] === 'a' && ( $a['aria'] ?? null ) === 'aria-current="true"', json_encode( $a ) );
-$a = jpkcom_postfilter_term_link_attributes( $base, [], 'category', 'zaeune', false );
+$a = jpkcom_postfilter_term_link_attributes( $base, [], 'category', 'zitronen', false );
 chk( 'combo, inactive: a with empty aria', $a['tag'] === 'a' && ( $a['aria'] ?? null ) === '', json_encode( $a ) );
 
 // --- block preview ----------------------------------------------------------

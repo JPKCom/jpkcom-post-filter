@@ -43,11 +43,11 @@ function get_queried_object() { return null; }
 function jpkcom_postfilter_should_auto_inject( \WP_Query $query ): bool { return (bool) ( $GLOBALS['__inject'] ?? true ); }
 function jpkcom_postfilter_get_injected_post_type( \WP_Query $query ): string { return 'post'; }
 function jpkcom_postfilter_get_archive_base_url( string $pt ): string { return 'https://example.test/blog/'; }
-function jpkcom_postfilter_get_active_filters(): array { return [ 'category' => [ 'zaeune' ] ]; }
+function jpkcom_postfilter_get_active_filters(): array { return [ 'category' => [ 'zitronen' ] ]; }
 function jpkcom_postfilter_get_filter_groups_enabled(): array { return [ [ 'taxonomy' => 'category', 'enabled' => true ] ]; }
 function jpkcom_postfilter_get_terms_for_group( array $group, array $active ): array {
 	$t       = new WP_Term();
-	$t->slug = 'zaeune';
+	$t->slug = 'zitronen';
 	return [ [ 'term' => $t ] ];
 }
 function jpkcom_postfilter_settings_get( string $group, string $key, mixed $default = null ): mixed {

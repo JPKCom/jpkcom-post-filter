@@ -379,7 +379,7 @@ Autoptimize ships with **"Optimize HTML Code" on and "Keep HTML comments" off**
 whenever the option row is absent). It removed both markers, extraction found no
 zone, and every filter click was answered with **0 bytes**.
 
-Measured on the verification install (`~/ddev/posts`, bootscore-child, 19 posts,
+Measured on the verification install (local DDEV site, bootscore-child, 19 posts,
 Autoptimize 3.1.15.1), one filtered fragment URL:
 
 | Autoptimize | `autoptimize_html` | `keepcomments` | Fragment |
@@ -911,7 +911,7 @@ Files: `includes/url-policy.php` (pure functions, no hooks) and `includes/crawl-
 
 ### Why it exists
 
-Measured on a production site (Oxygen + Rank Math + Hummingbird, 2 filter groups): ~865 000 requests a day, 97 % of them `/blog/filter/{a+b+c}/{x+y+z}/`, every URL unique, every one a full render with 200; PHP-FPM exhausted. Sources: a residential-proxy botnet (178 000 IPs/day), GPTBot, meta-externalagent. They found the URLs by following the filter bar's links. The plugin generated the maze itself:
+Under heavy crawling nearly all requests were `/blog/filter/{a+b+c}/{x+y+z}/`, every URL unique, every one a full render with 200, until PHP-FPM was exhausted. Sources were distributed bots and AI crawlers. They found the URLs by following the filter bar's links. The plugin generated the maze itself:
 
 - every term was an `<a href>` to "current selection + this term" **in click order**, with no cap check - at 3 active terms each further term linked to a 4-term URL;
 - the server accepted every spelling: order, duplicates, over-cap (silently truncated), extra segments (silently ignored), `page/1` - all 200, `index,follow`, self-canonical;
@@ -938,7 +938,7 @@ All of this runs on the `request` filter (`jpkcom_postfilter_guard_request()`, p
 
 **Which slugs exist** is answered by `jpkcom_postfilter_known_term_slugs()`: every slug of the taxonomy straight from the term tables, transient `slugs_{taxonomy}`, flushed with the other term caches. **Not** `jpkcom_postfilter_get_terms_for_taxonomy()` - that goes through `get_terms()`, which WPML narrows to the current language, under a transient keyed by taxonomy only; whichever language warmed it decided which slugs "existed", and the redirect would have stripped every other language's terms from their URLs. (The filter bar itself still renders from that per-taxonomy list - a pre-existing WPML caveat, not changed here.)
 
-**`%2B` is a separator** (`jpkcom_postfilter_split_segment()`, used by validator and parser): link rewriters encode `+`, WordPress hands `%2B` through to the query var, and as part of one slug it made the selection unknown and redirected it to the archive. **Unless it is part of a real slug:** WordPress never creates one itself (`sanitize_title( 'C++' )` is `c`), but a slug typed or imported as `c%2b%2b` is kept verbatim. Pieces are joined back, longest first, wherever they form a known slug (`c%2b%2b%2Bzaeune` → `c%2b%2b`, `zaeune`). **Keep this linear.** The first version tried every span of every start with `sanitize_title()` + `in_array()` - cubic in the segment length of a path any anonymous client controls: measured live, 3 KB of `%2b` held a PHP worker for 103 s before the archive redirect, an amplification lever for exactly the bots this release is about. Now: only known slugs that contain `%2b` are join candidates (a set, `isset`), the join width is capped at the widest of them, and the validator rejects paths over 2000 characters before splitting (`length`). Guarded by a timing check in `tests/test-url-policy.php`.
+**`%2B` is a separator** (`jpkcom_postfilter_split_segment()`, used by validator and parser): link rewriters encode `+`, WordPress hands `%2B` through to the query var, and as part of one slug it made the selection unknown and redirected it to the archive. **Unless it is part of a real slug:** WordPress never creates one itself (`sanitize_title( 'C++' )` is `c`), but a slug typed or imported as `c%2b%2b` is kept verbatim. Pieces are joined back, longest first, wherever they form a known slug (`c%2b%2b%2Bzitronen` → `c%2b%2b`, `zitronen`). **Keep this linear.** The first version tried every span of every start with `sanitize_title()` + `in_array()` - cubic in the segment length of a path any anonymous client controls: measured live, 3 KB of `%2b` held a PHP worker for 103 s before the archive redirect, an amplification lever for exactly the bots this release is about. Now: only known slugs that contain `%2b` are join candidates (a set, `isset`), the join width is capped at the widest of them, and the validator rejects paths over 2000 characters before splitting (`length`). Guarded by a timing check in `tests/test-url-policy.php`.
 
 `jpkcom_postfilter_known_term_slugs()` lives in `url-policy.php` and is the one source for "does this slug exist" - guard, robots decision and the Abilities API (`jpkcom_postfilter_ability_unknown_terms()`) all ask it. Its per-request memo is keyed by blog id and reset when term caches are flushed; the settings memo resets on `switch_blog`.
 
@@ -962,7 +962,7 @@ Tests: `tests/test-isolation.php` (6 of 10 red against 1.4.7 without APCu; with 
 
 ### Canonical targets (since 1.7.0)
 
-Files: `includes/canonical-target.php` (no hooks), the decision in `includes/crawl-guard.php`. Tests: `tests/test-canonical.php` (red against 1.6.1); `tests/test-url-policy.php` and `tests/test-security.php` pin both settings to `filter`, which keeps the 1.5.0 rules they test. Lab protocol (local): `/home/jpk/tmp/post-filter-170-lab/PROTOCOL.md`.
+Files: `includes/canonical-target.php` (no hooks), the decision in `includes/crawl-guard.php`. Tests: `tests/test-canonical.php` (red against 1.6.1); `tests/test-url-policy.php` and `tests/test-security.php` pin both settings to `filter`, which keeps the 1.5.0 rules they test. The lab protocol is kept locally.
 
 `jpkcom_postfilter_canonical_decision()` → `{kind, url}`, kind `archive` | `home` | `self` | `none`:
 
@@ -994,7 +994,7 @@ Pagination: page 1 links to the page itself (`base` with `%_%`, `format` `page/%
 
 ## Server rules (since 1.6.0)
 
-The 1.5.0 guard rejects over-cap filter URLs, but only after the WordPress bootstrap - measured on the production site that prompted 1.5.0, ~22 000 rejects an hour still went through a full bootstrap, about 70 % of the remaining PHP load. A web server can turn the same URLs away for almost nothing. **Post Filter → Server Rules** generates the rules from the effective settings, for nginx (plain server block or ISPConfig's "nginx Directives"), Apache server configuration, Apache `.htaccess`, Caddy/FrankenPHP, Ferron 3, Ferron 2.8 and OpenLiteSpeed: reject before PHP, robots.txt to WordPress, a rate limit for cookie-less filter requests, and the page-cache hint as text.
+The 1.5.0 guard rejects over-cap filter URLs, but only after the WordPress bootstrap - under heavy crawling every reject still costs a full bootstrap, which can be most of the remaining PHP load. A web server can turn the same URLs away for almost nothing. **Post Filter → Server Rules** generates the rules from the effective settings, for nginx (plain server block or ISPConfig's "nginx Directives"), Apache server configuration, Apache `.htaccess`, Caddy/FrankenPHP, Ferron 3, Ferron 2.8 and OpenLiteSpeed: reject before PHP, robots.txt to WordPress, a rate limit for cookie-less filter requests, and the page-cache hint as text.
 
 **The hard rule: no generated rule may reject a URL the plugin answers with 200 or 301.** Looser is always allowed - PHP keeps the last word. Every design decision below follows from it.
 
@@ -1068,7 +1068,7 @@ Anchor (8 workers, 0.4 s): conn 3, 3 r/s burst 6, 30 r/min burst 10 per IP, sear
 
 ### Server matrix (as built and container-tested)
 
-Every snippet was run as generated, in containers (nginx standard + ISPConfig, Apache prefork/event with `.htaccess`, VirtualHost, mod_qos, ModSecurity ± OWASP CRS, OpenLiteSpeed, Caddy, Ferron 3.0.0-rc.10, Ferron 2.8.1). Harnesses and protocol stay local (`/home/jpk/tmp/post-filter-160-lab/`), not in this repo.
+Every snippet was run as generated, in containers (nginx standard + ISPConfig, Apache prefork/event with `.htaccess`, VirtualHost, mod_qos, ModSecurity ± OWASP CRS, OpenLiteSpeed, Caddy, Ferron 3.0.0-rc.10, Ferron 2.8.1). Harnesses and protocol stay local, not in this repo.
 
 | Server | Reject before PHP | Rate limit | What is impossible / caveats |
 |---|---|---|---|

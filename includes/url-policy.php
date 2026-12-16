@@ -15,8 +15,8 @@
  * in the filter bar pointed at "current selection + this term" in click order.
  * A handful of terms therefore spanned millions of distinct URLs, each one a
  * full WordPress render, and crawlers that follow links never ran out of new
- * ones. Measured on a production site: ~840 000 filter requests a day, every
- * URL unique, the PHP-FPM pool exhausted.
+ * ones. Under heavy crawling that means a very large number of filter requests
+ * a day, every URL unique, until the PHP-FPM pool is exhausted.
  *
  * The fix is to make the URL space finite and canonical: one spelling per
  * selection (slugs sorted and de-duplicated), hard caps that reject instead of
@@ -475,8 +475,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_split_segment' ) ) {
      * the slug field or imported as `c%2b%2b` is kept verbatim. A part that is
      * a known slug stays whole; an unknown one is split at `%2b` and adjacent
      * pieces are joined back, longest first, wherever they form a known slug -
-     * so `c%2b%2b%2Bzaeune` (two slugs joined by an encoded `+`) reads as
-     * `c%2b%2b` and `zaeune`.
+     * so `c%2b%2b%2Bzitronen` (two slugs joined by an encoded `+`) reads as
+     * `c%2b%2b` and `zitronen`.
      *
      * @since 1.5.0
      *

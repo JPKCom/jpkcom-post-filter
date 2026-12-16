@@ -62,6 +62,9 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /wp/
 /wp/*
 
+# Claude: local settings and internal planning documents stay out of this public repository
+.claude/
+
 # phpDocumentor
 .phpdoc/
 docs/

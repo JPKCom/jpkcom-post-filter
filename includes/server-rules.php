@@ -10,8 +10,8 @@
  * WHY THIS EXISTS
  * ---------------
  * The 1.5.0 request guard answers over-cap filter URLs with 410, but only
- * after the WordPress bootstrap - on the production site that prompted 1.5.0
- * the bootstrap alone was enough to exhaust PHP-FPM. A web server can turn the
+ * after the WordPress bootstrap - under heavy crawling the bootstrap alone can
+ * be enough to exhaust PHP-FPM. A web server can turn the
  * same URLs away for almost nothing, provided its rule is never stricter than
  * the plugin: a server rule must never match a URL the plugin answers with 200
  * or 301. Looser is fine; PHP still has the last word.

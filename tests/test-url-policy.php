@@ -4,7 +4,7 @@
  * caps, a request guard before the main query, and term links that do not
  * generate an unbounded URL space.
  *
- * Background: on a production site ~840 000 requests a day went to
+ * Background: under heavy crawling, huge numbers of requests a day can go to
  * /blog/filter/{a+b+c}/{x+y+z}/ - every URL unique, every one a full render
  * with HTTP 200 - because the filter bar linked every term to "current
  * selection + this term" in click order and the server accepted any spelling.
@@ -93,8 +93,8 @@ $GLOBALS['__taxonomies']                          = [ 'category', 'post_tag' ];
 $GLOBALS['__terms']                               = [
 	// c%2b%2b: a slug typed or imported percent-encoded. WordPress never makes
 	// one itself (sanitize_title( 'C++' ) is 'c'), but keeps it verbatim.
-	'category' => [ 'sichtschutz', 'tueren-tore', 'zaeune', 'metallbau', 'c', 'c%2b%2b' ],
-	'post_tag' => [ 'einbruchschutz', 'gewerbe-industrie', 'metallcarport', 'privat' ],
+	'category' => [ 'kirschen', 'obst-salat', 'zitronen', 'himbeeren', 'c', 'c%2b%2b' ],
+	'post_tag' => [ 'bio', 'frisch-geerntet', 'kiloware', 'privat' ],
 ];
 
 // WPML narrows get_terms() to the current language, and the plugin's term-list
@@ -108,8 +108,8 @@ set_general( [ 'max_filters_per_group' => 3 ] );
 
 $base = 'https://example.test/blog/';
 $bot  = [
-	'category' => [ 'zaeune', 'sichtschutz', 'tueren-tore' ],
-	'post_tag' => [ 'gewerbe-industrie', 'metallcarport', 'einbruchschutz' ],
+	'category' => [ 'zitronen', 'kirschen', 'obst-salat' ],
+	'post_tag' => [ 'frisch-geerntet', 'kiloware', 'bio' ],
 ];
 
 // ---------------------------------------------------------------------------
@@ -117,8 +117,8 @@ section( 'One selection, one URL' );
 
 $url = jpkcom_postfilter_get_filter_url( $base, $bot );
 chk(
-	'the bot URL from the logs is built in sorted order',
-	$url === $base . 'filter/sichtschutz+tueren-tore+zaeune/einbruchschutz+gewerbe-industrie+metallcarport/',
+	'the crawler URL is built in sorted order',
+	$url === $base . 'filter/kirschen+obst-salat+zitronen/bio+frisch-geerntet+kiloware/',
 	$url
 );
 
@@ -131,11 +131,11 @@ chk( 'all six permutations of three terms build the same URL', count( array_uniq
 $url = jpkcom_postfilter_get_filter_url( $base, [ 'category' => [ 'a', 'a' ] ] );
 chk( 'a duplicate slug is written once', $url === $base . 'filter/a/', $url );
 
-$parsed = jpkcom_postfilter_parse_filter_path( 'zaeune+sichtschutz+zaeune' );
-chk( 'the parser sorts and de-duplicates', $parsed === [ 'category' => [ 'sichtschutz', 'zaeune' ] ], json_encode( $parsed ) );
+$parsed = jpkcom_postfilter_parse_filter_path( 'zitronen+kirschen+zitronen' );
+chk( 'the parser sorts and de-duplicates', $parsed === [ 'category' => [ 'kirschen', 'zitronen' ] ], json_encode( $parsed ) );
 
 $round_trip_ok = true;
-foreach ( [ $bot, [ 'post_tag' => [ 'privat' ] ], [ 'category' => [ 'metallbau' ], 'post_tag' => [ 'privat', 'einbruchschutz' ] ] ] as $map ) {
+foreach ( [ $bot, [ 'post_tag' => [ 'privat' ] ], [ 'category' => [ 'himbeeren' ], 'post_tag' => [ 'privat', 'bio' ] ] ] as $map ) {
 	$path = (string) preg_replace( '#^' . preg_quote( $base . 'filter/', '#' ) . '#', '', jpkcom_postfilter_get_filter_url( $base, $map ) );
 	$back = jpkcom_postfilter_parse_filter_path( $path );
 	$want = call( 'jpkcom_postfilter_normalize_filters', $map );
@@ -185,10 +185,10 @@ set_general( [ 'max_filters_per_group' => 3 ] );
 
 $known = static fn( string $t ): ?array => $GLOBALS['__terms'][ $t ] ?? null;
 
-$v = call( 'jpkcom_postfilter_validate_filter_path', 'zaeune+erfunden', $tax, $known, 'redirect' );
-chk( 'unknown slugs are dropped for a redirect', ( $v['filters'] ?? null ) === [ 'category' => [ 'zaeune' ] ], json_encode( $v ) );
+$v = call( 'jpkcom_postfilter_validate_filter_path', 'zitronen+erfunden', $tax, $known, 'redirect' );
+chk( 'unknown slugs are dropped for a redirect', ( $v['filters'] ?? null ) === [ 'category' => [ 'zitronen' ] ], json_encode( $v ) );
 
-$v = call( 'jpkcom_postfilter_validate_filter_path', 'zaeune+erfunden', $tax, $known, 'reject' );
+$v = call( 'jpkcom_postfilter_validate_filter_path', 'zitronen+erfunden', $tax, $known, 'reject' );
 chk( 'or rejected when configured so', ( $v['reason'] ?? '' ) === 'unknown' );
 
 $v = call( 'jpkcom_postfilter_validate_filter_path', str_repeat( 'a', 201 ), $tax, null );
@@ -260,36 +260,36 @@ function verdict_for( string $uri, bool $fragment = false, string $method = 'GET
 	return is_array( $v ) ? $v : [ 'action' => (string) $v ];
 }
 
-$v = verdict_for( '/blog/filter/zaeune+sichtschutz+tueren-tore/gewerbe-industrie+metallcarport+einbruchschutz/' );
+$v = verdict_for( '/blog/filter/zitronen+kirschen+obst-salat/frisch-geerntet+kiloware+bio/' );
 chk(
 	'the bot URL is redirected to its sorted form',
-	( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/sichtschutz+tueren-tore+zaeune/einbruchschutz+gewerbe-industrie+metallcarport/',
+	( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/kirschen+obst-salat+zitronen/bio+frisch-geerntet+kiloware/',
 	json_encode( $v )
 );
 
-$v = verdict_for( '/blog/filter/sichtschutz+tueren-tore+zaeune/einbruchschutz+gewerbe-industrie+metallcarport/' );
+$v = verdict_for( '/blog/filter/kirschen+obst-salat+zitronen/bio+frisch-geerntet+kiloware/' );
 chk( 'the sorted form is served', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/metallbau+sichtschutz+tueren-tore+zaeune/' );
+$v = verdict_for( '/blog/filter/himbeeren+kirschen+obst-salat+zitronen/' );
 chk( 'four terms are rejected with 410', ( $v['action'] ?? '' ) === 'reject' && ( $v['status'] ?? 0 ) === 410, json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune/privat/zaeune/' );
+$v = verdict_for( '/blog/filter/zitronen/privat/zitronen/' );
 chk( 'an extra segment is rejected instead of ignored', ( $v['action'] ?? '' ) === 'reject', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune/page/1/' );
-chk( 'page/1 is redirected to the page itself', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zaeune/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen/page/1/' );
+chk( 'page/1 is redirected to the page itself', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zitronen/', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune/page/2/' );
+$v = verdict_for( '/blog/filter/zitronen/page/2/' );
 chk( 'page/2 is served', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune/_/' );
-chk( 'a trailing placeholder is redirected away', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zaeune/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen/_/' );
+chk( 'a trailing placeholder is redirected away', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zitronen/', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/Zaeune/' );
+$v = verdict_for( '/blog/filter/Zitronen/' );
 chk( 'upper case is redirected to the canonical slug', ( $v['action'] ?? '' ) === 'redirect', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune+erfunden/' );
-chk( 'an unknown slug is redirected away', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zaeune/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen+erfunden/' );
+chk( 'an unknown slug is redirected away', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zitronen/', json_encode( $v ) );
 
 $v = verdict_for( '/blog/filter/erfunden/' );
 chk( 'nothing but unknown slugs goes to the archive', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base, json_encode( $v ) );
@@ -297,26 +297,26 @@ chk( 'nothing but unknown slugs goes to the archive', ( $v['action'] ?? '' ) ===
 $v = verdict_for( '/blog/filter/_/' );
 chk( 'a selection of nothing goes to the archive', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base, json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/_/einbruchschutz/' );
+$v = verdict_for( '/blog/filter/_/bio/' );
 chk( 'a term outside the current WPML language is still known (not redirected away)', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune%2Bsichtschutz/' );
+$v = verdict_for( '/blog/filter/zitronen%2Bkirschen/' );
 chk(
 	'%2B counts as the separator (was: one unknown slug, redirect to the archive)',
-	( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/sichtschutz+zaeune/',
+	( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/kirschen+zitronen/',
 	json_encode( $v )
 );
-chk( '... and the parser agrees', jpkcom_postfilter_parse_filter_path( 'zaeune%2Bsichtschutz' ) === [ 'category' => [ 'sichtschutz', 'zaeune' ] ] );
+chk( '... and the parser agrees', jpkcom_postfilter_parse_filter_path( 'zitronen%2Bkirschen' ) === [ 'category' => [ 'kirschen', 'zitronen' ] ] );
 
 $v = verdict_for( '/blog/filter/c%2b%2b/' );
 chk( '... but a real slug containing %2b ("C++") stays one term', ( $v['action'] ?? '' ) === 'ok' && ( $v['path'] ?? '' ) === 'c%2b%2b', json_encode( $v ) );
 chk( '... in the parser too', jpkcom_postfilter_parse_filter_path( 'c%2b%2b' ) === [ 'category' => [ 'c%2b%2b' ] ], json_encode( jpkcom_postfilter_parse_filter_path( 'c%2b%2b' ) ) );
-$v = verdict_for( '/blog/filter/C%2B%2B+zaeune/' );
-chk( '... and is normalised with the rest', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zaeune/', json_encode( $v ) );
-$v = verdict_for( '/blog/filter/c%2b%2b%2Bzaeune/' );
-chk( '... also when joined to the next slug by an encoded +', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zaeune/', json_encode( $v ) );
-$v = verdict_for( '/blog/filter/zaeune%2Bc%2B%2B/' );
-chk( '... in either order', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zaeune/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/C%2B%2B+zitronen/' );
+chk( '... and is normalised with the rest', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zitronen/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/c%2b%2b%2Bzitronen/' );
+chk( '... also when joined to the next slug by an encoded +', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zitronen/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen%2Bc%2B%2B/' );
+chk( '... in either order', ( $v['location'] ?? '' ) === $base . 'filter/c%2b%2b+zitronen/', json_encode( $v ) );
 
 // The re-joining must stay cheap for any input: an earlier version tried every
 // span of every start, cubic in the segment length - 3 KB of %2b held a PHP
@@ -329,30 +329,30 @@ chk( 'splitting 60 KB of %2b-joined pieces takes well under a second', $elapsed 
 $v = verdict_for( '/blog/filter/' . str_repeat( 'a%2b', 700 ) . '/' );
 chk( 'and the guard rejects an absurdly long path before splitting it', ( $v['action'] ?? '' ) === 'reject' && ( $v['reason'] ?? '' ) === 'length', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune' );
+$v = verdict_for( '/blog/filter/zitronen' );
 chk( 'a missing trailing slash alone is not redirected (no loop with slash-less permalinks)', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune+sichtschutz/jpkpf-fragment/', true );
+$v = verdict_for( '/blog/filter/zitronen+kirschen/jpkpf-fragment/', true );
 chk( 'a fragment is never redirected', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
-chk( '... but served for the canonical selection', ( $v['path'] ?? '' ) === 'sichtschutz+zaeune', json_encode( $v ) );
+chk( '... but served for the canonical selection', ( $v['path'] ?? '' ) === 'kirschen+zitronen', json_encode( $v ) );
 
 $v = verdict_for( '/blog/filter/a+b+c+d/jpkpf-fragment/', true );
 chk( 'an over-cap fragment is rejected like the page', ( $v['action'] ?? '' ) === 'reject', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune/?x=1' );
+$v = verdict_for( '/blog/filter/zitronen/?x=1' );
 chk( 'a query string is kept by default', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
 set_general( [ 'strip_query' => true ] );
-$v = verdict_for( '/blog/filter/zaeune/?x=1' );
-chk( '... and stripped with strip_query', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zaeune/', json_encode( $v ) );
-$v = verdict_for( '/blog/filter/sichtschutz+zaeune/?x=1' );
-chk( '... in the same redirect as the reordering', ( $v['location'] ?? '' ) === $base . 'filter/sichtschutz+zaeune/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen/?x=1' );
+chk( '... and stripped with strip_query', ( $v['action'] ?? '' ) === 'redirect' && ( $v['location'] ?? '' ) === $base . 'filter/zitronen/', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/kirschen+zitronen/?x=1' );
+chk( '... in the same redirect as the reordering', ( $v['location'] ?? '' ) === $base . 'filter/kirschen+zitronen/', json_encode( $v ) );
 set_general( [] );
 
-$v = verdict_for( '/blog/filter/zaeune+sichtschutz/?utm_source=x' );
-chk( 'the reordering redirect keeps the query string', ( $v['location'] ?? '' ) === $base . 'filter/sichtschutz+zaeune/?utm_source=x', json_encode( $v ) );
+$v = verdict_for( '/blog/filter/zitronen+kirschen/?utm_source=x' );
+chk( 'the reordering redirect keeps the query string', ( $v['location'] ?? '' ) === $base . 'filter/kirschen+zitronen/?utm_source=x', json_encode( $v ) );
 
-$v = verdict_for( '/blog/filter/zaeune+sichtschutz/', false, 'POST' );
+$v = verdict_for( '/blog/filter/zitronen+kirschen/', false, 'POST' );
 chk( 'a POST is not redirected', ( $v['action'] ?? '' ) === 'ok', json_encode( $v ) );
 
 set_general( [ 'strict_urls' => false ] );
@@ -398,42 +398,42 @@ unset( $GLOBALS['wp_rewrite'] );
 section( 'The plugin query vars only come from the rewrite rule' );
 
 $GLOBALS['wp'] = (object) [ 'matched_query' => '' ];
-$qv            = call( 'jpkcom_postfilter_restrict_internal_query_vars', [ 'pagename' => 'kontakt', 'jpkcom_filter_path' => 'zaeune', 'jpkcom_filter_fragment' => '1' ] );
+$qv            = call( 'jpkcom_postfilter_restrict_internal_query_vars', [ 'pagename' => 'kontakt', 'jpkcom_filter_path' => 'zitronen', 'jpkcom_filter_fragment' => '1' ] );
 chk( '?jpkcom_filter_path= on an ordinary page is dropped', is_array( $qv ) && ! isset( $qv['jpkcom_filter_path'] ) && ! isset( $qv['jpkcom_filter_fragment'] ), json_encode( $qv ) );
 
-$GLOBALS['wp'] = (object) [ 'matched_query' => 'page_id=5&jpkcom_filter_post_type=post&jpkcom_filter_path=zaeune' ];
+$GLOBALS['wp'] = (object) [ 'matched_query' => 'page_id=5&jpkcom_filter_post_type=post&jpkcom_filter_path=zitronen' ];
 $qv            = call( 'jpkcom_postfilter_restrict_internal_query_vars', [ 'page_id' => '5', 'jpkcom_filter_path' => 'privat' ] );
-chk( 'the rewrite match wins over a GET override', is_array( $qv ) && ( $qv['jpkcom_filter_path'] ?? '' ) === 'zaeune', json_encode( $qv ) );
+chk( 'the rewrite match wins over a GET override', is_array( $qv ) && ( $qv['jpkcom_filter_path'] ?? '' ) === 'zitronen', json_encode( $qv ) );
 
 // ---------------------------------------------------------------------------
 section( 'Term links do not generate the combination space' );
 
-$active = [ 'category' => [ 'zaeune' ] ];
+$active = [ 'category' => [ 'zitronen' ] ];
 
 $h = call( 'jpkcom_postfilter_term_href', $base, $active, 'post_tag', 'privat', false );
 chk( 'single (default): an inactive term links to its own single-term page', $h === $base . 'filter/_/privat/', (string) $h );
 
-$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zaeune', 'sichtschutz' ] ], 'category', 'zaeune', true );
-chk( 'single: deselecting with one term left links to that term', $h === $base . 'filter/sichtschutz/', (string) $h );
+$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zitronen', 'kirschen' ] ], 'category', 'zitronen', true );
+chk( 'single: deselecting with one term left links to that term', $h === $base . 'filter/kirschen/', (string) $h );
 
-$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zaeune', 'sichtschutz', 'tueren-tore' ] ], 'category', 'zaeune', true );
+$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zitronen', 'kirschen', 'obst-salat' ] ], 'category', 'zitronen', true );
 chk( 'single: deselecting with two left renders no link', $h === null, (string) $h );
 
 set_general( [ 'filter_link_mode' => 'combo' ] );
-$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zaeune', 'sichtschutz', 'tueren-tore' ] ], 'category', 'metallbau', false );
+$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zitronen', 'kirschen', 'obst-salat' ] ], 'category', 'himbeeren', false );
 chk( 'combo: no link beyond max_filters_per_group (was: a 4-term URL the server truncated)', $h === null, (string) $h );
 
-$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zaeune' ] ], 'category', 'sichtschutz', false );
-chk( 'combo: within the caps the link is the sorted combination', $h === $base . 'filter/sichtschutz+zaeune/', (string) $h );
+$h = call( 'jpkcom_postfilter_term_href', $base, [ 'category' => [ 'zitronen' ] ], 'category', 'kirschen', false );
+chk( 'combo: within the caps the link is the sorted combination', $h === $base . 'filter/kirschen+zitronen/', (string) $h );
 
-$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [ 'category' => [ 'zaeune' ] ], 'category', 'sichtschutz', false );
+$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [ 'category' => [ 'zitronen' ] ], 'category', 'kirschen', false );
 chk( 'combo: a link to a non-indexable combination is nofollow', is_array( $a ) && str_contains( $a['attrs'], 'rel="nofollow"' ), json_encode( $a ) );
 
-$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [], 'category', 'zaeune', false );
+$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [], 'category', 'zitronen', false );
 chk( 'a link to a single-term page is followed', is_array( $a ) && $a['tag'] === 'a' && ! str_contains( $a['attrs'], 'nofollow' ), json_encode( $a ) );
 
 set_general( [ 'filter_link_mode' => 'none' ] );
-$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [], 'category', 'zaeune', false );
+$a = call( 'jpkcom_postfilter_term_link_attributes', $base, [], 'category', 'zitronen', false );
 chk( 'none: a button, no href', is_array( $a ) && $a['tag'] === 'button' && ! str_contains( $a['attrs'], 'href' ), json_encode( $a ) );
 set_general( [] );
 
@@ -476,13 +476,13 @@ function as_filter_page( array $filters ): void {
 	];
 }
 
-as_filter_page( [ 'category' => [ 'zaeune' ] ] );
+as_filter_page( [ 'category' => [ 'zitronen' ] ] );
 $d = call( 'jpkcom_postfilter_robots_directives' );
 chk( 'a single-term page is index, follow', $d === [ 'index' => true, 'follow' => true ], json_encode( $d ) );
 $c = call( 'jpkcom_postfilter_canonical_url' );
-chk( '... with a self canonical', $c === $base . 'filter/zaeune/', (string) $c );
+chk( '... with a self canonical', $c === $base . 'filter/zitronen/', (string) $c );
 
-as_filter_page( [ 'category' => [ 'sichtschutz', 'zaeune' ] ] );
+as_filter_page( [ 'category' => [ 'kirschen', 'zitronen' ] ] );
 $d = call( 'jpkcom_postfilter_robots_directives' );
 chk( 'a combination is noindex, nofollow', $d === [ 'index' => false, 'follow' => false ], json_encode( $d ) );
 $c = call( 'jpkcom_postfilter_canonical_url' );
@@ -508,7 +508,7 @@ as_filter_page( [] );
 chk( 'a non-filter request is left alone', call( 'jpkcom_postfilter_robots_directives' ) === null );
 
 set_general( [ 'seo_index_max_terms' => 2 ] );
-as_filter_page( [ 'category' => [ 'sichtschutz', 'zaeune' ] ] );
+as_filter_page( [ 'category' => [ 'kirschen', 'zitronen' ] ] );
 $d = call( 'jpkcom_postfilter_robots_directives' );
 chk( 'seo_index_max_terms = 2 indexes two-term pages', $d === [ 'index' => true, 'follow' => true ], json_encode( $d ) );
 set_general( [] );

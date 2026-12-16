@@ -647,7 +647,7 @@ function layout_taxonomies( array $layout ): array {
 	return $out;
 }
 
-const FUZZ_KNOWN = [ 'zaeune', 'sichtschutz', 'treppen', 'balkon', 'a', 'b', 'c', '2024', 'x-y', 'foo_bar', 'c%2b%2b', 'a%2bb', 'x%2by', 'page', 'jpkpf-fragment', '_x', '%c3%bcber' ];
+const FUZZ_KNOWN = [ 'zitronen', 'kirschen', 'pilze', 'apfel', 'a', 'b', 'c', '2024', 'x-y', 'foo_bar', 'c%2b%2b', 'a%2bb', 'x%2by', 'page', 'jpkpf-fragment', '_x', '%c3%bcber' ];
 
 /**
  * What the plugin answers for a raw REQUEST_URI: 'reject' when the validator
@@ -735,8 +735,8 @@ function apply_layout( array $layout ): void {
  * `_`, page and fragment suffixes, query strings, overlength).
  */
 function fuzz_uri( array $layout ): string {
-	static $clean       = [ 'zaeune', 'sichtschutz', 'treppen', 'balkon', 'a', 'b', 'c', '2024', 'x-y', 'foo_bar' ];
-	static $atoms_plain = [ 'A', 'Zaeune', 'a--b', '-a', 'a-', '-', 'a.b', '.', '..', '', '_', '__', '_x', 'page', '2', 'page2', 'jpkpf-fragment', 'xyz-unbekannt', 'ü', 'q', 'a b' ];
+	static $clean       = [ 'zitronen', 'kirschen', 'pilze', 'apfel', 'a', 'b', 'c', '2024', 'x-y', 'foo_bar' ];
+	static $atoms_plain = [ 'A', 'Zitronen', 'a--b', '-a', 'a-', '-', 'a.b', '.', '..', '', '_', '__', '_x', 'page', '2', 'page2', 'jpkpf-fragment', 'xyz-unbekannt', 'ü', 'q', 'a b' ];
 	static $atoms_pct   = [ 'c%2b%2b', 'C%2B%2B', 'a%2bb', 'x%2by', '%2b', '%2B', '%70age', 'pag%65', 'jpkpf%2Dfragment', '%c3%bcber', '%C3%BCber', 'a%20b', '%', 'a%2Fb', '%2F', '%25', 'a%' ];
 	static $sfx_plain   = [ '', '', '', '/page/2', '/page2', '/page/', '/page/0', '/jpkpf-fragment', '/page/3/jpkpf-fragment', '/page2/jpkpf-fragment',
 		'/jpkpf-fragment/page/2', '/2', '/page/2/x', '/_', '/a', '/page//2', '/jpkpf-fragment/jpkpf-fragment' ];
@@ -921,7 +921,7 @@ if ( $have ) {
 chk( 'named %-encoded and suffix cases never rejected unless the plugin rejects', $named_ok );
 
 // =====================================================================================
-section( 'coverage: production bot shapes' );
+section( 'coverage: typical crawler shapes' );
 // =====================================================================================
 
 $caught         = 0;
@@ -931,7 +931,7 @@ if ( $have ) {
 	$layout = [ 'name' => 'bots', 'N' => 2, 'G' => 2, 'skip' => [], 'bases' => [ '/blog/' ], 'homes' => [ '' ], 'prefixes' => [ 'blog' ] ];
 	apply_layout( $layout );
 	$pp   = jpkcom_postfilter_server_reject_patterns( layout_inputs( 2, 2, [], [ '/blog/' ] ) );
-	$pool = [ 'balkon', 'balkonueberdachung-ideen', 'einbruchschutz', 'markisen', 'metallcarport', 'moderne-metallgestaltung', 'sichtschutz', 'tore', 'treppen', 'zaeune' ];
+	$pool = [ 'apfel', 'apfelkuchen-rezepte', 'bio', 'karotten', 'kiloware', 'kinder-gemuesekiste', 'kirschen', 'obst', 'pilze', 'zitronen' ];
 	mt_srand( 7 );
 	foreach ( [ [ 3, 3 ], [ 4, 3 ], [ 3, 4 ], [ 4, 2 ], [ 2, 4 ] ] as [ $a, $b ] ) {
 		for ( $i = 0; $i < 200; $i++ ) {
