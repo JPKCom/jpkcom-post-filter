@@ -136,8 +136,7 @@ pages, a fourth term over the cap was silently dropped, and every term link
 in the filter bar pointed at &quot;current selection + this term&quot; in click order.
 A handful of terms therefore spanned millions of distinct URLs, each one a
 full WordPress render, and crawlers that follow links never ran out of new
-ones. Measured on a production site: ~840 000 filter requests a day, every
-URL unique, the PHP-FPM pool exhausted.</p>
+ones. Under heavy crawling that means a very large number of filter requests a day, every URL unique, until the PHP-FPM pool is exhausted.</p>
 <p>The fix is to make the URL space finite and canonical: one spelling per
 selection (slugs sorted and de-duplicated), hard caps that reject instead of
 truncate, and one source of truth for both.</p>
@@ -999,8 +998,8 @@ such slugs itself (sanitize_title( 'C++' ) is <code class="prettyprint">c</code>
 the slug field or imported as <code class="prettyprint">c%2b%2b</code> is kept verbatim. A part that is
 a known slug stays whole; an unknown one is split at <code class="prettyprint">%2b</code> and adjacent
 pieces are joined back, longest first, wherever they form a known slug -
-so <code class="prettyprint">c%2b%2b%2Bzaeune</code> (two slugs joined by an encoded <code class="prettyprint">+</code>) reads as
-<code class="prettyprint">c%2b%2b</code> and <code class="prettyprint">zaeune</code>.</p>
+so <code class="prettyprint">c%2b%2b%2Bzitronen</code> (two slugs joined by an encoded <code class="prettyprint">+</code>) reads as
+<code class="prettyprint">c%2b%2b</code> and <code class="prettyprint">zitronen</code>.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>

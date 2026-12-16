@@ -2055,9 +2055,7 @@ shown while the plugin manages the <code>.htaccess</code> block
 itself.</li>
 <li><strong>Translations:</strong> German (de_DE and de_DE_formal) for
 every new string.</li>
-<li><strong>Background:</strong> after 1.5.0 the rejected filter URLs on
-a production site still cost a full WordPress start each - about 70 % of
-the remaining PHP load. A web server rule can answer them for almost
+<li><strong>Background:</strong> after 1.5.0 each rejected filter URL still cost a full WordPress start, which adds up under heavy crawling. A web server rule can answer them for almost
 nothing; counting terms as they appear in the URL is what lets one
 simple, tested rule match exactly what the plugin rejects, on every
 server.</li>
@@ -2182,9 +2180,7 @@ caps and policies as <code>wp-config.php</code> constants and filters
 of one term (keyed on the sorted selection), the plugin’s options are
 autoloaded, and the rewrite-flush flag no longer costs a query per
 request.</li>
-<li><strong>Background:</strong> on a production site ~840 000 filter
-requests a day reached WordPress, every URL unique, every one a full
-render. The crawlers found them by following the filter bar’s own links,
+<li><strong>Background:</strong> under heavy crawling a very large number of filter requests a day could reach WordPress, every URL unique, every one a full render. The crawlers found them by following the filter bar’s own links,
 which pointed every term at “current selection + this term” in click
 order without limit. The URL space is now finite: at 10 terms in each of
 two groups, 20 single-term pages are crawlable instead of tens of
