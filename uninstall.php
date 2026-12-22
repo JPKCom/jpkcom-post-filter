@@ -10,10 +10,12 @@
  * plugin.
  *
  * Kept: the settings, so deleting and installing the plugin again changes
- * nothing, and three options that belong to them:
+ * nothing, and four options that belong to them:
  * `jpkcom_postfilter_rewrite_version` (without it, a later installation would
  * take the kept settings for those of a version before 1.6.0 and pin three
- * terms per group), `jpkcom_postfilter_settings_migrated`, and
+ * terms per group), `jpkcom_postfilter_auto_inject_migrated` (without it,
+ * Auto-Inject would be ticked for every enabled post type once more),
+ * `jpkcom_postfilter_settings_migrated`, and
  * `jpkcom_postfilter_settings_conflict` while nobody has decided. The terms
  * of taxonomies the plugin registered stay as well: they are content. The
  * README says how to delete the rest.
@@ -65,6 +67,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_uninstall_site' ) ) {
             'jpkcom_postfilter_cache_generation',
             'jpkcom_postfilter_flush_rewrite',
             'jpkcom_postfilter_htaccess_save_lock',
+            'jpkcom_postfilter_query_generation',
             'jpkcom_postfilter_routes',
             'jpkcom_postfilter_server_rules_check',
         ] as $option ) {

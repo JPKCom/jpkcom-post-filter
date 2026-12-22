@@ -308,7 +308,7 @@ chk( 'the sanitizers drop both (an export of an older version)',
 // ---------------------------------------------------------------------------
 section( 'Uninstall' );
 
-site_173( [ 'general' => $A, 'filter_groups' => [ 'groups' => [] ], 'flush_rewrite' => '0', 'cache_generation' => 3, 'server_rules_check' => [ 'x' ] ], [ 'general' => $A ] );
+site_173( [ 'general' => $A, 'filter_groups' => [ 'groups' => [] ], 'flush_rewrite' => '0', 'cache_generation' => 3, 'query_generation' => 'abc', 'auto_inject_migrated' => '1', 'server_rules_check' => [ 'x' ] ], [ 'general' => $A ] );
 $GLOBALS['__options']['_transient_jpkpf_terms_category_1'] = [ 'x' ];
 $GLOBALS['__options']['_transient_other']                  = [ 'y' ];
 $GLOBALS['__deleted_transients'] = [];
@@ -321,7 +321,7 @@ clearstatcache();
 chk( 'settings files and directory are gone', ! file_exists( DIR ) );
 chk( 'the cached term lists are gone, other transients untouched', $GLOBALS['__deleted_transients'] === [ 'jpkpf_terms_category_1' ], json_encode( $GLOBALS['__deleted_transients'] ) );
 chk( 'state options are gone, settings and version marker stay',
-	array_values( array_filter( array_keys( $GLOBALS['__options'] ), static fn( $k ) => str_starts_with( $k, 'jpkcom_postfilter_' ) ) ) === [ 'jpkcom_postfilter_rewrite_version', 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups' ],
+	array_values( array_filter( array_keys( $GLOBALS['__options'] ), static fn( $k ) => str_starts_with( $k, 'jpkcom_postfilter_' ) ) ) === [ 'jpkcom_postfilter_rewrite_version', 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups', 'jpkcom_postfilter_auto_inject_migrated' ],
 	implode( ', ', array_keys( $GLOBALS['__options'] ) ) );
 
 exit( summary() );

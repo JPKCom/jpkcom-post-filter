@@ -40,10 +40,13 @@ if ( ! function_exists( function: 'jpkcom_postfilter_should_auto_inject' ) ) {
      * Returns true when ALL of the following apply:
      *   - The query is the main frontend query
      *   - The current page is a blog home, front-page posts listing, or CPT archive
-     *   - The post type is listed in the "enabled_post_types" setting
-     *   - Auto-injection is enabled in the general settings
+     *   - The post type is enabled, or an enabled filter group names it
+     *   - Auto-Inject is ticked for this post type
      *
      * @since 1.0.0
+     * @since 1.8.0 Auto-Inject counts per post type. One ticked type used to
+     *              switch it on for all of them; existing sites keep that
+     *              state, see jpkcom_postfilter_migrate_auto_inject().
      *
      * @param \WP_Query $query The WP_Query object being looped over.
      * @return bool True if the filter bar should be injected.
@@ -59,32 +62,16 @@ if ( ! function_exists( function: 'jpkcom_postfilter_should_auto_inject' ) ) {
             return false;
         }
 
-        // Check general settings
-        $general       = jpkcom_postfilter_settings_get_group( 'general' );
-        $auto_inject   = (bool) ( $general['auto_inject'] ?? true );
+        $post_type   = jpkcom_postfilter_get_injected_post_type( $query );
+        $auto_inject = jpkcom_postfilter_settings_get( 'general', 'auto_inject', [ 'post' ] );
 
-        if ( ! $auto_inject ) {
+        // A single value (set by code) means all post types, or none.
+        if ( is_array( $auto_inject ) ? ! in_array( $post_type, $auto_inject, true ) : ! $auto_inject ) {
             return false;
         }
 
-        // Resolve the queried post type
-        $post_type = jpkcom_postfilter_get_injected_post_type( $query );
-
-        // Allow injection when the post type is in the global enabled list …
-        $enabled_types = array_map( 'sanitize_key', (array) ( $general['enabled_post_types'] ?? [ 'post' ] ) );
-        if ( in_array( $post_type, $enabled_types, true ) ) {
-            return true;
-        }
-
-        // … or when any enabled filter group explicitly targets this post type.
-        foreach ( jpkcom_postfilter_get_filter_groups_enabled() as $group ) {
-            if ( ! empty( $group['post_types'] ) && is_array( $group['post_types'] )
-                && in_array( $post_type, $group['post_types'], true ) ) {
-                return true;
-            }
-        }
-
-        return false;
+        // Enabled, or named by an enabled filter group.
+        return in_array( $post_type, jpkcom_postfilter_routable_post_types(), true );
     }
 }
 

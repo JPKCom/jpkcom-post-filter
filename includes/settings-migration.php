@@ -30,6 +30,9 @@
  * then, `done` afterwards. Files are never read again once it is set, so
  * files that arrive later (an old backup, a copied wp-content) have no effect.
  *
+ * The second step, jpkcom_postfilter_migrate_auto_inject(), keeps the filter
+ * bar on the archives that show it: Auto-Inject counts per post type now.
+ *
  * @package   JPKCom_Post_Filter
  * @since     1.8.0
  */
@@ -341,6 +344,105 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_migrate_files' ) )
 
 
 // ---------------------------------------------------------------------------
+// Auto-Inject counts per post type (1.8.0)
+// ---------------------------------------------------------------------------
+
+if ( ! function_exists( function: 'jpkcom_postfilter_auto_inject_as_before' ) ) {
+    /**
+     * General settings of 1.7.3 or older with Auto-Inject ticked wherever it was in effect
+     *
+     * Until 1.7.3 the list was only asked whether it is empty: one ticked
+     * type put the filter bar on the archive of every enabled post type and of
+     * every type named by an enabled filter group. A key that was never
+     * stored, and `true`, meant the same.
+     *
+     * @since 1.8.0
+     *
+     * @param array<string, mixed> $general      General settings.
+     * @param mixed                ...$groupings The `filter_groups` settings to look for post types in.
+     * @return array<string, mixed> Unchanged where the setting says the same already.
+     */
+    function jpkcom_postfilter_auto_inject_as_before( array $general, mixed ...$groupings ): array {
+        $ticked = $general['auto_inject'] ?? true;
+
+        if ( ! $ticked ) {
+            $general['auto_inject'] = [];
+            return $general;
+        }
+
+        $lists = [ $ticked, $general['enabled_post_types'] ?? [ 'post' ] ];
+        foreach ( $groupings as $grouping ) {
+            foreach ( is_array( $grouping ) && is_array( $grouping['groups'] ?? null ) ? $grouping['groups'] : [] as $group ) {
+                if ( is_array( $group ) && ( $group['enabled'] ?? true ) ) {
+                    $lists[] = $group['post_types'] ?? [];
+                }
+            }
+        }
+
+        $types = [];
+        foreach ( $lists as $list ) {
+            foreach ( is_array( $list ) ? $list : [] as $type ) {
+                $types[] = is_scalar( $type ) ? sanitize_key( (string) $type ) : '';
+            }
+        }
+        $types = array_values( array_unique( array_filter( $types ) ) );
+
+        // What a missing key means from now on.
+        if ( isset( $general['auto_inject'] ) || $types !== [ 'post' ] ) {
+            $general['auto_inject'] = $types;
+        }
+
+        return $general;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_migrate_auto_inject' ) ) {
+    /**
+     * init, priority 98, after the takeover of the files: keep the filter bar where it is shown today
+     *
+     * Once per site, with a marker of its own: a database that arrives from a
+     * site with 1.7.3 has none and is brought over as well, and sites that
+     * unticked a type after the update are left alone.
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    function jpkcom_postfilter_migrate_auto_inject(): void {
+        if ( get_option( 'jpkcom_postfilter_auto_inject_migrated' ) ) {
+            return;
+        }
+
+        $conflict  = jpkcom_postfilter_settings_conflict();
+        $groupings = [ get_option( 'jpkcom_postfilter_filter_groups', [] ), $conflict['filter_groups']['database'] ?? null ];
+        $as_before = static fn( mixed $general ): array => jpkcom_postfilter_auto_inject_as_before( is_array( $general ) ? $general : [], ...$groupings );
+
+        $stored  = get_option( 'jpkcom_postfilter_general', [] );
+        $general = $as_before( $stored );
+        if ( $general !== ( is_array( $stored ) ? $stored : [] ) ) {
+            // No filter URL depends on it, so there is nothing to refuse.
+            $store = static fn() => jpkcom_postfilter_settings_store_as_is( 'general', $general );
+            if ( function_exists( function: 'jpkcom_postfilter_htaccess_without_refusal' ) ) {
+                jpkcom_postfilter_htaccess_without_refusal( $store );
+            } else {
+                $store();
+            }
+        }
+
+        // The state the notice offers is one of 1.7.3 as well.
+        if ( isset( $conflict['general'] ) ) {
+            $conflict['general']['active']   = $as_before( $conflict['general']['active'] );
+            $conflict['general']['database'] = $as_before( $conflict['general']['database'] ) ?: null;
+            update_option( 'jpkcom_postfilter_settings_conflict', $conflict, true );
+        }
+
+        update_option( 'jpkcom_postfilter_auto_inject_migrated', '1', true );
+    }
+}
+
+
+// ---------------------------------------------------------------------------
 // The notice where file and database differed
 // ---------------------------------------------------------------------------
 
@@ -586,6 +688,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_conflict_action' )
 // ---------------------------------------------------------------------------
 
 add_action( 'init', 'jpkcom_postfilter_settings_migrate_files', 98 );
+add_action( 'init', 'jpkcom_postfilter_migrate_auto_inject', 98 );
 add_action( 'admin_notices', 'jpkcom_postfilter_settings_conflict_notice', 10, 0 );
 add_action( 'admin_post_jpkcom_postfilter_settings_conflict', 'jpkcom_postfilter_settings_conflict_action', 10, 0 );
 
