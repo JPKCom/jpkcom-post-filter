@@ -10,11 +10,13 @@
  * plugin.
  *
  * Kept: the settings, so deleting and installing the plugin again changes
- * nothing, and the marker `jpkcom_postfilter_rewrite_version` - without it, a
- * later installation would take the kept settings for those of a version
- * before 1.6.0 and pin three terms per group. The terms of taxonomies the
- * plugin registered stay as well: they are content. The README lists the
- * remaining options and how to delete them.
+ * nothing, and three options that belong to them:
+ * `jpkcom_postfilter_rewrite_version` (without it, a later installation would
+ * take the kept settings for those of a version before 1.6.0 and pin three
+ * terms per group), `jpkcom_postfilter_settings_migrated`, and
+ * `jpkcom_postfilter_settings_conflict` while nobody has decided. The terms
+ * of taxonomies the plugin registered stay as well: they are content. The
+ * README says how to delete the rest.
  *
  * The rewrite rules and the managed .htaccess block go on deactivation.
  *
