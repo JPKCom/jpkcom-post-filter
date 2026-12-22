@@ -82,6 +82,73 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_tax_query' ) ) {
 
 
 // ---------------------------------------------------------------------------
+// Post types a list may show
+// ---------------------------------------------------------------------------
+
+if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) {
+    /**
+     * Whether a list may show a post type to whoever reads the page
+     *
+     * The post type comes from a shortcode or block attribute, which every
+     * contributor can write. Plugins keep form submissions or logs in
+     * internal post types with the status "publish": until 1.7.3 a list
+     * printed them. Viewable or public: Elementor and Oxygen offer types with
+     * `public` but without `publicly_queryable` as well.
+     *
+     * @since 1.8.0
+     *
+     * @param string $post_type Post type slug.
+     * @return bool
+     */
+    function jpkcom_postfilter_post_type_is_listable( string $post_type ): bool {
+        $object   = get_post_type_object( $post_type );
+        $listable = $object !== null && ( is_post_type_viewable( $object ) || $object->public );
+
+        /**
+         * Filter whether lists may show a post type.
+         *
+         * Return true to list an internal post type on purpose. Everybody who
+         * can write a post can then print its published entries.
+         *
+         * @since 1.8.0
+         *
+         * @param bool   $listable  Default: registered, and viewable or public.
+         * @param string $post_type Post type slug.
+         */
+        return (bool) apply_filters( 'jpkcom_postfilter_post_type_is_listable', $listable, $post_type );
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_list_post_types' ) ) {
+    /**
+     * What a list attribute's post type means for WP_Query
+     *
+     * @since 1.8.0
+     *
+     * @param string $post_type Post type slug, or 'any'.
+     * @return string|string[]|null The value for `post_type`, null when nothing may be listed.
+     */
+    function jpkcom_postfilter_list_post_types( string $post_type ): string|array|null {
+        if ( $post_type !== 'any' ) {
+            return jpkcom_postfilter_post_type_is_listable( $post_type ) ? $post_type : null;
+        }
+
+        // What WP_Query makes of 'any'. An internal type can be among them
+        // when it is registered with exclude_from_search = false.
+        $searchable = array_values( get_post_types( [ 'exclude_from_search' => false ] ) );
+        $listable   = array_values( array_filter( $searchable, 'jpkcom_postfilter_post_type_is_listable' ) );
+
+        if ( $listable === $searchable ) {
+            return 'any';
+        }
+
+        return $listable !== [] ? $listable : null;
+    }
+}
+
+
+// ---------------------------------------------------------------------------
 // Query args builder
 // ---------------------------------------------------------------------------
 
@@ -92,7 +159,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_query_args' ) ) {
      * Merges caller attributes with active filters into a complete set of
      * WP_Query arguments. Accepted keys in `$atts`:
      *
-     *   post_type  (string)  Post type slug.              Default: 'post'
+     *   post_type  (string)  Post type slug, or an array. Default: 'post'
      *   limit      (int)     posts_per_page value.        Default: -1 (all)
      *   orderby    (string)  WP orderby value.            Default: 'date'
      *   order      (string)  ASC|DESC.                    Default: 'DESC'
@@ -105,7 +172,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_query_args' ) ) {
      * @return array<string, mixed> Complete WP_Query args.
      */
     function jpkcom_postfilter_build_query_args( array $atts, array $active_filters = [] ): array {
-        $post_type = sanitize_key( (string) ( $atts['post_type'] ?? 'post' ) );
+        $post_type = $atts['post_type'] ?? 'post';
+        $post_type = is_array( $post_type ) ? array_map( 'sanitize_key', $post_type ) : sanitize_key( (string) $post_type );
         $limit     = (int) ( $atts['limit'] ?? -1 );
         $orderby   = sanitize_key( (string) ( $atts['orderby'] ?? 'date' ) );
         $order     = strtoupper( sanitize_key( (string) ( $atts['order'] ?? 'DESC' ) ) );
@@ -200,12 +268,115 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_query_args' ) ) {
 // Cached query execution
 // ---------------------------------------------------------------------------
 
+if ( ! function_exists( function: 'jpkcom_postfilter_query_is_random' ) ) {
+    /**
+     * Whether a query is ordered at random
+     *
+     * `rand`, `RAND(5)`, as a string of several fields or as an array. A
+     * cached random order stays the same for everyone until the TTL.
+     *
+     * @since 1.8.0
+     *
+     * @param array<string, mixed> $query_args WP_Query arguments.
+     * @return bool
+     */
+    function jpkcom_postfilter_query_is_random( array $query_args ): bool {
+        $orderby = $query_args['orderby'] ?? '';
+        $fields  = is_array( $orderby ) ? array_keys( $orderby ) : [ is_scalar( $orderby ) ? (string) $orderby : '' ];
+
+        return preg_grep( '/(^|\s)rand(\(\d*\))?(\s|$)/i', array_map( 'strval', $fields ) ) !== [];
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_query_to_cache' ) ) {
+    /**
+     * What is stored of an executed query: the query without its posts, plus their IDs
+     *
+     * Until 1.7.3 the whole WP_Query was stored, posts included. A hit
+     * printed the posts as they were when the entry was made, and with APCu
+     * the templates loaded meta, terms and thumbnails post by post, because
+     * WP_Query primes those caches only when it runs.
+     *
+     * @since 1.8.0
+     *
+     * @param \WP_Query $query Executed query.
+     * @return array{query: \WP_Query, posts: array<int, string>}|null Null when it is not worth, or not possible, to store it.
+     */
+    function jpkcom_postfilter_query_to_cache( \WP_Query $query ): ?array {
+        // Every page number past the last one would be an entry of its own.
+        if ( $query->posts === [] && (int) $query->get( 'paged' ) > 1 ) {
+            return null;
+        }
+
+        $posts = [];
+        foreach ( (array) $query->posts as $post ) {
+            if ( ! $post instanceof \WP_Post ) {
+                return null; // `fields` set through jpkcom_postfilter_query_args
+            }
+            $posts[ $post->ID ] = $post->post_type . '|' . $post->post_status;
+        }
+
+        // Posts a plugin made up (ID 0 or below) or listed twice through
+        // `the_posts` cannot be loaded again by their ID.
+        if ( count( $posts ) !== count( (array) $query->posts ) || ( $posts !== [] && min( array_keys( $posts ) ) < 1 ) ) {
+            return null;
+        }
+
+        $empty        = clone $query;
+        $empty->posts = [];
+        $empty->post  = null;
+
+        return [ 'query' => $empty, 'posts' => $posts ];
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_query_from_cache' ) ) {
+    /**
+     * The query a cache entry stands for, with the posts as they are now
+     *
+     * @since 1.8.0
+     *
+     * @param mixed $entry Cached value.
+     * @return \WP_Query|null Null when there is no usable entry: also when one of the posts is gone or changed its status.
+     */
+    function jpkcom_postfilter_query_from_cache( mixed $entry ): ?\WP_Query {
+        if ( ! is_array( $entry ) || ! ( $entry['query'] ?? null ) instanceof \WP_Query || ! is_array( $entry['posts'] ?? null ) ) {
+            return null;
+        }
+
+        // One query each for the posts, their terms and their meta.
+        _prime_post_caches( array_keys( $entry['posts'] ), true, true );
+
+        $posts = [];
+        foreach ( $entry['posts'] as $id => $state ) {
+            $post = get_post( $id );
+            if ( ! $post instanceof \WP_Post || $post->post_type . '|' . $post->post_status !== $state ) {
+                return null;
+            }
+            $posts[] = $post;
+        }
+
+        // The object cache of a request hands out the same object every time.
+        $query        = clone $entry['query'];
+        $query->posts = $posts;
+        $query->post  = $posts[0] ?? null;
+
+        update_post_thumbnail_cache( $query );
+
+        return $query;
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_run_query' ) ) {
     /**
      * Execute a WP_Query with object-cache caching
      *
      * Results are stored using the cache manager. Pass `'cache' => false` in
-     * `$query_args` to bypass the cache for a specific call.
+     * `$query_args` to bypass the cache for a specific call. A random order is
+     * never cached.
      *
      * @since 1.0.0
      *
@@ -217,10 +388,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_run_query' ) ) {
         $cache_enabled = JPKCOM_POSTFILTER_CACHE_ENABLED && (bool) ( $query_args['cache'] ?? true );
         unset( $query_args['cache'] );
 
-        // Only flat selections are worth an entry. Each stored value is a
-        // complete WP_Query; under crawler load every deep combination was a
-        // write that was never read again, and the per-combination key space
-        // has no useful upper bound.
+        $cache_enabled = $cache_enabled && ! jpkcom_postfilter_query_is_random( $query_args );
+
+        // Only flat selections are worth an entry. Under crawler load every
+        // deep combination was a write that was never read again, and the
+        // per-combination key space has no useful upper bound.
         if ( $cache_enabled && function_exists( 'jpkcom_postfilter_count_filter_terms' ) ) {
             $max_terms = defined( 'JPKCOM_POSTFILTER_QUERY_CACHE_MAX_TERMS' ) ? (int) JPKCOM_POSTFILTER_QUERY_CACHE_MAX_TERMS : 1;
 
@@ -243,9 +415,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_run_query' ) ) {
 
         if ( $cache_enabled ) {
             $cache_key    = jpkcom_postfilter_query_cache_key( $query_args, $active_filters );
-            $cached_query = jpkcom_postfilter_cache_get( $cache_key );
+            $cached_query = jpkcom_postfilter_query_from_cache( jpkcom_postfilter_cache_get( $cache_key ) );
 
-            if ( $cached_query instanceof \WP_Query ) {
+            if ( $cached_query !== null ) {
                 jpkcom_postfilter_debug_log( 'run_query: cache hit', [ 'key' => $cache_key ] );
                 return $cached_query;
             }
@@ -253,9 +425,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_run_query' ) ) {
 
         $query = new \WP_Query( $query_args );
 
-        if ( $cache_enabled && isset( $cache_key ) ) {
+        $entry = $cache_enabled ? jpkcom_postfilter_query_to_cache( $query ) : null;
+
+        if ( $entry !== null ) {
             $ttl = (int) jpkcom_postfilter_settings_get( 'cache', 'cache_ttl', JPKCOM_POSTFILTER_CACHE_TTL );
-            jpkcom_postfilter_cache_set( $cache_key, $query, $ttl );
+            jpkcom_postfilter_cache_set( $cache_key, $entry, $ttl );
             jpkcom_postfilter_debug_log( 'run_query: cached', [ 'key' => $cache_key, 'found' => $query->found_posts ] );
         }
 
@@ -299,6 +473,11 @@ add_action( 'pre_get_posts', static function ( \WP_Query $query ): void {
     $existing = $query->get( 'tax_query' );
     $existing = is_array( $existing ) ? $existing : [];
     $query->set( 'tax_query', array_merge( $existing, $tax_query ) );
+
+    // A filter page of the blog still counts as is_home, where WP_Query puts
+    // every sticky post on top, whatever the tax_query says (1.8.0). Sticky
+    // posts that match keep their place by date, as in core's term archives.
+    $query->set( 'ignore_sticky_posts', true );
 
     jpkcom_postfilter_debug_log( 'pre_get_posts: tax_query applied to main query', [
         'tax_query' => $tax_query,

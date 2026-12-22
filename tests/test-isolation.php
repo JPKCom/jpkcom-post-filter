@@ -82,6 +82,9 @@ function apply_filters( $tag, $value, ...$rest ) {
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-zA-Z0-9_\-]/', '', (string) $k ) ); }
 function sanitize_title( $t ) { return strtolower( preg_replace( '/[^a-zA-Z0-9_\-%]/', '', (string) $t ) ); }
 function is_wp_error( $t ) { return false; }
+function wp_cache_supports( $f ) { return true; }
+function wp_cache_flush_group( $g ) { return true; }
+function has_action( ...$a ) { return true; }
 function wp_cache_get( $k, $g = '', $f = false, &$found = null ) { $found = false; return false; }
 function wp_cache_set( $k, $v, $g = '', $t = 0 ) { return true; }
 function wp_cache_delete( $k, $g = '' ) { return true; }

@@ -8,7 +8,7 @@
  * includes/settings-migration.php. The others keep their numbers.
  *
  * Layer 2 – WordPress Object Cache (wp_cache_*)
- *   Filtered WP_Query results, invalidated on post/term/settings save.
+ *   Results of the list queries, invalidated on post/term/settings save.
  *
  * Layer 3 – Transients (DB-backed cache)
  *   Taxonomy term lists for filter options. Configurable TTL.
@@ -68,6 +68,98 @@ if ( ! function_exists( function: 'jpkcom_postfilter_apcu_key' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_postfilter_cache_generation' ) ) {
+    /**
+     * The value every key of Layers 2 and 4 starts with; a flush changes it
+     *
+     * Until 1.7.3 a flush relied on wp_cache_flush_group(). That function
+     * always exists, but several drop-ins cannot flush a group (LiteSpeed
+     * Cache, the Memcached ones) and answer without doing anything: a post
+     * set to private stayed in the lists until the TTL. APCu could only be
+     * flushed from a web request, not from WP-CLI or cron.
+     *
+     * An option, not a cache entry: without a persistent object cache an
+     * entry lives for one request, and every APCu lookup would miss.
+     *
+     * @since 1.8.0
+     *
+     * @return string '' until the first flush.
+     */
+    function jpkcom_postfilter_cache_generation(): string {
+        // A flush that was put off must not leave this request reading, or
+        // writing, under the old value.
+        if ( isset( $GLOBALS['_jpkpf_cache_flush_pending'][ (int) get_current_blog_id() ] ) ) {
+            jpkcom_postfilter_cache_renew_generation();
+        }
+
+        $generation = get_option( 'jpkcom_postfilter_query_generation', '' );
+
+        return is_scalar( $generation ) ? (string) $generation : '';
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_cache_renew_generation' ) ) {
+    /**
+     * Give the current site a new generation
+     *
+     * Random, not a counter: two requests that both read 5 would both write
+     * 6, and what was cached between them would stay valid.
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    function jpkcom_postfilter_cache_renew_generation(): void {
+        $blog_id = (int) get_current_blog_id();
+
+        unset( $GLOBALS['_jpkpf_cache_flush_pending'][ $blog_id ] );
+        $GLOBALS['_jpkpf_cache_flushed_at'][ $blog_id ] = microtime( true );
+
+        update_option( 'jpkcom_postfilter_query_generation', bin2hex( random_bytes( 6 ) ), true );
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_cache_flush_pending' ) ) {
+    /**
+     * shutdown: carry out the flushes that were put off, on every site they belong to
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    function jpkcom_postfilter_cache_flush_pending(): void {
+        foreach ( array_keys( $GLOBALS['_jpkpf_cache_flush_pending'] ?? [] ) as $blog_id ) {
+            if ( $blog_id === (int) get_current_blog_id() ) {
+                jpkcom_postfilter_cache_renew_generation();
+            } elseif ( function_exists( 'switch_to_blog' ) ) {
+                switch_to_blog( $blog_id );
+                jpkcom_postfilter_cache_renew_generation();
+                restore_current_blog();
+            }
+        }
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_cache_storage_key' ) ) {
+    /**
+     * Key an entry is stored under: the generation and the key
+     *
+     * @since 1.8.0
+     *
+     * @param string $key Plugin cache key.
+     * @return string
+     */
+    function jpkcom_postfilter_cache_storage_key( string $key ): string {
+        $generation = jpkcom_postfilter_cache_generation();
+
+        return $generation === '' ? $key : $generation . '_' . $key;
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_cache_get' ) ) {
     /**
      * Get a value from the plugin's object cache group
@@ -90,6 +182,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_cache_get' ) ) {
             $found = false;
             return false;
         }
+
+        $key = jpkcom_postfilter_cache_storage_key( $key );
 
         // Try APCu first when Object Cache is not persistent (avoids double-layer on Redis/Memcached)
         if ( jpkcom_postfilter_apcu_available() && ! wp_using_ext_object_cache() ) {
@@ -128,6 +222,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_cache_set' ) ) {
             return false;
         }
 
+        $key = jpkcom_postfilter_cache_storage_key( $key );
+
         if ( jpkcom_postfilter_apcu_available() && ! wp_using_ext_object_cache() ) {
             apcu_store( jpkcom_postfilter_apcu_key( $key ), $value, $ttl );
         }
@@ -147,6 +243,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_cache_delete' ) ) {
      * @return bool True on success.
      */
     function jpkcom_postfilter_cache_delete( string $key ): bool {
+        $key = jpkcom_postfilter_cache_storage_key( $key );
+
         if ( jpkcom_postfilter_apcu_available() ) {
             apcu_delete( jpkcom_postfilter_apcu_key( $key ) );
         }
@@ -160,14 +258,31 @@ if ( ! function_exists( function: 'jpkcom_postfilter_cache_flush_group' ) ) {
     /**
      * Flush all plugin object-cache entries
      *
-     * Uses cache group flush when available, otherwise deletes known keys.
+     * What makes them unreachable is the new generation, with every object
+     * cache. Deleting them as well only frees the memory earlier.
+     *
+     * One save fires save_post and set_object_terms several times: the first
+     * flush takes effect at once, further ones within a second are put off
+     * to the end of the request (or the next cache access in it).
      *
      * @since 1.0.0
+     * @since 1.8.0 Works without group flush support.
      * @return void
      */
     function jpkcom_postfilter_cache_flush_group(): void {
-        // WordPress 6.1+ supports group flush
-        if ( function_exists( 'wp_cache_flush_group' ) ) {
+        $blog_id = (int) get_current_blog_id();
+
+        if ( microtime( true ) - (float) ( $GLOBALS['_jpkpf_cache_flushed_at'][ $blog_id ] ?? 0 ) > 1 ) {
+            jpkcom_postfilter_cache_renew_generation();
+        } else {
+            $GLOBALS['_jpkpf_cache_flush_pending'][ $blog_id ] = true;
+            if ( ! has_action( 'shutdown', 'jpkcom_postfilter_cache_flush_pending' ) ) {
+                add_action( 'shutdown', 'jpkcom_postfilter_cache_flush_pending', 1, 0 );
+            }
+            return;
+        }
+
+        if ( wp_cache_supports( 'flush_group' ) ) {
             wp_cache_flush_group( JPKCOM_POSTFILTER_CACHE_GROUP );
         }
 
@@ -356,7 +471,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_query_cache_key' ) ) {
     /**
      * Generate a deterministic cache key from WP_Query arguments
      *
+     * WPML and Polylang narrow a query inside WP_Query, after this key is
+     * built, so the arguments are the same in every language: until 1.7.3 the
+     * language requested first after a flush filled the entry for all of them.
+     *
      * @since 1.0.0
+     * @since 1.8.0 With the current language; prefix `list_` (new entry format).
      *
      * @param array<string, mixed> $query_args WP_Query arguments.
      * @param array<string, string[]> $active_filters Active taxonomy filters.
@@ -370,9 +490,38 @@ if ( ! function_exists( function: 'jpkcom_postfilter_query_cache_key' ) ) {
                 ? jpkcom_postfilter_normalize_filters( $active_filters )
                 : $active_filters,
         ];
+        // A list without paging is the same on every page number.
+        if ( (int) ( $query_args['posts_per_page'] ?? 0 ) === -1 ) {
+            unset( $data['args']['paged'] );
+        }
         ksort( $data['args'] );
         ksort( $data['filters'] );
-        return 'query_' . md5( serialize( $data ) );
+
+        $language = jpkcom_postfilter_terms_cache_language();
+        if ( $language !== '' ) {
+            $data['language'] = $language;
+        }
+
+        /**
+         * Filter what else the result of a list query depends on.
+         *
+         * For plugins that change the query from inside (`pre_get_posts`,
+         * `posts_where`) depending on the visitor, e.g. a membership plugin:
+         * return the group of users that sees the same posts. Every distinct
+         * value gets its own cache entry.
+         *
+         * @since 1.8.0
+         *
+         * @param array<int|string, scalar> $context        Default empty.
+         * @param array<string, mixed>      $query_args     WP_Query arguments.
+         * @param array<string, string[]>   $active_filters Active taxonomy filters.
+         */
+        $context = (array) apply_filters( 'jpkcom_postfilter_query_cache_context', [], $query_args, $active_filters );
+        if ( $context !== [] ) {
+            $data['context'] = $context;
+        }
+
+        return 'list_' . md5( serialize( $data ) );
     }
 }
 

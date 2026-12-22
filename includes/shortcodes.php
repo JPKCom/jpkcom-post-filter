@@ -163,8 +163,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
      * post list via the selected layout template.
      *
      * Attributes:
-     *   post_type (string)  Post type slug.                Default: 'post'
-     *   layout    (string)  cards | rows | minimal.        Default: backend setting
+     *   post_type (string)  Post type slug. Internal types print nothing, see
+     *                       jpkcom_postfilter_post_type_is_listable(). Default: 'post'
+     *   layout    (string)  cards | rows | minimal | theme. Default: backend setting
      *   limit     (int)     posts_per_page. -1 = all.      Default: -1
      *   orderby   (string)  date | title | menu_order.     Default: 'date'
      *   order     (string)  ASC | DESC.                    Default: 'DESC'
@@ -192,6 +193,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
             $layout = (string) jpkcom_postfilter_settings_get( 'layout', 'list_layout', 'cards' );
         }
 
+        $query_types = jpkcom_postfilter_list_post_types( $post_type );
+        if ( $query_types === null ) {
+            jpkcom_postfilter_debug_log( "List shortcode: post type may not be listed: {$post_type}" );
+            return '';
+        }
+
         $limit       = (int) $atts['limit'];
         $orderby     = sanitize_key( (string) $atts['orderby'] );
         $order       = strtoupper( sanitize_key( (string) $atts['order'] ) );
@@ -203,7 +210,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
 
         $active_filters = jpkcom_postfilter_get_active_filters();
         $query_args     = jpkcom_postfilter_build_query_args( [
-            'post_type' => $post_type,
+            'post_type' => $query_types,
             'limit'     => $limit,
             'orderby'   => $orderby,
             'order'     => $order,
@@ -267,9 +274,14 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_pagination' ) ) {
         // or the pre_render_block pre-scan did not cover this context.
         // Fall back to a query with WP's default posts_per_page.
         if ( ! $query instanceof \WP_Query ) {
+            $query_types = jpkcom_postfilter_list_post_types( $post_type );
+            if ( $query_types === null ) {
+                return '';
+            }
+
             $active_filters = jpkcom_postfilter_get_active_filters();
             $query_args     = jpkcom_postfilter_build_query_args( [
-                'post_type' => $post_type,
+                'post_type' => $query_types,
                 'limit'     => (int) get_option( 'posts_per_page', 10 ),
             ], $active_filters );
 
