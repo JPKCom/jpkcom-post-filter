@@ -194,7 +194,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
             $layout = (string) jpkcom_postfilter_settings_get( 'layout', 'list_layout', 'cards' );
         }
 
-        $query_types = jpkcom_postfilter_list_post_types( $post_type );
+        // Without the function, OPcache still holds the query-handler.php of the
+        // version before, for a moment after the update: as that version.
+        $query_types = function_exists( 'jpkcom_postfilter_list_post_types' ) ? jpkcom_postfilter_list_post_types( $post_type ) : $post_type;
         if ( $query_types === null ) {
             jpkcom_postfilter_debug_log( "List shortcode: post type may not be listed: {$post_type}" );
             return jpkcom_postfilter_list_refused( $post_type );
@@ -275,7 +277,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_pagination' ) ) {
         // or the pre_render_block pre-scan did not cover this context.
         // Fall back to a query with WP's default posts_per_page.
         if ( ! $query instanceof \WP_Query ) {
-            $query_types = jpkcom_postfilter_list_post_types( $post_type );
+            $query_types = function_exists( 'jpkcom_postfilter_list_post_types' ) ? jpkcom_postfilter_list_post_types( $post_type ) : $post_type;
             if ( $query_types === null ) {
                 return '';
             }

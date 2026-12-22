@@ -939,7 +939,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_refused_lists_notice' ) ) {
      * @return void
      */
     function jpkcom_postfilter_refused_lists_notice(): void {
-        if ( ! current_user_can( 'manage_options' ) ) {
+        // Right after an update OPcache can hold the old query-handler.php,
+        // without this function.
+        if ( ! current_user_can( 'manage_options' ) || ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) {
             return;
         }
 

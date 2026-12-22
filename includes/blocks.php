@@ -154,7 +154,7 @@ if ( ! function_exists( 'jpkcom_postfilter_prerun_list_blocks' ) ) {
                 $post_type = sanitize_key( (string) ( $attrs['postType'] ?? 'post' ) );
 
                 // Null: a post type the list block will not show either.
-                $query_types = jpkcom_postfilter_list_post_types( $post_type );
+                $query_types = function_exists( 'jpkcom_postfilter_list_post_types' ) ? jpkcom_postfilter_list_post_types( $post_type ) : $post_type;
 
                 // Only pre-run once per post type
                 if ( $query_types !== null && ! isset( $GLOBALS['jpkpf_shortcode_queries'][ $post_type ] ) ) {

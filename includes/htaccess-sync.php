@@ -339,6 +339,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_sync' ) ) {
         if ( jpkcom_postfilter_htaccess_save_locked_elsewhere() ) {
             return false;
         }
+        // Right after an update OPcache can still hold the old settings.php,
+        // without this function: the next admin page or request does it.
+        if ( $inputs === null && ! function_exists( function: 'jpkcom_postfilter_settings_refresh' ) ) {
+            return false;
+        }
 
         if ( $inputs === null ) {
             jpkcom_postfilter_settings_refresh();
@@ -1518,7 +1523,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_maybe_resync' ) ) 
             return;
         }
 
-        if ( ! $state['managed'] || jpkcom_postfilter_htaccess_save_locked_elsewhere() ) {
+        if ( ! $state['managed'] || jpkcom_postfilter_htaccess_save_locked_elsewhere() || ! function_exists( function: 'jpkcom_postfilter_settings_refresh' ) ) {
             return;
         }
 

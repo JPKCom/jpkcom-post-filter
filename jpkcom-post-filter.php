@@ -240,6 +240,11 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
     // steps of another one. The migration below writes the whole General array
     // back, and would undo them. If the other one is through, its flag still
     // makes this request flush (init 999), or the rules just read are new.
+    // Without the function, OPcache still holds the old settings.php: the next
+    // request goes on.
+    if ( ! function_exists( 'jpkcom_postfilter_settings_refresh' ) ) {
+        return;
+    }
     jpkcom_postfilter_settings_refresh();
     if ( (string) get_option( 'jpkcom_postfilter_rewrite_version', '' ) === JPKCOM_POSTFILTER_VERSION ) {
         return;

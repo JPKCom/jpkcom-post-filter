@@ -135,7 +135,9 @@ add_action( 'wp_enqueue_scripts', static function (): void {
     }
 
     if ( ! empty( $custom_css ) ) {
-        $inline_css .= "\n" . jpkcom_postfilter_inline_css( (string) $custom_css );
+        // Without the function, OPcache still holds the settings.php of the
+        // version before, for a moment after the update: as that version.
+        $inline_css .= "\n" . ( function_exists( 'jpkcom_postfilter_inline_css' ) ? jpkcom_postfilter_inline_css( (string) $custom_css ) : wp_strip_all_tags( (string) $custom_css ) );
     }
 
     if ( $inline_css !== '' && $stylesheet_mode !== 'disabled' ) {

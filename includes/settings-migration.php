@@ -200,6 +200,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_run_update_steps' ) ) {
      * @return void
      */
     function jpkcom_postfilter_run_update_steps(): void {
+        // Right after the update OPcache can still hold the old settings.php,
+        // without this function. The next request does it then.
+        if ( ! function_exists( function: 'jpkcom_postfilter_settings_refresh' ) ) {
+            return;
+        }
+
         $lists = function_exists( function: 'jpkcom_postfilter_list_scan_state' );
         $open  = static fn(): bool => (string) get_option( 'jpkcom_postfilter_settings_migrated', '' ) === ''
             || jpkcom_postfilter_update_step_due()
