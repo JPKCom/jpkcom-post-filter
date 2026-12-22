@@ -163,7 +163,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
      * post list via the selected layout template.
      *
      * Attributes:
-     *   post_type (string)  Post type slug. Internal types print nothing, see
+     *   post_type (string)  Post type slug. Internal types print nothing
+     *                       unless the site allows them, see
      *                       jpkcom_postfilter_post_type_is_listable(). Default: 'post'
      *   layout    (string)  cards | rows | minimal | theme. Default: backend setting
      *   limit     (int)     posts_per_page. -1 = all.      Default: -1
@@ -196,7 +197,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_shortcode_list' ) ) {
         $query_types = jpkcom_postfilter_list_post_types( $post_type );
         if ( $query_types === null ) {
             jpkcom_postfilter_debug_log( "List shortcode: post type may not be listed: {$post_type}" );
-            return '';
+            return jpkcom_postfilter_list_refused( $post_type );
         }
 
         $limit       = (int) $atts['limit'];

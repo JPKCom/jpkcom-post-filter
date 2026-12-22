@@ -84,7 +84,7 @@ class WP_Post {
 /** ID => WP_Post, the table. */
 $GLOBALS['__posts']  = [];
 $GLOBALS['__primed'] = [];
-function get_post( $id ) { return $GLOBALS['__posts'][ $id ] ?? null; }
+function get_post( $id = 0 ) { return $GLOBALS['__posts'][ $id ] ?? null; }
 function _prime_post_caches( $ids, $terms = true, $meta = true ) { $GLOBALS['__primed'][] = [ $ids, $terms, $meta ]; }
 function update_post_thumbnail_cache( $q = null ) { $GLOBALS['__primed'][] = 'thumbnails'; }
 function get_post_type_object( $t ) { return $GLOBALS['__types'][ $t ] ?? null; }

@@ -130,7 +130,7 @@ add_action( 'admin_init', static function (): void {
     $defaults    = jpkcom_postfilter_default_settings();
     // Auto-Inject counts per post type (1.8.0). The import has to know:
     // in older files one ticked type stood for all of them.
-    $export_data = [ 'auto_inject_per_type' => true ];
+    $export_data = [ 'auto_inject_per_type' => true, 'listable_types' => jpkcom_postfilter_listable_types() ];
     foreach ( [ 'general', 'layout', 'cache', 'filter_groups' ] as $group ) {
         $saved = jpkcom_postfilter_settings_get_group( $group );
         // Keys of 1.7.3 and older that nothing reads any more.
@@ -175,6 +175,14 @@ add_action( 'admin_init', static function (): void {
         id: 'jpkcom_postfilter_auto_inject',
         title: __( 'Auto-Inject Filter', 'jpkcom-post-filter' ),
         callback: 'jpkcom_postfilter_field_auto_inject',
+        page: 'jpkcom-post-filter',
+        section: 'jpkcom_postfilter_general_post_types'
+    );
+
+    add_settings_field(
+        id: 'jpkcom_postfilter_listable_types',
+        title: __( 'Internal Post Types in Lists', 'jpkcom-post-filter' ),
+        callback: 'jpkcom_postfilter_field_listable_types',
         page: 'jpkcom-post-filter',
         section: 'jpkcom_postfilter_general_post_types'
     );
@@ -2791,6 +2799,11 @@ function jpkcom_postfilter_page_import_export(): void {
 
                 if ( function_exists( 'jpkcom_postfilter_htaccess_import_end' ) ) {
                     jpkcom_postfilter_htaccess_import_end();
+                }
+
+                // Files of 1.7.3 and older have no such list: nothing changes.
+                if ( $may_import && is_array( $data['listable_types'] ?? null ) ) {
+                    update_option( 'jpkcom_postfilter_listable_types', jpkcom_postfilter_clean_type_names( $data['listable_types'] ), true );
                 }
 
                 if ( $may_import ) {

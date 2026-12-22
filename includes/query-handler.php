@@ -85,6 +85,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_tax_query' ) ) {
 // Post types a list may show
 // ---------------------------------------------------------------------------
 
+// Also in the list of the main file. Right after an update that file can still
+// be the old one for a moment (OPcache), and every list of an internal post
+// type would be empty - long enough for a page cache.
+require_once __DIR__ . '/internal-types.php';
+
 if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) {
     /**
      * Whether a list may show a post type to whoever reads the page
@@ -92,8 +97,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) 
      * The post type comes from a shortcode or block attribute, which every
      * contributor can write. Plugins keep form submissions or logs in
      * internal post types with the status "publish": until 1.7.3 a list
-     * printed them. Viewable or public: Elementor and Oxygen offer types with
-     * `public` but without `publicly_queryable` as well.
+     * printed them. An internal type has to be allowed on this site, see
+     * includes/internal-types.php.
      *
      * @since 1.8.0
      *
@@ -102,7 +107,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) 
      */
     function jpkcom_postfilter_post_type_is_listable( string $post_type ): bool {
         $object   = get_post_type_object( $post_type );
-        $listable = $object !== null && ( is_post_type_viewable( $object ) || $object->public );
+        $listable = $object !== null && ( jpkcom_postfilter_type_is_public( $object ) || jpkcom_postfilter_internal_type_is_allowed( $object ) );
 
         /**
          * Filter whether lists may show a post type.
@@ -112,7 +117,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) 
          *
          * @since 1.8.0
          *
-         * @param bool   $listable  Default: registered, and viewable or public.
+         * @param bool   $listable  Default: registered, and viewable, public or
+         *                          allowed under "Internal Post Types in Lists".
          * @param string $post_type Post type slug.
          */
         return (bool) apply_filters( 'jpkcom_postfilter_post_type_is_listable', $listable, $post_type );
@@ -137,6 +143,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_post_types' ) ) {
         // What WP_Query makes of 'any'. An internal type can be among them
         // when it is registered with exclude_from_search = false.
         $searchable = array_values( get_post_types( [ 'exclude_from_search' => false ] ) );
+        jpkcom_postfilter_settle_any_list( $searchable );
         $listable   = array_values( array_filter( $searchable, 'jpkcom_postfilter_post_type_is_listable' ) );
 
         if ( $listable === $searchable ) {
