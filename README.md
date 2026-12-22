@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom Post Filter  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-post-filter  
 **Description:** Faceted navigation and filtering of Posts, Pages, and Custom Post Types via WordPress taxonomies — SEO-friendly URLs, AJAX updates, and full screen reader support.  
-**Version:** 1.7.3  
+**Version:** 1.8.0  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -11,7 +11,7 @@
 **Requires at least:** 7.0  
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
-**Stable tag:** 1.7.3  
+**Stable tag:** 1.8.0  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-post-filter  
@@ -727,7 +727,7 @@ Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → A
 
 ## Changelog
 
-### 1.8.0 (unreleased)
+### 1.8.0
 
 What changes on a running site after the update - read this first:
 
