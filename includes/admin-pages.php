@@ -2516,7 +2516,6 @@ function jpkcom_postfilter_page_shortcodes(): void {
                             <option value="rows"><?php esc_html_e( 'Rows', 'jpkcom-post-filter' ); ?></option>
                             <option value="minimal"><?php esc_html_e( 'Minimal', 'jpkcom-post-filter' ); ?></option>
                             <option value="theme"><?php esc_html_e( 'Theme Default', 'jpkcom-post-filter' ); ?></option>
-                            <option value="theme"><?php esc_html_e( 'Theme Default', 'jpkcom-post-filter' ); ?></option>
                         </select>
                     </td>
                 </tr>

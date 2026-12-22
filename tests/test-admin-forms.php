@@ -336,6 +336,19 @@ $html = '<style>' . $inline( '</style><p id="out">', false ) . '</style>';
 chk( 'a parser sees one style element and nothing after it', dom( $html )->query( '//*[@id="out"]' )->length === 0 );
 
 // ---------------------------------------------------------------------------
+section( 'Shortcode generator' );
+
+$x      = dom( render( 'jpkcom_postfilter_page_shortcodes' ) );
+$double = [];
+foreach ( $x->query( '//select' ) as $select ) {
+	$values = array_map( static fn( $o ) => $o->getAttribute( 'value' ), iterator_to_array( $x->query( './/option', $select ) ) );
+	if ( $values !== array_unique( $values ) ) {
+		$double[] = $select->getAttribute( 'id' ) . ': ' . implode( ',', $values );
+	}
+}
+chk( 'its selects are there and offer every value once', $x->query( '//select' )->length > 3 && $double === [], implode( ' | ', $double ) );
+
+// ---------------------------------------------------------------------------
 section( 'Labels of the registered taxonomies' );
 
 $labels = static function ( array $over ) use ( $group ): array {
