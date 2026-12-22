@@ -601,9 +601,10 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_state' ) ) {
      *
      * @since 1.8.0
      *
-     * @return array{step: string, after: int, tries: int, since: string, found: array<string, string[]>}|null
+     * @return array{step: string, after: int, tries: int, since: string, last: array<string, int>, found: array<string, string[]>}|null
      *         `step`: options, posts, meta, done. `after`: last id read in that
-     *         step. `since`: when the search began (UTC). `found`: post type name => places; once done, only the
+     *         step. `since`: when the search began (UTC), and
+     *         `last`: the highest id of each table then. `found`: post type name => places; once done, only the
      *         names still to be decided. Null before the first request after
      *         the update.
      */
@@ -619,6 +620,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_state' ) ) {
             'after' => (int) ( $state['after'] ?? 0 ),
             'tries' => (int) ( $state['tries'] ?? 0 ),
             'since' => (string) ( $state['since'] ?? '' ),
+            'last'  => is_array( $state['last'] ?? null ) ? $state['last'] : [],
             'found' => is_array( $state['found'] ?? null ) ? $state['found'] : [],
         ];
     }
@@ -631,7 +633,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_save' ) ) {
      *
      * @since 1.8.0
      *
-     * @param array{step: string, after: int, tries: int, since: string, found: array<string, string[]>} $state State.
+     * @param array{step: string, after: int, tries: int, since: string, last: array<string, int>, found: array<string, string[]>} $state State.
      * @return void
      */
     function jpkcom_postfilter_list_scan_save( array $state ): void {
@@ -650,7 +652,21 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_start' ) ) {
      * @return void
      */
     function jpkcom_postfilter_list_scan_start( bool $installed_before ): void {
-        jpkcom_postfilter_list_scan_save( [ 'step' => $installed_before ? 'options' : 'done', 'after' => 0, 'tries' => 0, 'since' => gmdate( 'Y-m-d H:i:s' ), 'found' => [] ] );
+        global $wpdb;
+
+        $state = [ 'step' => 'done', 'after' => 0, 'tries' => 0, 'since' => gmdate( 'Y-m-d H:i:s' ), 'last' => [], 'found' => [] ];
+
+        if ( $installed_before ) {
+            $state['step'] = 'options';
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            $state['last'] = [
+                'posts' => (int) $wpdb->get_var( "SELECT MAX( ID ) FROM {$wpdb->posts}" ),
+                'meta'  => (int) $wpdb->get_var( "SELECT MAX( meta_id ) FROM {$wpdb->postmeta}" ),
+            ];
+            // phpcs:enable
+        }
+
+        jpkcom_postfilter_list_scan_save( $state );
     }
 }
 
@@ -718,11 +734,13 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_part' ) ) {
      * on gaps in the ids. Only rows with a list in them reach PHP, a few at a
      * time. Posts changed after the search began do not count: on a large site
      * it runs over several requests, and an author could open a type meanwhile.
+     * The time alone does not tell: core gives a new post with a date in the
+     * past that date as its modification time as well, hence the highest ids.
      *
      * @since 1.8.0
      *
-     * @param array{step: string, after: int, tries: int, since: string, found: array<string, string[]>} $state State.
-     * @return array{step: string, after: int, tries: int, since: string, found: array<string, string[]>}
+     * @param array{step: string, after: int, tries: int, since: string, last: array<string, int>, found: array<string, string[]>} $state State.
+     * @return array{step: string, after: int, tries: int, since: string, last: array<string, int>, found: array<string, string[]>}
      */
     function jpkcom_postfilter_list_scan_part( array $state ): array {
         global $wpdb;
@@ -770,7 +788,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_part' ) ) {
         $limit = $posts ? 50 : 20;
         [ $table, $key, $size ] = $posts ? [ $wpdb->posts, 'ID', 2000 ] : [ $wpdb->postmeta, 'meta_id', 5000 ];
 
-        $last = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX( {$key} ) FROM ( SELECT {$key} FROM {$table} WHERE {$key} > %d ORDER BY {$key} LIMIT %d ) AS part", $state['after'], $size ) );
+        $last = (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX( {$key} ) FROM ( SELECT {$key} FROM {$table} WHERE {$key} > %d AND {$key} <= %d ORDER BY {$key} LIMIT %d ) AS part", $state['after'], $state['last'][ $state['step'] ] ?? 0, $size ) );
         if ( $last <= $state['after'] ) {
             return [ 'step' => $posts ? 'meta' : 'done', 'after' => 0 ] + $state;
         }
@@ -874,7 +892,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_settle' ) ) {
             $later = jpkcom_postfilter_list_scan_state()['found'] ?? [];
             unset( $later[ $pending ] );
         }
-        jpkcom_postfilter_list_scan_save( [ 'step' => 'done', 'after' => 0, 'tries' => 0, 'since' => '', 'found' => $later ] );
+        jpkcom_postfilter_list_scan_save( [ 'step' => 'done', 'after' => 0, 'tries' => 0, 'since' => '', 'last' => [], 'found' => $later ] );
     }
 }
 

@@ -65,6 +65,7 @@ function did_action( $tag ) { return 1; }
 function is_preview() { return false; }
 function is_singular() { return false; }
 function wp_doing_cron() { return false; }
+function wp_doing_ajax() { return false; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function is_multisite() { return false; }
 function is_admin() { return $GLOBALS['__admin'] ?? false; }

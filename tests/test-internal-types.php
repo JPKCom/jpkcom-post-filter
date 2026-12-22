@@ -382,23 +382,28 @@ chk( 'until then the editorial lists stay, the others are closed', $interim );
 site( $many );
 type( 'story' );
 type( 'poem' );
+type( 'song' );
+type( 'tale' );
 jpkcom_postfilter_list_scan_start( true );
 jpkcom_postfilter_list_scan_continue( 0.0 );
 $later = gmdate( 'Y-m-d H:i:s', time() + 5 );
 add_post( 200000, sprintf( LIST_OF, 'story' ), 'post', 'publish', [], $later );
 add_post( 200001, '', 'post', 'publish', [ sprintf( LIST_OF, 'poem' ) ], $later );
+add_post( 200002, sprintf( LIST_OF, 'song' ), 'post', 'publish', [ sprintf( LIST_OF, 'song' ) ] );   // backdated: so is its modification time
+$GLOBALS['wpdb']->db->prepare( 'UPDATE wp_posts SET post_content = ?, post_modified_gmt = ? WHERE ID = 28000' )->execute( [ sprintf( LIST_OF, 'tale' ), $later ] );
 while ( step() !== 'done' ) {
 	jpkcom_postfilter_list_scan_continue( 0.0 );
 }
-chk( 'a post an author publishes while the search is running opens nothing', jpkcom_postfilter_listable_types() === [ 'team' ], json_encode( jpkcom_postfilter_listable_types() ) );
-$unbounded = array_filter( $GLOBALS['wpdb']->queries, static fn( $q ) => ! str_contains( $q, 'LIMIT' ) );
-chk( 'every query has a limit', $unbounded === [], implode( ' | ', $unbounded ) );
+chk( 'what an author publishes, backdates or edits while the search is running opens nothing', jpkcom_postfilter_listable_types() === [ 'team' ], json_encode( jpkcom_postfilter_listable_types() ) );
+$unbounded = array_filter( $GLOBALS['wpdb']->queries, static fn( $q ) => ! str_contains( $q, 'LIMIT' ) && ! preg_match( '/^SELECT MAX\( (?:ID|meta_id) \) FROM \w+$/', $q ) );
+chk( 'every query has a limit, or asks for the highest id only', $unbounded === [], implode( ' | ', $unbounded ) );
 $ranges = array_filter( $GLOBALS['wpdb']->queries, static fn( $q ) => str_contains( $q, 'LIKE' ) && ! str_contains( $q, 'wp_options' ) && ! preg_match( '/id > \d+ AND (?:m\.meta_)?id <= \d+/i', $q ) );
 chk( 'and each search of posts or meta a range of the primary key', $ranges === [], implode( ' | ', array_slice( $ranges, 0, 1 ) ) );
 
 site( [ 1 => [ sprintf( LIST_OF, 'team' ) ] ] );
 $GLOBALS['wpdb']->lock = '0';
 jpkcom_postfilter_list_scan_start( true );
+$GLOBALS['wpdb']->queries = [];
 jpkcom_postfilter_list_scan_continue();
 chk( 'another request is searching: this one leaves it alone', step() === 'options' && $GLOBALS['wpdb']->queries === [] );
 $GLOBALS['wpdb']->lock     = '1';
