@@ -398,39 +398,3 @@ add_action( 'init', static function (): void {
     }
 
 }, 20 ); // Priority 20: runs after other plugins' init-10 hooks so all CPTs are available.
-
-
-// ---------------------------------------------------------------------------
-// Flush rewrite rules when filter groups change
-// ---------------------------------------------------------------------------
-
-/**
- * Flush rewrite rules after filter groups or general settings are saved
- *
- * @since 1.0.0
- */
-add_action( 'jpkcom_postfilter_settings_saved', static function ( string $group ): void {
-    if ( in_array( $group, [ 'filter_groups', 'general' ], true ) ) {
-        // Schedule a flush on the next request rather than doing it inline
-        update_option( 'jpkcom_postfilter_flush_rewrite', '1', true );
-        jpkcom_postfilter_debug_log( "Rewrite flush scheduled after settings save: {$group}" );
-    }
-} );
-
-/**
- * Apply the scheduled rewrite flush on init
- *
- * @since 1.0.0
- */
-add_action( 'init', static function (): void {
-    if ( get_option( 'jpkcom_postfilter_flush_rewrite' ) === '1' ) {
-        // The flag stays '1' until the rules are written (1.7.3): during
-        // `init` flush_rewrite_rules() only schedules the rebuild for
-        // `wp_loaded`, and a request that started in between saw '0' and the
-        // old rules. Until the reset on `wp_loaded` every such request
-        // flushes as well. See jpkcom_postfilter_clear_rewrite_flush().
-        flush_rewrite_rules( false );
-        add_action( 'wp_loaded', 'jpkcom_postfilter_clear_rewrite_flush', PHP_INT_MAX );
-        jpkcom_postfilter_debug_log( 'Rewrite rules flushed' );
-    }
-}, 999 );

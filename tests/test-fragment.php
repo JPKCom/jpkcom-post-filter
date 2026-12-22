@@ -373,7 +373,7 @@ echo "\nRewrite rule ordering\n";
 $routing = (string) file_get_contents( dirname( __DIR__ ) . '/includes/url-routing.php' );
 
 $fragment_at = strpos( $routing, "\$endpoint . '/(.+?)/' . \$fragment" );
-$page_at     = strpos( $routing, "\$endpoint . '/(.+?)/?\$'" );
+$page_at     = strrpos( $routing, "\$endpoint . '/(.+?)/?\$'" );
 
 check(
 	'fragment rules are registered before the page rules',

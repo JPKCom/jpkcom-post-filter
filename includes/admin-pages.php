@@ -434,7 +434,7 @@ function jpkcom_postfilter_field_url_endpoint(): void {
             '<code>' . esc_html( $value ) . '</code>'
         );
         ?>
-        <?php esc_html_e( 'After changing this value, visit Settings → Permalinks to flush rewrite rules.', 'jpkcom-post-filter' ); ?>
+        <?php esc_html_e( 'The rewrite rules are updated automatically after saving.', 'jpkcom-post-filter' ); ?>
     </p>
     <?php
 }
@@ -1695,7 +1695,7 @@ function jpkcom_postfilter_page_general(): void {
 
         <hr>
         <h2><?php esc_html_e( 'Rewrite Rules', 'jpkcom-post-filter' ); ?></h2>
-        <p><?php esc_html_e( 'After changing the URL endpoint, flush the rewrite rules.', 'jpkcom-post-filter' ); ?></p>
+        <p><?php esc_html_e( 'The plugin updates the rewrite rules by itself when the settings change. Use this button if filter pages still answer with a 404.', 'jpkcom-post-filter' ); ?></p>
         <form method="post">
             <?php wp_nonce_field( 'jpkcom_postfilter_flush_rewrite' ); ?>
             <input type="hidden" name="jpkcom_postfilter_action" value="flush_rewrite">
@@ -2569,7 +2569,7 @@ function jpkcom_postfilter_page_cache(): void {
             </p>
             <hr>
             <h2><?php esc_html_e( 'Rewrite Rules', 'jpkcom-post-filter' ); ?></h2>
-            <p><?php esc_html_e( 'After changing the URL endpoint or filter group configuration, flush the rewrite rules.', 'jpkcom-post-filter' ); ?></p>
+            <p><?php esc_html_e( 'The plugin updates the rewrite rules by itself when the settings change. Use this button if filter pages still answer with a 404.', 'jpkcom-post-filter' ); ?></p>
             <p>
                 <button type="submit" name="jpkcom_postfilter_cache_action" value="flush_rewrite" class="button">
                     <?php esc_html_e( 'Flush Rewrite Rules', 'jpkcom-post-filter' ); ?>

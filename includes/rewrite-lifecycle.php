@@ -1,6 +1,6 @@
 <?php
 /**
- * Rewrite rules on activation and deactivation
+ * Rewrite rules: on activation and deactivation, and whenever the routes change
  *
  * The filter routes are added with add_rewrite_rule() on `init`
  * (`includes/url-routing.php`), the custom taxonomies of the filter groups are
@@ -13,6 +13,14 @@
  * unchanged on a re-activation). The deactivation hook had the opposite
  * fault: it flushed while the plugin's own rules were still registered in
  * that request, so they stayed in the database after deactivation.
+ *
+ * Since 1.8.0 this file also decides when the rules are rebuilt afterwards.
+ * Up to 1.7.3 only the plugin's own import did that: saving the General or
+ * Filter Groups page goes through options.php, so a changed endpoint, post
+ * type or taxonomy slug answered 404 until somebody saved the permalinks.
+ * Now every change of the two options schedules the rebuild, a posts page that
+ * moves does too, and an admin page notices routes that changed without any
+ * event (a post type registered with another archive slug, a constant).
  *
  * Pure apart from the option write and the WP_Rewrite instance it is handed;
  * tested in `tests/test-rewrite-lifecycle.php`.
@@ -31,9 +39,10 @@ if ( ! function_exists( 'jpkcom_postfilter_schedule_rewrite_flush' ) ) {
     /**
      * Have the next request flush the rewrite rules
      *
-     * The flag is read on `init` at priority 999 (`includes/taxonomies.php`),
-     * after every filter route and custom taxonomy is registered. Used by the
-     * activation hook instead of an inline flush.
+     * The flag is read on `init` at priority 999
+     * (jpkcom_postfilter_apply_rewrite_flush()), after every filter route and
+     * custom taxonomy is registered. Used by the activation hook instead of an
+     * inline flush, and after every change of the settings.
      *
      * @since 1.7.3
      * @return void
@@ -47,7 +56,7 @@ if ( ! function_exists( 'jpkcom_postfilter_clear_rewrite_flush' ) ) {
     /**
      * Reset the flush flag once the rules are written
      *
-     * Hooked by the `init` 999 handler (`includes/taxonomies.php`) on
+     * Hooked by jpkcom_postfilter_apply_rewrite_flush() (`init` 999) on
      * `wp_loaded` at the last priority: during `init`, flush_rewrite_rules()
      * only schedules the rebuild for `wp_loaded` (WP_Rewrite::flush_rules()),
      * at the default priority. Up to 1.7.2 the handler reset the flag before
@@ -78,6 +87,114 @@ if ( ! function_exists( 'jpkcom_postfilter_clear_rewrite_flush' ) ) {
         }
 
         update_option( 'jpkcom_postfilter_flush_rewrite', '0', true );
+
+        // What the stored rules were built from, as `init` 999 saw it - that
+        // is where the next request compares.
+        if ( isset( $GLOBALS['jpkcom_postfilter_routes_now'] ) ) {
+            update_option( 'jpkcom_postfilter_routes', $GLOBALS['jpkcom_postfilter_routes_now'], true );
+        }
+    }
+}
+
+if ( ! function_exists( 'jpkcom_postfilter_routes_signature' ) ) {
+    /**
+     * Fingerprint of the routes this request registered
+     *
+     * The patterns of the filter routes and the custom taxonomies with their
+     * URL slug, in no particular order: the posts page of the current
+     * language comes first, and an admin who switches the language must not
+     * cause a rebuild.
+     *
+     * @since 1.8.0
+     * @param WP_Rewrite|object $wp_rewrite The rewrite instance.
+     * @return string
+     */
+    function jpkcom_postfilter_routes_signature( object $wp_rewrite ): string {
+        $routes = [];
+
+        foreach ( (array) ( $wp_rewrite->extra_rules_top ?? [] ) as $regex => $query ) {
+            if ( is_string( $query ) && str_contains( $query, 'jpkcom_filter_' ) ) {
+                $routes[] = (string) $regex;
+            }
+        }
+        foreach ( array_keys( (array) ( $GLOBALS['jpkcom_postfilter_own_taxonomies'] ?? [] ) ) as $taxonomy ) {
+            $object   = get_taxonomy( (string) $taxonomy );
+            $slug     = is_object( $object ) && is_array( $object->rewrite ?? null ) ? (string) ( $object->rewrite['slug'] ?? '' ) : '';
+            $routes[] = 'taxonomy ' . $taxonomy . ' ' . $slug;
+        }
+        sort( $routes, SORT_STRING );
+
+        return md5( implode( "\n", $routes ) );
+    }
+}
+
+if ( ! function_exists( 'jpkcom_postfilter_apply_rewrite_flush' ) ) {
+    /**
+     * init, priority 999: rebuild the rewrite rules when that is due
+     *
+     * Due when the flag is set, or when an admin page registers other routes
+     * than the stored rules were built from. Only on admin pages, not on
+     * admin-ajax: a front-end request must not compare, or a post type that
+     * is registered on one side only would rebuild the rules back and forth.
+     *
+     * The flag stays '1' until the rules are written (1.7.3): during `init`
+     * flush_rewrite_rules() only schedules the rebuild for `wp_loaded`, and a
+     * request that started in between saw '0' and the old rules. Until the
+     * reset on `wp_loaded` every such request flushes as well. See
+     * jpkcom_postfilter_clear_rewrite_flush().
+     *
+     * @since 1.8.0 A closure in includes/taxonomies.php before.
+     * @return void
+     */
+    function jpkcom_postfilter_apply_rewrite_flush(): void {
+        global $wp_rewrite;
+
+        $due   = get_option( 'jpkcom_postfilter_flush_rewrite' ) === '1';
+        $admin = is_admin() && ! wp_doing_ajax();
+
+        if ( ( $due || $admin ) && isset( $wp_rewrite ) && is_object( $wp_rewrite ) ) {
+            $routes = jpkcom_postfilter_routes_signature( $wp_rewrite );
+            $GLOBALS['jpkcom_postfilter_routes_now'] = $routes;
+
+            if ( ! $due && get_option( 'jpkcom_postfilter_routes' ) !== $routes ) {
+                // For requests that start before the rules are written.
+                jpkcom_postfilter_schedule_rewrite_flush();
+                $due = true;
+            }
+        }
+
+        if ( $due ) {
+            flush_rewrite_rules( false );
+            add_action( 'wp_loaded', 'jpkcom_postfilter_clear_rewrite_flush', PHP_INT_MAX );
+            jpkcom_postfilter_debug_log( 'Rewrite rules flushed' );
+        }
+    }
+}
+
+if ( ! function_exists( 'jpkcom_postfilter_posts_page_moved' ) ) {
+    /**
+     * post_updated: the posts page, or a page above it, has another address now
+     *
+     * Its path is part of the filter routes.
+     *
+     * @since 1.8.0
+     * @param int             $post_id Post id.
+     * @param WP_Post|object $after   The post after the update.
+     * @param WP_Post|object $before  The post before it.
+     * @return void
+     */
+    function jpkcom_postfilter_posts_page_moved( int $post_id, object $after, object $before ): void {
+        if ( ( $after->post_type ?? '' ) !== 'page'
+            || ( $after->post_name === $before->post_name && (int) $after->post_parent === (int) $before->post_parent && $after->post_status === $before->post_status ) ) {
+            return;
+        }
+
+        foreach ( jpkcom_postfilter_posts_page_ids( (int) get_option( 'page_for_posts' ) ) as $page_id ) {
+            if ( $page_id > 0 && ( $page_id === $post_id || in_array( $post_id, array_map( 'intval', get_post_ancestors( $page_id ) ), true ) ) ) {
+                jpkcom_postfilter_schedule_rewrite_flush();
+                return;
+            }
+        }
     }
 }
 
@@ -135,3 +252,15 @@ if ( ! function_exists( 'jpkcom_postfilter_remove_own_rewrites' ) ) {
         return $removed;
     }
 }
+
+add_action( 'init', 'jpkcom_postfilter_apply_rewrite_flush', 999 );
+
+// Not inline: this request has registered the routes of the old settings.
+foreach ( [ 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups', 'page_for_posts' ] as $jpkpf_option ) {
+    add_action( "update_option_{$jpkpf_option}", 'jpkcom_postfilter_schedule_rewrite_flush', 10, 0 );
+    add_action( "add_option_{$jpkpf_option}", 'jpkcom_postfilter_schedule_rewrite_flush', 10, 0 );
+    add_action( "delete_option_{$jpkpf_option}", 'jpkcom_postfilter_schedule_rewrite_flush', 10, 0 );
+}
+unset( $jpkpf_option );
+
+add_action( 'post_updated', 'jpkcom_postfilter_posts_page_moved', 10, 3 );

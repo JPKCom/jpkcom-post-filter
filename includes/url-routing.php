@@ -212,6 +212,38 @@ if ( ! function_exists( function: 'jpkcom_postfilter_archive_base_regex' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_postfilter_posts_page_ids' ) ) {
+    /**
+     * The posts page in every language
+     *
+     * @since 1.8.0
+     *
+     * @param int $page_for_posts Posts page of the current language, 0 for none.
+     * @return int[] The given id first, then its WPML or Polylang translations.
+     */
+    function jpkcom_postfilter_posts_page_ids( int $page_for_posts ): array {
+        $ids = [ $page_for_posts ];
+
+        if ( $page_for_posts > 0 ) {
+            foreach ( jpkcom_postfilter_terms_cache_languages() as $language ) {
+                if ( $language === '' || $language === 'all' ) {
+                    continue;
+                }
+                $id = apply_filters( 'wpml_object_id', $page_for_posts, 'page', false, $language );
+                if ( function_exists( 'pll_get_post' ) ) {
+                    $id = pll_get_post( $page_for_posts, $language );
+                }
+                if ( is_numeric( $id ) && (int) $id > 0 ) {
+                    $ids[] = (int) $id;
+                }
+            }
+        }
+
+        return array_values( array_unique( $ids ) );
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_archive_query_string' ) ) {
     /**
      * Get the WP query string fragment that establishes the correct archive context
@@ -277,17 +309,35 @@ if ( ! function_exists( function: 'jpkcom_postfilter_routable_post_types' ) ) {
 
 add_action( 'init', static function (): void {
 
+    global $wp_rewrite;
+
     $endpoint       = sanitize_key( jpkcom_postfilter_settings_get( 'general', 'url_endpoint', JPKCOM_POSTFILTER_URL_ENDPOINT ) );
     $page_for_posts = (int) get_option( 'page_for_posts' );
 
+    // The posts page has one path per language, and the rules are stored for
+    // all of them: before 1.8.0 only the language of the request that
+    // rebuilt them got its filter URLs.
+    $archives = [];
     foreach ( jpkcom_postfilter_routable_post_types() as $post_type ) {
-        $base_regex = jpkcom_postfilter_archive_base_regex( $post_type, $page_for_posts );
+        foreach ( $post_type === 'post' ? jpkcom_postfilter_posts_page_ids( $page_for_posts ) : [ $page_for_posts ] as $page_id ) {
+            $archives[] = [ $post_type, $page_id ];
+        }
+    }
+
+    foreach ( $archives as [ $post_type, $page_id ] ) {
+        $base_regex = jpkcom_postfilter_archive_base_regex( $post_type, $page_id );
         if ( $base_regex === null ) {
             continue; // Post type has no archive
         }
 
         $prefix = $base_regex !== '' ? $base_regex . '/' : '';
-        $qs     = jpkcom_postfilter_archive_query_string( $post_type, $page_for_posts );
+
+        // A translation with the same path: the current language's rule stays.
+        if ( $page_id !== $page_for_posts && isset( $wp_rewrite->extra_rules_top[ '^' . $prefix . $endpoint . '/(.+?)/?$' ] ) ) {
+            continue;
+        }
+
+        $qs     = jpkcom_postfilter_archive_query_string( $post_type, $page_id );
         $extra  = ( $qs !== '' ? $qs . '&' : '' )
                 . 'jpkcom_filter_post_type=' . rawurlencode( $post_type );
 
@@ -564,25 +614,6 @@ add_action( 'template_redirect', static function (): void {
     }
 
 }, 1 );
-
-
-// ---------------------------------------------------------------------------
-// Flush rewrite rules on settings change
-// ---------------------------------------------------------------------------
-
-/**
- * Schedule a rewrite rule flush when general settings change
- *
- * Enabled post types affect which rewrite rules are registered.
- *
- * @since 1.0.0
- */
-add_action( 'jpkcom_postfilter_settings_saved', static function ( string $group ): void {
-    if ( $group === 'general' ) {
-        update_option( 'jpkcom_postfilter_flush_rewrite', '1', true );
-        jpkcom_postfilter_debug_log( 'URL routing: rewrite flush scheduled' );
-    }
-} );
 
 
 // ---------------------------------------------------------------------------
