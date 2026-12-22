@@ -355,12 +355,43 @@ foreach ( glob( $root . '/languages/*-*.po' ) as $po_path ) {
 // panels of the three blocks were English in every language, although all their
 // texts were translated. The files are made by tools/make-js-translations.php.
 
-$blocks_src = (string) file_get_contents( $root . '/includes/blocks.php' );
+define( 'ABSPATH', $root . '/' );
+define( 'JPKCOM_POSTFILTER_PLUGIN_PATH', $root . '/' );
+define( 'JPKCOM_POSTFILTER_DEBUG', false );
+$GLOBALS['i18n_init'] = $GLOBALS['i18n_scripts'] = $GLOBALS['i18n_blocks'] = [];
+function add_action( $tag, $cb, $p = 10, $a = 1 ) {
+	if ( $tag === 'init' ) {
+		$GLOBALS['i18n_init'][] = $cb;
+	}
+}
+function add_filter( ...$args ) {}
+function register_block_type( $dir, $args = [] ) { $GLOBALS['i18n_blocks'][] = json_decode( (string) file_get_contents( $dir . '/block.json' ), true ); }
+function wp_set_script_translations( $handle, $domain = 'default', $path = '' ) { $GLOBALS['i18n_scripts'][ $handle ] = [ $domain, rtrim( (string) $path, '/' ) ]; }
+require $root . '/includes/blocks.php';
+foreach ( $GLOBALS['i18n_init'] as $callback ) {
+	$callback();
+}
+
+// The handle register_block_type() makes of an "editorScript": "file:…".
+$expected = [];
+foreach ( $GLOBALS['i18n_blocks'] as $block ) {
+	$expected[ str_replace( '/', '-', $block['name'] ) . '-editor-script' ] = [ $domain, $root . '/languages' ];
+}
 i18n_chk(
-	'the block scripts are told where their translations are',
-	str_contains( $blocks_src, 'wp_set_script_translations(' ),
-	'WordPress only looks for translations of a script after wp_set_script_translations().'
+	'the editor scripts of the three blocks are told domain and directory of their translations',
+	count( $expected ) === 3 && $GLOBALS['i18n_scripts'] == $expected,
+	'WordPress only looks for translations of a script after wp_set_script_translations(). Got: ' . json_encode( $GLOBALS['i18n_scripts'], JSON_UNESCAPED_SLASHES )
 );
+$no_file = [];
+foreach ( $GLOBALS['i18n_scripts'] as $handle => [ $script_domain, $path ] ) {
+	foreach ( glob( $root . '/languages/*-*.l10n.php' ) as $php_path ) {
+		$locale = substr( basename( $php_path, '.l10n.php' ), strlen( $slug ) + 1 );
+		if ( ! is_file( "{$path}/{$script_domain}-{$locale}-{$handle}.json" ) ) {
+			$no_file[] = "{$script_domain}-{$locale}-{$handle}.json";
+		}
+	}
+}
+i18n_chk( 'and find a file there for every language', $no_file === [], implode( ', ', $no_file ) );
 
 foreach ( glob( $root . '/languages/*-*.l10n.php' ) as $php_path ) {
 	$locale   = substr( basename( $php_path, '.l10n.php' ), strlen( $slug ) + 1 );
