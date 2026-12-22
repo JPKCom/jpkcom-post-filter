@@ -206,6 +206,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_run_update_steps' ) ) {
             return;
         }
 
+        // A request that died right after the version change left the marker on
+        // `2`, and the steps would not run again after a downgrade.
+        if ( get_option( 'jpkcom_postfilter_auto_inject_migrated' ) === '2' && get_option( 'jpkcom_postfilter_rewrite_version' ) === JPKCOM_POSTFILTER_VERSION ) {
+            update_option( 'jpkcom_postfilter_auto_inject_migrated', '1', true );
+        }
+
         $lists = function_exists( function: 'jpkcom_postfilter_list_scan_state' );
         $open  = static fn(): bool => (string) get_option( 'jpkcom_postfilter_settings_migrated', '' ) === ''
             || jpkcom_postfilter_update_step_due()
@@ -619,6 +625,17 @@ if ( ! function_exists( function: 'jpkcom_postfilter_migrate_auto_inject' ) ) {
         jpkcom_postfilter_settings_refresh();
         if ( ! jpkcom_postfilter_update_step_due() ) {
             return;
+        }
+
+        // After a downgrade: a save in the older version, which knows nothing of
+        // the conflict, settles it like one in this version.
+        if ( get_option( 'jpkcom_postfilter_auto_inject_migrated' ) === '1' ) {
+            foreach ( jpkcom_postfilter_settings_conflict() as $group => $values ) {
+                $now = get_option( 'jpkcom_postfilter_' . $group, [] );
+                if ( jpkcom_postfilter_settings_comparable( is_array( $now ) ? $now : [] ) !== jpkcom_postfilter_settings_comparable( $values['active'] ) ) {
+                    jpkcom_postfilter_settings_conflict_settled( $group );
+                }
+            }
         }
 
         $conflict  = jpkcom_postfilter_settings_conflict();

@@ -305,8 +305,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_record_refused' ) ) {
      * Note refused types with the places they were asked for
      *
      * Lists are rendered on every page view, so this writes only for a type
-     * that is new, or a new place while fewer than three are known. The type
-     * has to be registered: made-up names in a shortcode are no entries.
+     * that is new, or a new place while fewer than three are known. The caller
+     * leaves out made-up names.
      *
      * @since 1.8.0
      *
@@ -336,22 +336,36 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_place' ) ) {
     /**
      * Where a list is being rendered, or null where that does not count
      *
-     * Previews, drafts, private pages and the editors do not: a notice about
-     * them would let a contributor put a request to the administrator into
-     * wp-admin, and nothing is missing on the site.
+     * Previews, drafts and the editors do not: a notice about them would let a
+     * contributor put a request to the administrator into wp-admin, and nothing
+     * is missing on the site. Private pages do: they are in use, and only people
+     * who may publish can write them.
+     *
+     * Theme code can print a list in an answer to AJAX or REST requests. Those
+     * of visitors are output of the site, those of editors may be previews.
      *
      * @since 1.8.0
      *
-     * @return string|null `post:12` or `url:/path/`.
+     * @return string|null `post:12`, `url:/path/`, `ajax:action` or `rest:/route`.
      */
     function jpkcom_postfilter_list_place(): ?string {
+        $rest = defined( 'REST_REQUEST' ) && REST_REQUEST;
+        if ( $rest || wp_doing_ajax() ) {
+            if ( current_user_can( 'edit_posts' ) ) {
+                return null;
+            }
+            $name = $rest ? $GLOBALS['wp']->query_vars['rest_route'] ?? '' : $_REQUEST['action'] ?? '';
+
+            return ( $rest ? 'rest:' : 'ajax:' ) . substr( sanitize_text_field( is_string( $name ) ? $name : '' ), 0, 200 );
+        }
+
         // The conditional tags answer once the main query has run.
-        if ( ! did_action( 'wp' ) || is_admin() || is_preview() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+        if ( ! did_action( 'wp' ) || is_admin() || is_preview() || wp_doing_cron() ) {
             return null;
         }
 
         $post = get_post();
-        if ( is_object( $post ) && $post->post_status !== 'publish' ) {
+        if ( is_object( $post ) && ! in_array( $post->post_status, [ 'publish', 'private' ], true ) ) {
             return null;
         }
         if ( is_singular() && (int) get_queried_object_id() > 0 ) {
@@ -378,7 +392,10 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_refused' ) ) {
         $type     = get_post_type_object( $post_type );
         // Not one the site has allowed or that is public: then the filter
         // jpkcom_postfilter_post_type_is_listable closed it, on purpose.
-        $internal = $type !== null && ! jpkcom_postfilter_type_is_public( $type ) && ! in_array( $post_type, jpkcom_postfilter_listable_types(), true );
+        // A name nobody has registered counts if the search found it: the site
+        // had that list before the update.
+        $internal = ( $type !== null ? ! jpkcom_postfilter_type_is_public( $type ) : $post_type !== 'any' && isset( jpkcom_postfilter_list_scan_state()['found'][ $post_type ] ) )
+            && ! in_array( $post_type, jpkcom_postfilter_listable_types(), true );
 
         if ( $internal ) {
             $place = jpkcom_postfilter_list_place();
@@ -477,7 +494,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settle_any_list' ) ) {
      */
     function jpkcom_postfilter_settle_any_list( array $types ): void {
         $state = jpkcom_postfilter_list_scan_state();
-        if ( $state === null || $state['step'] !== 'done' || ! isset( $state['found']['any'] ) || jpkcom_postfilter_list_place() === null ) {
+        if ( $state === null || $state['step'] !== 'done' || ! isset( $state['found']['any'] ) || preg_match( '/^(?:post|url):/', (string) jpkcom_postfilter_list_place() ) !== 1 ) {
             return;
         }
 
@@ -584,9 +601,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_state' ) ) {
      *
      * @since 1.8.0
      *
-     * @return array{step: string, after: int, tries: int, found: array<string, string[]>}|null
+     * @return array{step: string, after: int, tries: int, since: string, found: array<string, string[]>}|null
      *         `step`: options, posts, meta, done. `after`: last id read in that
-     *         step. `found`: post type name => places; once done, only the
+     *         step. `since`: when the search began (UTC). `found`: post type name => places; once done, only the
      *         names still to be decided. Null before the first request after
      *         the update.
      */
@@ -601,6 +618,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_state' ) ) {
             'step'  => $state['step'],
             'after' => (int) ( $state['after'] ?? 0 ),
             'tries' => (int) ( $state['tries'] ?? 0 ),
+            'since' => (string) ( $state['since'] ?? '' ),
             'found' => is_array( $state['found'] ?? null ) ? $state['found'] : [],
         ];
     }
@@ -613,7 +631,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_save' ) ) {
      *
      * @since 1.8.0
      *
-     * @param array{step: string, after: int, tries: int, found: array<string, string[]>} $state State.
+     * @param array{step: string, after: int, tries: int, since: string, found: array<string, string[]>} $state State.
      * @return void
      */
     function jpkcom_postfilter_list_scan_save( array $state ): void {
@@ -632,7 +650,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_start' ) ) {
      * @return void
      */
     function jpkcom_postfilter_list_scan_start( bool $installed_before ): void {
-        jpkcom_postfilter_list_scan_save( [ 'step' => $installed_before ? 'options' : 'done', 'after' => 0, 'tries' => 0, 'found' => [] ] );
+        jpkcom_postfilter_list_scan_save( [ 'step' => $installed_before ? 'options' : 'done', 'after' => 0, 'tries' => 0, 'since' => gmdate( 'Y-m-d H:i:s' ), 'found' => [] ] );
     }
 }
 
@@ -698,12 +716,13 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_part' ) ) {
      * The LIKE runs over a range of the primary key that holds a fixed number
      * of rows, so its duration does not depend on the size of the table, nor
      * on gaps in the ids. Only rows with a list in them reach PHP, a few at a
-     * time.
+     * time. Posts changed after the search began do not count: on a large site
+     * it runs over several requests, and an author could open a type meanwhile.
      *
      * @since 1.8.0
      *
-     * @param array{step: string, after: int, tries: int, found: array<string, string[]>} $state State.
-     * @return array{step: string, after: int, tries: int, found: array<string, string[]>}
+     * @param array{step: string, after: int, tries: int, since: string, found: array<string, string[]>} $state State.
+     * @return array{step: string, after: int, tries: int, since: string, found: array<string, string[]>}
      */
     function jpkcom_postfilter_list_scan_part( array $state ): array {
         global $wpdb;
@@ -758,10 +777,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_part' ) ) {
 
         $rows = (array) $wpdb->get_results( $wpdb->prepare(
             $posts
-                ? "SELECT ID AS id, ID AS post_id, post_type, post_content AS content FROM {$table} WHERE ID > %d AND ID <= %d AND post_status = 'publish' AND {$like( 'post_content' )} ORDER BY ID LIMIT {$limit}"
-                : "SELECT m.meta_id AS id, m.post_id, p.post_type, m.meta_value AS content FROM {$table} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_id > %d AND m.meta_id <= %d AND p.post_status = 'publish' AND {$like( 'm.meta_value' )} ORDER BY m.meta_id LIMIT {$limit}",
+                ? "SELECT ID AS id, ID AS post_id, post_type, post_content AS content FROM {$table} WHERE ID > %d AND ID <= %d AND post_status = 'publish' AND post_modified_gmt <= %s AND {$like( 'post_content' )} ORDER BY ID LIMIT {$limit}"
+                : "SELECT m.meta_id AS id, m.post_id, p.post_type, m.meta_value AS content FROM {$table} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_id > %d AND m.meta_id <= %d AND p.post_status = 'publish' AND p.post_modified_gmt <= %s AND {$like( 'm.meta_value' )} ORDER BY m.meta_id LIMIT {$limit}",
             $state['after'],
-            $last
+            $last,
+            $state['since']
         ) );
         // phpcs:enable
         foreach ( $rows as $row ) {
@@ -854,7 +874,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_scan_settle' ) ) {
             $later = jpkcom_postfilter_list_scan_state()['found'] ?? [];
             unset( $later[ $pending ] );
         }
-        jpkcom_postfilter_list_scan_save( [ 'step' => 'done', 'after' => 0, 'tries' => 0, 'found' => $later ] );
+        jpkcom_postfilter_list_scan_save( [ 'step' => 'done', 'after' => 0, 'tries' => 0, 'since' => '', 'found' => $later ] );
     }
 }
 
@@ -908,7 +928,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_list_place_html' ) ) {
      *
      * @since 1.8.0
      *
-     * @param string $place As stored: `post:12`, `url:/path/`, `option:widget_text`, `file:parts/footer.html`.
+     * @param string $place As stored: `post:12`, `url:/path/`, `ajax:action`, `rest:/route`, `option:widget_text`, `file:parts/footer.html`.
      * @return string HTML.
      */
     function jpkcom_postfilter_list_place_html( string $place ): string {

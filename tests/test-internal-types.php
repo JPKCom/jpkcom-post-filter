@@ -61,13 +61,14 @@ function esc_like( $s ) { return addcslashes( $s, '_%\\' ); }
 function is_multisite() { return false; }
 function wp_installing() { return false; }
 function wp_doing_cron() { return false; }
+function wp_doing_ajax() { return $GLOBALS['__page']['ajax'] ?? false; }
 function did_action( $t ) { return $GLOBALS['__page']['wp'] ?? 1; }
 function is_admin() { return $GLOBALS['__page']['admin'] ?? false; }
 function is_preview() { return $GLOBALS['__page']['preview'] ?? false; }
 function is_singular() { return isset( $GLOBALS['__page']['post'] ); }
 function get_queried_object_id() { return $GLOBALS['__page']['post'] ?? 0; }
 function get_post() { return (object) [ 'post_status' => $GLOBALS['__page']['status'] ?? 'publish' ]; }
-function current_user_can( $c ) { return $c === 'manage_options' && ( $GLOBALS['__admin'] ?? false ); }
+function current_user_can( $c ) { return ( $GLOBALS['__admin'] ?? false ) || ( $c === 'edit_posts' && ( $GLOBALS['__page']['editor'] ?? false ) ); }
 function get_stylesheet_directory() { return THEME; }
 function get_template_directory() { return THEME; }
 function register_setting( ...$a ) {}
@@ -181,7 +182,7 @@ function site( array $posts = [], array $options = [], string $version = '1.7.3'
 	$wpdb->queries        = [];
 	$wpdb->lock           = '1';
 	$wpdb->on_query       = null;
-	$wpdb->db->exec( 'CREATE TABLE wp_posts ( ID INTEGER PRIMARY KEY, post_type TEXT, post_status TEXT, post_content TEXT );
+	$wpdb->db->exec( 'CREATE TABLE wp_posts ( ID INTEGER PRIMARY KEY, post_type TEXT, post_status TEXT, post_content TEXT, post_modified_gmt TEXT );
 		CREATE TABLE wp_postmeta ( meta_id INTEGER PRIMARY KEY, post_id INTEGER, meta_value TEXT );
 		CREATE TABLE wp_options ( option_name TEXT, option_value TEXT )' );
 	foreach ( $posts as $id => $post ) {
@@ -192,9 +193,9 @@ function site( array $posts = [], array $options = [], string $version = '1.7.3'
 	}
 	jpkcom_postfilter_settings_memo_reset();
 }
-function add_post( int $id, string $content, string $type = 'page', string $status = 'publish', array $meta = [] ): void {
+function add_post( int $id, string $content, string $type = 'page', string $status = 'publish', array $meta = [], string $modified = '2026-01-01 00:00:00' ): void {
 	global $wpdb;
-	$wpdb->db->prepare( 'INSERT INTO wp_posts VALUES ( ?, ?, ?, ? )' )->execute( [ $id, $type, $status, $content ] );
+	$wpdb->db->prepare( 'INSERT INTO wp_posts VALUES ( ?, ?, ?, ?, ? )' )->execute( [ $id, $type, $status, $content, $modified ] );
 	foreach ( $meta as $value ) {
 		$wpdb->db->prepare( 'INSERT INTO wp_postmeta ( post_id, meta_value ) VALUES ( ?, ? )' )->execute( [ $id, $value ] );
 	}
@@ -330,6 +331,13 @@ type( 'late_order', [ 'capability_type' => 'late_order' ] );
 chk( 'the first list decides: editorial shown, the other closed and reported', shown( 'late', 'late_order' ) === [ 'late' ] && refused() === [ 'late_order' => [ 'post:2' ] ], json_encode( refused() ) );
 $GLOBALS['__writes'] = [];
 shown( 'late', 'late_order', 'never' );
+chk( 'a name still not registered: closed, and reported, because the site had that list', shown( 'never' ) === [] && jpkcom_postfilter_list_refused( 'never' ) === '' && refused()['never'] === [ 'url:/news/' ], json_encode( refused() ) );
+jpkcom_postfilter_allow_types( [ 'never' ] );
+chk( 'an administrator can allow it by name (registered in wp-admin only, or not any more)', shown( 'never' ) === [ 'never' ] );
+update_option( 'jpkcom_postfilter_listable_types', [ 'late' ] );
+chk( 'and close it again', shown( 'never' ) === [] );
+$GLOBALS['__writes'] = [];
+shown( 'late', 'late_order', 'never' );
 chk( 'once', $GLOBALS['__writes'] === [] && array_keys( jpkcom_postfilter_list_scan_state()['found'] ) === [ 'never' ] );
 
 site( [ 1 => [ sprintf( LIST_OF, 'any' ) ] ] );
@@ -339,6 +347,9 @@ request();
 $GLOBALS['__page'] = [ 'admin' => true ];
 jpkcom_postfilter_list_post_types( 'any' );
 chk( '"any": nothing is decided in wp-admin', isset( jpkcom_postfilter_list_scan_state()['found']['any'] ) );
+$GLOBALS['__page'] = [ 'ajax' => true, 'admin' => true ];
+jpkcom_postfilter_list_post_types( 'any' );
+chk( 'nor in an AJAX answer, where a type of the front end is missing', isset( jpkcom_postfilter_list_scan_state()['found']['any'] ) );
 $GLOBALS['__page'] = [];
 chk( '"any" keeps the internal editorial types it has shown', jpkcom_postfilter_list_post_types( 'any' ) === [ 'post', 'page', 'story' ], json_encode( jpkcom_postfilter_list_post_types( 'any' ) ) );
 chk( 'and reports the others', array_keys( refused() ) === [ 'ledger' ] && ! isset( jpkcom_postfilter_list_scan_state()['found']['any'] ) );
@@ -368,6 +379,18 @@ while ( step() !== 'done' && $requests < 50 ) {
 }
 chk( "found in parts, over {$requests} requests", $requests > 5 && $requests < 50 && jpkcom_postfilter_listable_types() === [ 'team', 'faq' ] && array_keys( refused() ) === [ 'shop_order' ], json_encode( [ $requests, jpkcom_postfilter_listable_types(), refused() ] ) );
 chk( 'until then the editorial lists stay, the others are closed', $interim );
+site( $many );
+type( 'story' );
+type( 'poem' );
+jpkcom_postfilter_list_scan_start( true );
+jpkcom_postfilter_list_scan_continue( 0.0 );
+$later = gmdate( 'Y-m-d H:i:s', time() + 5 );
+add_post( 200000, sprintf( LIST_OF, 'story' ), 'post', 'publish', [], $later );
+add_post( 200001, '', 'post', 'publish', [ sprintf( LIST_OF, 'poem' ) ], $later );
+while ( step() !== 'done' ) {
+	jpkcom_postfilter_list_scan_continue( 0.0 );
+}
+chk( 'a post an author publishes while the search is running opens nothing', jpkcom_postfilter_listable_types() === [ 'team' ], json_encode( jpkcom_postfilter_listable_types() ) );
 $unbounded = array_filter( $GLOBALS['wpdb']->queries, static fn( $q ) => ! str_contains( $q, 'LIMIT' ) );
 chk( 'every query has a limit', $unbounded === [], implode( ' | ', $unbounded ) );
 $ranges = array_filter( $GLOBALS['wpdb']->queries, static fn( $q ) => str_contains( $q, 'LIKE' ) && ! str_contains( $q, 'wp_options' ) && ! preg_match( '/id > \d+ AND (?:m\.meta_)?id <= \d+/i', $q ) );
@@ -431,13 +454,20 @@ for ( $i = 9; $i < 30; $i++ ) {
 	$say( 'team', [ 'post' => $i ] );
 }
 chk( 'no more than three places are kept, further ones write nothing', refused()['team'] === [ 'post:7', 'url:/news/', 'post:8' ] && $GLOBALS['__writes'] === [], json_encode( refused() ) );
-foreach ( [ 'a preview' => [ 'preview' => true ], 'a draft or private page' => [ 'status' => 'draft' ], 'wp-admin' => [ 'admin' => true ], 'before the page is known' => [ 'wp' => 0 ] ] as $name => $page ) {
+foreach ( [ 'a preview' => [ 'preview' => true ], 'a draft' => [ 'status' => 'draft' ], 'wp-admin' => [ 'admin' => true ], 'before the page is known' => [ 'wp' => 0 ] ] as $name => $page ) {
 	$say( 'faq', $page );
 	chk( "{$name}: not reported", ! isset( refused()['faq'] ) );
 }
+$say( 'faq', [ 'status' => 'private', 'post' => 5 ] );
+chk( 'a private page is in use: reported', ( refused()['faq'] ?? null ) === [ 'post:5' ], json_encode( refused() ) );
+$_REQUEST['action'] = 'load<b>more';
+$say( 'inquiry', [ 'ajax' => true, 'admin' => true, 'editor' => true ] );
+chk( 'an AJAX answer for an editor may be a preview: not reported', ! isset( refused()['inquiry'] ) );
+$say( 'inquiry', [ 'ajax' => true, 'admin' => true, 'wp' => 0 ] );
+chk( 'one for a visitor is output of the site: reported with its action', str_starts_with( refused()['inquiry'][0] ?? '', 'ajax:load' ), json_encode( refused() ) );
 $say( 'made_up' );
 $say( 'job' );
-chk( 'a made-up name, or a public type closed by code, neither', array_keys( refused() ) === [ 'team' ] );
+chk( 'a made-up name, or a public type closed by code, neither', array_keys( refused() ) === [ 'team', 'faq', 'inquiry' ] );
 $html = $say( 'team', [], true );
 chk( 'an administrator reads why, with a link to the setting', str_contains( $html, '&quot;team&quot; is internal' ) && str_contains( $html, '#jpkcom-postfilter-internal-types' ), $html );
 chk( 'and that page is not for the page cache', defined( 'DONOTCACHEPAGE' ) );
@@ -501,5 +531,17 @@ add_post( 2, sprintf( LIST_OF, 'faq' ) . sprintf( LIST_OF, 'story' ) );
 type( 'story' );
 request();
 chk( 'after a downgrade the site is searched again; a type closed on purpose stays closed', shown( 'team', 'faq', 'story' ) === [ 'story' ], json_encode( jpkcom_postfilter_listable_types() ) );
+
+// ---------------------------------------------------------------------------
+section( 'A REST answer (last: the constant stays)' );
+
+define( 'REST_REQUEST', true );
+$GLOBALS['wp'] = (object) [ 'query_vars' => [ 'rest_route' => '/theme/v1/more' ] ];
+site();
+request();
+$say( 'team', [ 'editor' => true ] );
+chk( 'for an editor: not reported', refused() === [] );
+$say( 'team', [ 'wp' => 0 ] );
+chk( 'for a visitor: reported with the route', refused() === [ 'team' => [ 'rest:/theme/v1/more' ] ], json_encode( refused() ) );
 
 exit( summary() );

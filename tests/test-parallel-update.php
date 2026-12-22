@@ -202,6 +202,7 @@ function request(): void {
 	$GLOBALS['__ends'][] = [
 		'bars'   => (array) jpkcom_postfilter_settings_get( 'general', 'auto_inject', [] ),
 		'routes' => array_keys( (array) get_option( 'rewrite_rules' ) ),
+		'limit'  => jpkcom_postfilter_settings_get( 'general', 'max_filters_per_group', 2 ),
 	];
 }
 
@@ -289,7 +290,7 @@ $result = static function (): array {
 		// What the visitors of the parallel requests got.
 		'answers'   => implode( ' | ', array_unique( array_map( static function ( $end ): string {
 			sort( $end['bars'] );
-			return implode( ',', $end['bars'] ) . ' ' . implode( ' ', $end['routes'] );
+			return implode( ',', $end['bars'] ) . ' ' . implode( ' ', $end['routes'] ) . ' ' . $end['limit'];
 		}, $ends ) ) ),
 	];
 };

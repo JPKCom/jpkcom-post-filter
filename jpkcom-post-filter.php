@@ -261,6 +261,10 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
     } else {
         jpkcom_postfilter_migrate_pin_per_group_cap();
     }
+    // Another request may have pinned the value first: update_option() then
+    // finds no changed row and leaves this request's copy without it, and a
+    // valid filter URL would be answered with 410.
+    jpkcom_postfilter_settings_refresh();
 
     flush_rewrite_rules();
 

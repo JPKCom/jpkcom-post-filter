@@ -171,6 +171,20 @@ chk( 'the archives that had the bar with 1.7.3 keep it', bars() === [ 'post', 'j
 $GLOBALS['__options']['jpkcom_postfilter_general']['auto_inject'] = [ 'post' ];
 migrate();
 chk( 'a parallel request before the version marker is written does not start over', bars() === [ 'post' ], implode( ',', bars() ) );
+// The first request died between the version change and the marker.
+site( [ 'enabled_post_types' => [ 'post', 'job' ], 'auto_inject' => [ 'post' ] ], [],
+	[ 'jpkcom_postfilter_settings_migrated' => 'done', 'jpkcom_postfilter_list_scan' => [ 'step' => 'done' ], 'jpkcom_postfilter_auto_inject_migrated' => '2', 'jpkcom_postfilter_rewrite_version' => '1.8.0' ] );
+jpkcom_postfilter_run_update_steps();
+chk( 'an interrupted version change is completed by the next request', get_option( 'jpkcom_postfilter_auto_inject_migrated' ) === '1' && bars() === [ 'post' ] );
+// Saved in 1.7.3 while the notice about file and database was still open.
+$in_use = [ 'enabled_post_types' => [ 'post' ], 'auto_inject' => [ 'post' ], 'url_endpoint' => 'filter' ];
+foreach ( [ 'saved in 1.7.3: settled' => 'neu', 'not saved: still open' => 'filter' ] as $what => $endpoint ) {
+	$unasked = [ 'active' => [ 'groups' => [ $group( [ 'post' ] ) ] ], 'database' => [ 'groups' => [] ] ];
+	site( [ 'url_endpoint' => $endpoint ] + $in_use, $unasked['active']['groups'], [ 'jpkcom_postfilter_settings_migrated' => 'done', 'jpkcom_postfilter_auto_inject_migrated' => '1', 'jpkcom_postfilter_rewrite_version' => '1.7.3',
+		'jpkcom_postfilter_settings_conflict' => [ 'general' => [ 'active' => $in_use, 'database' => [ 'url_endpoint' => 'auswahl' ] + $in_use ], 'filter_groups' => $unasked ] ] );
+	migrate();
+	chk( "the decision between file and database, General {$what}, Filter Groups still open", array_keys( jpkcom_postfilter_settings_conflict() ) === ( $endpoint === 'neu' ? [ 'filter_groups' ] : [ 'general', 'filter_groups' ] ), json_encode( array_keys( jpkcom_postfilter_settings_conflict() ) ) );
+}
 foreach ( [ '1.8.0', '1.9.0', '' ] as $version ) {
 	site( [ 'enabled_post_types' => [ 'post', 'job' ], 'auto_inject' => [ 'post' ] ], [], [ 'jpkcom_postfilter_auto_inject_migrated' => '1', 'jpkcom_postfilter_rewrite_version' => $version ] );
 	migrate();

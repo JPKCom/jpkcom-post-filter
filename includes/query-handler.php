@@ -107,7 +107,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) 
      */
     function jpkcom_postfilter_post_type_is_listable( string $post_type ): bool {
         $object   = get_post_type_object( $post_type );
-        $listable = $object !== null && ( jpkcom_postfilter_type_is_public( $object ) || jpkcom_postfilter_internal_type_is_allowed( $object ) );
+        // A type can be registered only in wp-admin, or not any more since a
+        // change of theme: WP_Query lists its entries all the same, so an
+        // administrator can allow it by name.
+        $listable = $object !== null
+            ? jpkcom_postfilter_type_is_public( $object ) || jpkcom_postfilter_internal_type_is_allowed( $object )
+            : in_array( $post_type, jpkcom_postfilter_listable_types(), true );
 
         /**
          * Filter whether lists may show a post type.
@@ -117,8 +122,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_post_type_is_listable' ) ) 
          *
          * @since 1.8.0
          *
-         * @param bool   $listable  Default: registered, and viewable, public or
-         *                          allowed under "Internal Post Types in Lists".
+         * @param bool   $listable  Default: viewable, public or allowed under
+         *                          "Internal Post Types in Lists".
          * @param string $post_type Post type slug.
          */
         return (bool) apply_filters( 'jpkcom_postfilter_post_type_is_listable', $listable, $post_type );
