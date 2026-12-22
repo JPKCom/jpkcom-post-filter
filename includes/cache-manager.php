@@ -4,8 +4,8 @@
  *
  * Multi-layer caching system for the Post Filter plugin:
  *
- * Layer 1 – Settings File Cache (.ht.jpkcom-post-filter-settings/*.php)
- *   PHP-array via require_once – no parsing overhead, extremely fast.
+ * Layer 1 (a settings file) is gone since 1.8.0, see
+ * includes/settings-migration.php. The others keep their numbers.
  *
  * Layer 2 – WordPress Object Cache (wp_cache_*)
  *   Filtered WP_Query results, invalidated on post/term/settings save.
@@ -14,7 +14,7 @@
  *   Taxonomy term lists for filter options. Configurable TTL.
  *
  * Layer 4 – APCu (optional)
- *   When available: settings and frequent queries in shared memory.
+ *   When available: frequent queries in shared memory.
  *
  * @package   JPKCom_Post_Filter
  * @since     1.0.0

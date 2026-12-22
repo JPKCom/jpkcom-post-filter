@@ -1,20 +1,18 @@
 <?php
 /**
- * Settings API + File-Based Settings Cache
+ * Settings API
  *
- * Manages plugin settings using the WordPress Settings API with a fast
- * file-based cache layer (.ht.jpkcom-post-filter-settings/).
+ * The four settings groups live in wp_options and nowhere else. They are
+ * autoloaded and read once per request (memoised), so a read costs no query.
  *
- * Cache read priority:
- *   1. File cache: .ht.jpkcom-post-filter-settings/{group}.php (PHP array, require_once)
- *   2. Fallback: wp_options (DB), then writes the cache file
- *
- * On backend save: wp_options + cache file are updated simultaneously.
- *
- * Security:
- *   - Directory name starts with .ht. (Apache auto-denies direct access)
- *   - .htaccess generated in settings dir (Deny from all)
- *   - Path validated to prevent directory traversal
+ * Until 1.7.3 a copy of every group was kept in
+ * wp-content/.ht.jpkcom-post-filter-settings/{group}.php and read before the
+ * database. Anything that changes the database without WordPress's option
+ * hooks - a database import, search-replace, a restored backup - left that
+ * copy as it was: the site kept running on the old settings, showed them in
+ * the forms and wrote them back into the database with the next save. The
+ * copy is gone; includes/settings-migration.php takes over sites where copy
+ * and database already differ, and removes the old files.
  *
  * @package   JPKCom_Post_Filter
  * @since     1.0.0
@@ -26,10 +24,6 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
     exit;
 }
 
-
-// ---------------------------------------------------------------------------
-// Settings directory & .htaccess setup
-// ---------------------------------------------------------------------------
 
 if ( ! function_exists( function: 'jpkcom_postfilter_path_is_inside' ) ) {
     /**
@@ -80,174 +74,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_path_is_inside' ) ) {
 }
 
 
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_dir' ) ) {
-    /**
-     * Settings cache directory of the current site
-     *
-     * On multisite every site gets its own subdirectory `site-{blog_id}`.
-     * Until 1.5.0 the whole network shared one directory: whichever site last
-     * wrote general.php or filter_groups.php defined the URL endpoint, the
-     * filter groups and the caps for every other site - and since 1.5.0 the
-     * request guard would answer the other sites' valid filter URLs with
-     * 301/410 on that basis. Single sites keep the directory itself.
-     *
-     * @since 1.5.0
-     *
-     * @return string Absolute path without trailing slash.
-     */
-    function jpkcom_postfilter_settings_dir(): string {
-        $dir = JPKCOM_POSTFILTER_SETTINGS_DIR;
-
-        if ( function_exists( 'is_multisite' ) && is_multisite() ) {
-            $dir .= '/site-' . (int) get_current_blog_id();
-        }
-
-        return $dir;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_ensure_settings_dir' ) ) {
-    /**
-     * Create the settings cache directory and write a protective .htaccess
-     *
-     * @since 1.0.0
-     * @return bool True if directory exists and is writable, false otherwise.
-     */
-    function jpkcom_postfilter_ensure_settings_dir(): bool {
-        $dir = jpkcom_postfilter_settings_dir();
-
-        // Security: the target must resolve inside WP_CONTENT_DIR.
-        //
-        // This matters because the directory is overridable from wp-config.php
-        // and is where this plugin writes PHP files that are later include()d.
-        //
-        // The previous form compared realpath( WP_CONTENT_DIR ) against itself
-        // and never mentioned $dir at all, so the condition was structurally
-        // always false and the guard never fired.
-        if ( ! jpkcom_postfilter_path_is_inside( $dir, WP_CONTENT_DIR ) ) {
-            jpkcom_postfilter_debug_log( 'Settings dir outside WP_CONTENT_DIR – refusing to create', [ 'dir' => $dir ] );
-            return false;
-        }
-
-        if ( ! is_dir( $dir ) ) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
-            if ( ! mkdir( directory: $dir, permissions: 0750, recursive: true ) ) {
-                jpkcom_postfilter_debug_log( 'Failed to create settings cache directory', [ 'dir' => $dir ] );
-                return false;
-            }
-        }
-
-        if ( ! is_writable( $dir ) ) {
-            jpkcom_postfilter_debug_log( 'Settings cache directory is not writable', [ 'dir' => $dir ] );
-            return false;
-        }
-
-        // Protect the site directory and, on multisite, the network directory
-        // above it - which holds nothing but the site directories now.
-        foreach ( array_unique( [ JPKCOM_POSTFILTER_SETTINGS_DIR, $dir ] ) as $protect ) {
-            jpkcom_postfilter_protect_settings_dir( $protect );
-        }
-
-        return true;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_protect_settings_dir' ) ) {
-    /**
-     * Write the .htaccess and index.php that keep a cache directory private
-     *
-     * @since 1.5.0
-     *
-     * @param string $dir Existing directory.
-     * @return void
-     */
-    function jpkcom_postfilter_protect_settings_dir( string $dir ): void {
-        if ( ! is_dir( $dir ) || ! is_writable( $dir ) ) {
-            return;
-        }
-
-        // Write .htaccess to block direct HTTP access
-        $htaccess = $dir . '/.htaccess';
-        if ( ! file_exists( $htaccess ) ) {
-            $htaccess_content = "# JPKCom Post Filter – Settings Cache Directory\n"
-                . "# This file is auto-generated. Do not edit.\n"
-                . "<IfModule mod_authz_core.c>\n"
-                . "    Require all denied\n"
-                . "</IfModule>\n"
-                . "<IfModule !mod_authz_core.c>\n"
-                . "    Order deny,allow\n"
-                . "    Deny from all\n"
-                . "</IfModule>\n";
-
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-            file_put_contents( filename: $htaccess, data: $htaccess_content );
-        }
-
-        // Write index.php to prevent directory listing
-        $index = $dir . '/index.php';
-        if ( ! file_exists( $index ) ) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-            file_put_contents( filename: $index, data: "<?php // Silence is golden.\n" );
-        }
-    }
-}
-
-
-// ---------------------------------------------------------------------------
-// File cache read / write
-// ---------------------------------------------------------------------------
-
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_cache_path' ) ) {
-    /**
-     * Build the file path for a settings cache file
-     *
-     * @since 1.0.0
-     *
-     * @param string $group Settings group slug (alphanumeric + dashes only).
-     * @return string|null Absolute path to cache file, or null if group name is invalid.
-     */
-    function jpkcom_postfilter_settings_cache_path( string $group ): ?string {
-        // Sanitize group to prevent path traversal
-        $safe_group = preg_replace( '/[^a-z0-9\-_]/', '', strtolower( $group ) );
-        if ( $safe_group === '' || $safe_group !== $group ) {
-            return null;
-        }
-        return jpkcom_postfilter_settings_dir() . '/' . $safe_group . '.php';
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_file_cache_enabled' ) ) {
-    /**
-     * Whether the settings file cache is in use
-     *
-     * Reads the cache option directly via get_option() to avoid a circular
-     * dependency (jpkcom_postfilter_settings_get() reads through the cache).
-     *
-     * @since 1.5.0
-     *
-     * @return bool
-     */
-    function jpkcom_postfilter_settings_file_cache_enabled(): bool {
-        if ( ! JPKCOM_POSTFILTER_CACHE_ENABLED ) {
-            return false;
-        }
-
-        $cache_opts = get_option( 'jpkcom_postfilter_cache', [] );
-
-        return (bool) ( is_array( $cache_opts ) ? ( $cache_opts['settings_cache_enabled'] ?? true ) : true );
-    }
-}
-
-
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_memo_reset' ) ) {
     /**
      * Invalidate the per-request settings memo
      *
-     * Called on every settings save, cache deletion and option update, so a
-     * long-running process (WP-CLI, cron) never reads a stale group.
+     * Called on every settings save and option update, so a long-running
+     * process (WP-CLI, cron) never reads a stale group.
      *
      * @since 1.5.0
      *
@@ -259,133 +91,42 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_memo_reset' ) ) {
 }
 
 
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_read_file' ) ) {
+if ( ! function_exists( function: 'jpkcom_postfilter_settings_refresh' ) ) {
     /**
-     * Read settings from the file cache
+     * Have the next settings read come from the database, not from the copy
+     * of the options this request loaded at its start
      *
-     * @since 1.0.0
+     * get_option() answers from that copy, which may predate another
+     * request's save. Whoever writes the managed .htaccess block has to know
+     * what is stored now: a block built from an outdated value could reject
+     * URLs the plugin serves.
      *
-     * @param string $group Settings group slug.
-     * @return array<string, mixed>|null Settings array, or null on cache miss.
+     * @since 1.8.0
+     *
+     * @return void
      */
-    function jpkcom_postfilter_settings_read_file( string $group ): ?array {
-        if ( ! jpkcom_postfilter_settings_file_cache_enabled() ) {
-            return null;
+    function jpkcom_postfilter_settings_refresh(): void {
+        $names = [
+            'jpkcom_postfilter_general',
+            'jpkcom_postfilter_filter_groups',
+            'jpkcom_postfilter_layout',
+            'jpkcom_postfilter_cache',
+            'jpkcom_postfilter_settings_migrated',
+            'jpkcom_postfilter_settings_conflict',
+        ];
+
+        wp_cache_delete( 'alloptions', 'options' );
+        foreach ( $names as $name ) {
+            wp_cache_delete( $name, 'options' );
         }
 
-        $path = jpkcom_postfilter_settings_cache_path( $group );
-        if ( $path === null || ! file_exists( $path ) ) {
-            return null;
+        // "This option does not exist" is remembered separately.
+        $missing = wp_cache_get( 'notoptions', 'options' );
+        if ( is_array( $missing ) && array_intersect_key( $missing, array_flip( $names ) ) !== [] ) {
+            wp_cache_set( 'notoptions', array_diff_key( $missing, array_flip( $names ) ), 'options' );
         }
 
-        // Security: ensure file is inside the settings dir
-        $real_path = realpath( $path );
-        $real_dir  = realpath( jpkcom_postfilter_settings_dir() );
-        if ( $real_path === false || $real_dir === false || ! str_starts_with( $real_path, $real_dir ) ) {
-            jpkcom_postfilter_debug_log( 'Settings file path traversal blocked', [ 'path' => $path ] );
-            return null;
-        }
-
-        $data = null;
-        try {
-            // The file returns a PHP array via include
-            // phpcs:ignore WordPressVIPMinimum.Files.IncludingFile.UsingVariable
-            $data = include $real_path;
-        } catch ( \Throwable $e ) {
-            jpkcom_postfilter_debug_log( 'Settings file include error', [ 'group' => $group, 'error' => $e->getMessage() ] );
-            return null;
-        }
-
-        return is_array( $data ) ? $data : null;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_write_file' ) ) {
-    /**
-     * Write settings to the file cache
-     *
-     * @since 1.0.0
-     *
-     * @param string               $group    Settings group slug.
-     * @param array<string, mixed> $settings Settings data to cache.
-     * @return bool True on success, false on failure.
-     */
-    function jpkcom_postfilter_settings_write_file( string $group, array $settings ): bool {
-        if ( ! JPKCOM_POSTFILTER_CACHE_ENABLED ) {
-            return false;
-        }
-
-        if ( ! jpkcom_postfilter_ensure_settings_dir() ) {
-            return false;
-        }
-
-        $path = jpkcom_postfilter_settings_cache_path( $group );
-        if ( $path === null ) {
-            return false;
-        }
-
-        $export  = var_export( $settings, true );
-        $content = "<?php\n"
-            . "/**\n"
-            . " * JPKCom Post Filter – Settings Cache: {$group}\n"
-            . " * Auto-generated on " . gmdate( 'Y-m-d H:i:s' ) . " UTC\n"
-            . " * Do not edit manually.\n"
-            . " */\n\n"
-            . "declare(strict_types=1);\n\n"
-            . "if ( ! defined( 'ABSPATH' ) ) { exit; }\n\n"
-            . "return " . $export . ";\n";
-
-        // Write atomically via temp file + rename
-        $tmp = $path . '.tmp.' . uniqid( '', true );
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-        $written = file_put_contents( filename: $tmp, data: $content );
-
-        if ( $written === false ) {
-            jpkcom_postfilter_debug_log( 'Failed to write settings temp file', [ 'group' => $group, 'path' => $tmp ] );
-            return false;
-        }
-
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
-        if ( ! rename( from: $tmp, to: $path ) ) {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-            @unlink( $tmp );
-            jpkcom_postfilter_debug_log( 'Failed to rename settings temp file', [ 'group' => $group ] );
-            return false;
-        }
-
-        // Invalidate opcache if available
-        if ( function_exists( 'opcache_invalidate' ) ) {
-            opcache_invalidate( filename: $path, force: true );
-        }
-
-        jpkcom_postfilter_debug_log( 'Settings cache written', [ 'group' => $group ] );
-        return true;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_delete_file' ) ) {
-    /**
-     * Delete a settings cache file
-     *
-     * @since 1.0.0
-     *
-     * @param string $group Settings group slug.
-     * @return bool True on success.
-     */
-    function jpkcom_postfilter_settings_delete_file( string $group ): bool {
-        $path = jpkcom_postfilter_settings_cache_path( $group );
-        if ( $path === null || ! file_exists( $path ) ) {
-            return true;
-        }
-
-        if ( function_exists( 'opcache_invalidate' ) ) {
-            opcache_invalidate( filename: $path, force: true );
-        }
-
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-        return unlink( $path );
+        jpkcom_postfilter_settings_memo_reset();
     }
 }
 
@@ -396,7 +137,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_delete_file' ) ) {
 
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_get' ) ) {
     /**
-     * Get a settings value (file cache → wp_options fallback)
+     * Get a settings value
      *
      * @since 1.0.0
      *
@@ -414,7 +155,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_get' ) ) {
 
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_get_group' ) ) {
     /**
-     * Get all settings for a group (file cache → wp_options fallback)
+     * Get all settings for a group
      *
      * @since 1.0.0
      *
@@ -422,10 +163,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_get_group' ) ) {
      * @return array<string, mixed> All settings for the group.
      */
     function jpkcom_postfilter_settings_get_group( string $group ): array {
-        // Memoised per request. Before 1.5.0 every call re-read the cache file
-        // (file_exists, two realpath() calls, include) - dozens of times per
-        // filter page, twice per term link. And with the settings cache
-        // switched off, every single call rewrote the cache file below.
+        // Memoised per request: read dozens of times per filter page.
         static $memo = [];
         static $memo_gen = null;
 
@@ -439,52 +177,23 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_get_group' ) ) {
             return $memo[ $group ];
         }
 
-        // Try file cache first
-        $cached = jpkcom_postfilter_settings_read_file( $group );
-        if ( $cached !== null ) {
-            return $memo[ $group ] = $cached;
-        }
-
-        // Fallback to wp_options. No warm-up of the cache file from here (1.7.1,
-        // re-review H1): get_option() answers from the copy this request
-        // loaded at its start, which may predate another request's save or
-        // delete - written into the file, that stale value became what every
-        // later request ran with, while the managed .htaccess block had been
-        // tightened to the committed one. The file is written by saves only;
-        // the four groups are autoloaded by core's default, so reading them
-        // here costs no query.
         $db_value = get_option( 'jpkcom_postfilter_' . $group, [] );
         $settings = is_array( $db_value ) ? $db_value : [];
+
+        // Only until the first request after the update has taken the old
+        // settings file over (includes/settings-migration.php).
+        if ( function_exists( function: 'jpkcom_postfilter_settings_legacy' ) ) {
+            $settings = jpkcom_postfilter_settings_legacy( $group ) ?? $settings;
+        }
 
         return $memo[ $group ] = $settings;
     }
 }
 
 
-if ( ! function_exists( function: 'jpkcom_postfilter_settings_save_refused' ) ) {
-    /**
-     * Has the .htaccess sync refused the current save of a settings group?
-     *
-     * A refused save hands this request's copy of the stored value through
-     * the sanitizer. That copy is what this request loaded - possibly before
-     * another request committed - so it must not be written to the settings
-     * cache file, which every request reads before the database (I-1).
-     *
-     * @since 1.7.1
-     *
-     * @param string $group Settings group slug.
-     * @return bool
-     */
-    function jpkcom_postfilter_settings_save_refused( string $group ): bool {
-        return function_exists( function: 'jpkcom_postfilter_htaccess_refused' )
-            && jpkcom_postfilter_htaccess_refused( 'jpkcom_postfilter_' . $group );
-    }
-}
-
-
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_save' ) ) {
     /**
-     * Save settings to wp_options AND update the file cache
+     * Save settings to wp_options
      *
      * @since 1.0.0
      *
@@ -493,17 +202,10 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_save' ) ) {
      * @return bool True on success.
      */
     function jpkcom_postfilter_settings_save( string $group, array $settings ): bool {
-        // Persist to DB. Autoloaded: the cache group is read on every request
-        // and the others whenever the file cache misses.
+        // Autoloaded: every group is read on ordinary requests.
         $db_result = update_option( 'jpkcom_postfilter_' . $group, $settings, true );
 
         jpkcom_postfilter_settings_memo_reset();
-
-        // Update file cache - unless the .htaccess sync refused the save: the
-        // file keeps what the plugin runs with (I-1).
-        if ( ! jpkcom_postfilter_settings_save_refused( $group ) ) {
-            jpkcom_postfilter_settings_write_file( $group, $settings );
-        }
 
         // Also flush object cache
         jpkcom_postfilter_cache_flush_group();
@@ -525,32 +227,19 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_save' ) ) {
 
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_delete_cache' ) ) {
     /**
-     * Delete the file cache for a settings group (forces DB re-read next time)
+     * Have the next settings read come from the database
+     *
+     * Until 1.7.3 this deleted the settings file of a group. Kept because it
+     * is documented for developers.
      *
      * @since 1.0.0
+     * @since 1.8.0 There is no settings file any more.
      *
-     * @param string $group Settings group slug, or '*' to clear all groups.
+     * @param string $group Settings group slug, or '*' for all groups. Always refreshes all of them.
      * @return void
      */
     function jpkcom_postfilter_settings_delete_cache( string $group = '*' ): void {
-        jpkcom_postfilter_settings_memo_reset();
-
-        if ( $group === '*' ) {
-            $dir = jpkcom_postfilter_settings_dir();
-            if ( is_dir( $dir ) ) {
-                foreach ( glob( $dir . '/*.php' ) ?: [] as $file ) {
-                    if ( basename( $file ) !== 'index.php' ) {
-                        if ( function_exists( 'opcache_invalidate' ) ) {
-                            opcache_invalidate( $file, true );
-                        }
-                        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-                        @unlink( $file );
-                    }
-                }
-            }
-        } else {
-            jpkcom_postfilter_settings_delete_file( $group );
-        }
+        jpkcom_postfilter_settings_refresh();
     }
 }
 
@@ -577,7 +266,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_default_settings' ) ) {
                 'url_endpoint'            => JPKCOM_POSTFILTER_URL_ENDPOINT,
                 'endpoint_empty_action'   => '404',
                 'endpoint_empty_redirect' => '',
-                'settings_cache_path'     => JPKCOM_POSTFILTER_SETTINGS_DIR,
                 'debug_mode'              => JPKCOM_POSTFILTER_DEBUG,
                 // URL/crawl policy (1.5.0), see includes/url-policy.php
                 'max_terms_total'         => 0,
@@ -612,10 +300,54 @@ if ( ! function_exists( function: 'jpkcom_postfilter_default_settings' ) ) {
             'cache' => [
                 'object_cache_enabled'   => true,
                 'transient_cache_enabled' => true,
-                'settings_cache_enabled' => true,
                 'cache_ttl'              => HOUR_IN_SECONDS,
             ],
         ];
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_settings_store_as_is' ) ) {
+    /**
+     * Store a group exactly as given, without its form sanitizer
+     *
+     * For writes the admin did not submit through the form: the sanitizer
+     * drops post types that are not registered at that moment and reads
+     * missing checkbox keys as "none selected". Not a save the admin made
+     * either, so it raises no "update your server rules" notice
+     * (includes/server-rules-check.php) unless `$quiet` is false. The
+     * .htaccess sync still runs, and may refuse the write.
+     *
+     * @since 1.8.0
+     *
+     * @param string               $group    Settings group slug.
+     * @param array<string, mixed> $settings Value to store.
+     * @param bool                 $quiet    Raise no notice.
+     * @return void
+     */
+    function jpkcom_postfilter_settings_store_as_is( string $group, array $settings, bool $quiet = true ): void {
+        $option   = 'jpkcom_postfilter_' . $group;
+        $hook     = 'sanitize_option_' . $option;
+        $callback = 'jpkcom_postfilter_sanitize_' . $group . '_settings';
+        $priority = has_filter( $hook, $callback );
+
+        if ( $priority !== false ) {
+            remove_filter( $hook, $callback, $priority );
+        }
+
+        $write = static fn(): bool => update_option( $option, $settings, true );
+
+        try {
+            if ( $quiet && function_exists( function: 'jpkcom_postfilter_server_check_quietly' ) ) {
+                jpkcom_postfilter_server_check_quietly( $write );
+            } else {
+                $write();
+            }
+        } finally {
+            if ( $priority !== false ) {
+                add_filter( $hook, $callback, $priority );
+            }
+        }
     }
 }
 
@@ -644,7 +376,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_migrate_pin_per_group_cap' 
      * enabled_post_types / auto_inject against the post types registered at that
      * moment (a CPT of a plugin that loads later would be dropped for good) and
      * reads missing checkbox keys as "none selected". The add_option_* /
-     * update_option_* actions still run and refresh the memo and cache file.
+     * update_option_* actions still run and refresh the memo.
      *
      * @since 1.6.0
      *
@@ -677,27 +409,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_migrate_pin_per_group_cap' 
 
         $stored['max_filters_per_group'] = 3;
 
-        $hook     = 'sanitize_option_jpkcom_postfilter_general';
-        $callback = 'jpkcom_postfilter_sanitize_general_settings';
-        $priority = has_filter( $hook, $callback );
-
-        if ( $priority !== false ) {
-            remove_filter( $hook, $callback, $priority );
-        }
-
-        try {
-            // Not a save the admin made: no "update your server rules" notice
-            // (includes/server-rules-check.php).
-            if ( function_exists( function: 'jpkcom_postfilter_server_check_quietly' ) ) {
-                jpkcom_postfilter_server_check_quietly( static fn(): bool => update_option( 'jpkcom_postfilter_general', $stored ) );
-            } else {
-                update_option( 'jpkcom_postfilter_general', $stored );
-            }
-        } finally {
-            if ( $priority !== false ) {
-                add_filter( $hook, $callback, $priority );
-            }
-        }
+        jpkcom_postfilter_settings_store_as_is( 'general', $stored );
 
         return true;
     }
@@ -810,14 +522,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_general_settings' 
         $raw_endpoint = sanitize_title( $input['url_endpoint'] ?? $defaults['url_endpoint'] );
         $output['url_endpoint'] = $raw_endpoint !== '' ? $raw_endpoint : JPKCOM_POSTFILTER_URL_ENDPOINT;
 
-        // settings_cache_path: validated path inside WP_CONTENT_DIR
-        $raw_path = sanitize_text_field( $input['settings_cache_path'] ?? $defaults['settings_cache_path'] );
-        if ( str_starts_with( $raw_path, WP_CONTENT_DIR ) ) {
-            $output['settings_cache_path'] = $raw_path;
-        } else {
-            $output['settings_cache_path'] = $defaults['settings_cache_path'];
-        }
-
         // endpoint_empty_action: one of '404', 'home', 'custom'
         $valid_actions = [ '404', 'home', 'custom' ];
         $raw_action    = $input['endpoint_empty_action'] ?? '404';
@@ -847,13 +551,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_general_settings' 
             if ( jpkcom_postfilter_policy_locked( $policy_key ) ) {
                 $output[ $policy_key ] = $stored[ $policy_key ] ?? $defaults[ $policy_key ];
             }
-        }
-
-        // On save: update file cache - not for a save the .htaccess sync has
-        // refused: $input is then this request's copy of the stored value,
-        // which may predate another request's commit (I-1).
-        if ( ! jpkcom_postfilter_settings_save_refused( 'general' ) ) {
-            jpkcom_postfilter_settings_write_file( 'general', $output );
         }
 
         return $output;
@@ -932,8 +629,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_layout_settings' )
             }
         }
 
-        jpkcom_postfilter_settings_write_file( 'layout', $output );
-
         return $output;
     }
 }
@@ -955,11 +650,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_cache_settings' ) 
         $output = [
             'object_cache_enabled'    => (bool) ( $input['object_cache_enabled'] ?? $defaults['object_cache_enabled'] ),
             'transient_cache_enabled' => (bool) ( $input['transient_cache_enabled'] ?? $defaults['transient_cache_enabled'] ),
-            'settings_cache_enabled'  => (bool) ( $input['settings_cache_enabled'] ?? $defaults['settings_cache_enabled'] ),
             'cache_ttl'               => max( 60, absint( $input['cache_ttl'] ?? $defaults['cache_ttl'] ) ),
         ];
-
-        jpkcom_postfilter_settings_write_file( 'cache', $output );
 
         return $output;
     }
@@ -1012,11 +704,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_filter_groups_sett
         usort( $sanitized_groups, static fn( array $a, array $b ): int => $a['order'] <=> $b['order'] );
 
         $output = [ 'groups' => $sanitized_groups ];
-
-        // Not for a refused save (I-1, see the General sanitizer).
-        if ( ! jpkcom_postfilter_settings_save_refused( 'filter_groups' ) ) {
-            jpkcom_postfilter_settings_write_file( 'filter_groups', $output );
-        }
 
         return $output;
     }
@@ -1199,43 +886,16 @@ if ( ! function_exists( function: 'jpkcom_postfilter_get_merged_css_vars' ) ) {
 
 
 // ---------------------------------------------------------------------------
-// Settings save hooks: update file cache when options are updated via WP API
+// An option changed in any way: read the settings again
 // ---------------------------------------------------------------------------
 
-/**
- * Hook into the WordPress option update cycle for each settings group
- * to keep the file cache in sync when options are updated programmatically.
- *
- * @since 1.0.0
- */
 foreach ( [ 'general', 'layout', 'cache', 'filter_groups' ] as $jpkpf_group ) {
-    add_action(
-        "update_option_jpkcom_postfilter_{$jpkpf_group}",
-        static function ( mixed $old_value, mixed $new_value ) use ( $jpkpf_group ): void {
-            jpkcom_postfilter_settings_memo_reset();
-            if ( is_array( $new_value ) ) {
-                jpkcom_postfilter_settings_write_file( $jpkpf_group, $new_value );
-            }
-        },
-        10,
-        2
-    );
+    add_action( "update_option_jpkcom_postfilter_{$jpkpf_group}", 'jpkcom_postfilter_settings_memo_reset', 10, 0 );
     add_action( "add_option_jpkcom_postfilter_{$jpkpf_group}", 'jpkcom_postfilter_settings_memo_reset', 10, 0 );
-    // The row is gone: its cache file must go too (T2-b), or it keeps
-    // answering for the deleted value - the file is read before the database.
-    // A delete the .htaccess sync could not loosen the managed block for is
-    // refused before the row goes (I-2), so it never gets here.
-    add_action(
-        "delete_option_jpkcom_postfilter_{$jpkpf_group}",
-        static function () use ( $jpkpf_group ): void {
-            jpkcom_postfilter_settings_delete_cache( $jpkpf_group );
-        },
-        10,
-        0
-    );
+    add_action( "delete_option_jpkcom_postfilter_{$jpkpf_group}", 'jpkcom_postfilter_settings_memo_reset', 10, 0 );
 }
+unset( $jpkpf_group );
 
 // Multisite: every site has its own options. Without this, a request that
 // switch_to_blog()s would keep reading the first site's memoised settings.
 add_action( 'switch_blog', 'jpkcom_postfilter_settings_memo_reset', 10, 0 );
-unset( $jpkpf_group );

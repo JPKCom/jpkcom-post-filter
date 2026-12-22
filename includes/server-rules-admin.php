@@ -135,7 +135,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_server_rules_sanitize_optio
      * 0.05-10 s; a non-numeric value falls back to the default (8, 0.4). A
      * decimal comma is accepted. nginx variant '' (plain server block) or
      * 'ispconfig'. Writes nothing - unlike the plugin's settings sanitizers
-     * this option has no cache file.
+     * this option is no settings group.
      *
      * @since 1.6.0
      *

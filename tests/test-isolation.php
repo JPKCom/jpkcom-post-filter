@@ -120,56 +120,27 @@ function reset_memo(): void {
 }
 
 // ---------------------------------------------------------------------------
-echo "\n1. Multisite: each site has its own settings cache\n";
+echo "\n1. Multisite: each site has its own settings\n";
 
 $GLOBALS['__multisite'] = true;
 
 foreach ( [ 2 => 'filter', 3 => 'filtern' ] as $blog => $endpoint ) {
 	switch_to_blog( $blog );
 	update_option( 'jpkcom_postfilter_general', [ 'url_endpoint' => $endpoint ] );
-	update_option( 'jpkcom_postfilter_cache', [ 'settings_cache_enabled' => true ] );
 }
 
 switch_to_blog( 2 );
-reset_memo();
-jpkcom_postfilter_settings_write_file( 'general', [ 'url_endpoint' => 'filter' ] );
-
+$seen_2 = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', '?' );
 switch_to_blog( 3 );
-reset_memo();
-$seen = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', '?' );
-chk(
-	'site 3 reads its own endpoint after site 2 wrote its cache file',
-	$seen === 'filtern',
-	'got "' . $seen . '" - the network shared one general.php, so site 3 ran with site 2\'s endpoint, groups and caps'
-);
-
+$seen_3 = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', '?' );
 switch_to_blog( 2 );
-$seen = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', '?' );
-chk( 'and site 2 still reads its own after switching back (switch_blog resets the memo)', $seen === 'filter', 'got "' . $seen . '"' );
-
-// Site 3's own save writes its cache file (a read no longer does, 1.7.1 H1).
-switch_to_blog( 3 );
-jpkcom_postfilter_settings_write_file( 'general', [ 'url_endpoint' => 'filtern' ] );
-switch_to_blog( 2 );
-
-chk(
-	'the cache files live in one directory per site',
-	is_file( JPKCOM_POSTFILTER_SETTINGS_DIR . '/site-2/general.php' ) && is_file( JPKCOM_POSTFILTER_SETTINGS_DIR . '/site-3/general.php' ),
-	implode( ', ', glob( JPKCOM_POSTFILTER_SETTINGS_DIR . '/{,*/}*.php', GLOB_BRACE ) ?: [] )
-);
-chk(
-	'the network directory is protected too',
-	is_file( JPKCOM_POSTFILTER_SETTINGS_DIR . '/.htaccess' ) && is_file( JPKCOM_POSTFILTER_SETTINGS_DIR . '/site-2/.htaccess' )
-);
+$back = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', '?' );
+chk( 'each site reads its own endpoint, also after switching back (switch_blog resets the memo)',
+	[ $seen_2, $seen_3, $back ] === [ 'filter', 'filtern', 'filter' ], json_encode( [ $seen_2, $seen_3, $back ] ) );
 
 $GLOBALS['__multisite'] = false;
 switch_to_blog( 1 );
 reset_memo();
-chk(
-	'a single site keeps the directory it always had (no migration needed)',
-	jpkcom_postfilter_settings_cache_path( 'general' ) === JPKCOM_POSTFILTER_SETTINGS_DIR . '/general.php',
-	(string) jpkcom_postfilter_settings_cache_path( 'general' )
-);
 
 // ---------------------------------------------------------------------------
 echo "\n2. The filter bar's term list is cached per language\n";

@@ -199,6 +199,9 @@ function http( int $status, array $headers = [], string $body = '' ): array {
 
 // --- other WordPress stand-ins ---------------------------------------------------------
 
+function wp_cache_get( $k, $g = '' ) { return false; }
+function wp_cache_set( $k, $v, $g = '' ) { return true; }
+function wp_cache_delete( $k, $g = '' ) { return true; }
 function __( $s, $d = '' ) { return $s; }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_html__( $s, $d = '' ) { return esc_html( $s ); }
@@ -313,7 +316,6 @@ function general( array $over = [] ): array {
 		'url_endpoint'            => 'filter',
 		'endpoint_empty_action'   => '404',
 		'endpoint_empty_redirect' => '',
-		'settings_cache_path'     => JPKCOM_POSTFILTER_SETTINGS_DIR,
 		'debug_mode'              => false,
 		'max_terms_total'         => 0,
 		'filter_link_mode'        => 'single',
@@ -344,16 +346,13 @@ function group( string $taxonomy, int $order, array $over = [] ): array {
 }
 
 /**
- * A site: stored options, the settings cache files a save wrote, a .htaccess (with the
+ * A site: stored options, a .htaccess (with the
  * managed block when $managed). No transients, no last check.
  */
 function site( ?array $general = null, ?array $groups = null, bool $managed = false ): array {
 	@chmod( htaccess(), 0644 );
-	foreach ( glob( JPKCOM_POSTFILTER_SETTINGS_DIR . '/*.php' ) ?: [] as $f ) {
-		@unlink( $f );
-	}
 	$GLOBALS['__options'] = [
-		'jpkcom_postfilter_cache' => [ 'settings_cache_enabled' => true ],
+		'jpkcom_postfilter_cache' => [],
 		'page_for_posts'          => 0,
 	];
 	if ( $general !== null ) {
@@ -364,12 +363,6 @@ function site( ?array $general = null, ?array $groups = null, bool $managed = fa
 		$GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] = '1';
 	}
 	file_put_contents( htaccess(), $GLOBALS['__wp_block'] );
-	// The cache files a save wrote (reading no longer writes them, H1).
-	foreach ( [ 'general', 'filter_groups' ] as $g ) {
-		if ( isset( $GLOBALS['__options'][ 'jpkcom_postfilter_' . $g ] ) ) {
-			jpkcom_postfilter_settings_write_file( $g, $GLOBALS['__options'][ 'jpkcom_postfilter_' . $g ] );
-		}
-	}
 	jpkcom_postfilter_settings_memo_reset();
 
 	$inputs = jpkcom_postfilter_server_rule_inputs();
@@ -693,7 +686,7 @@ section( 'Notice after a loosening save: hooks' );
 foreach ( [ 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups' ] as $o ) {
 	$short = substr( $o, strlen( 'jpkcom_postfilter_' ) );
 	$p     = has_filter( "sanitize_option_{$o}", 'jpkcom_postfilter_server_check_capture_before' );
-	chk( "sanitize_option_{$short}: captures the state before the sanitizer writes the cache file", is_int( $p ) && $p < 10, var_export( $p, true ) );
+	chk( "sanitize_option_{$short}: captures the state before the settings sanitizer", is_int( $p ) && $p < 10, var_export( $p, true ) );
 	chk( "update_option_{$short} / add_option_{$short}: compares after the commit",
 		has_action( "update_option_{$o}", 'jpkcom_postfilter_server_check_after_update' ) !== false
 		&& has_action( "add_option_{$o}", 'jpkcom_postfilter_server_check_after_add' ) !== false );
@@ -751,8 +744,7 @@ if ( $have ) {
 	save( 'jpkcom_postfilter_general', general() );
 	chk( 'unchanged save: no notice', ! noticed() );
 
-	// First-ever save: update_option() -> add_option(), sanitized twice; the
-	// second sanitize runs after the cache file already holds the new values.
+	// First-ever save: update_option() -> add_option(), sanitized twice.
 	site( null );
 	save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
 	chk( 'first-ever save (add_option path), default N 2 -> 3: notice', noticed() );
@@ -806,23 +798,16 @@ if ( $have && function_exists( 'jpkcom_postfilter_server_check_capture_before' )
 	$_SERVER['SERVER_SOFTWARE'] = 'nginx/1.26.3';
 
 	// What jpkcom_postfilter_page_import_export() does per group: loosen a
-	// managed block, (capture,) run the sanitizer - whose side effect is that
-	// the settings cache file holds the imported values from then on - and
-	// only then jpkcom_postfilter_settings_save() -> update_option().
+	// managed block, (capture,) and only then
+	// jpkcom_postfilter_settings_save() -> update_option().
 	$import = static function ( string $group, array $raw, bool $capture ): void {
 		$option = 'jpkcom_postfilter_' . $group;
 		jpkcom_postfilter_htaccess_prepare_save( option: $option, raw: $raw, setting: 'jpkcom_postfilter_import_messages' );
 		if ( $capture ) {
 			jpkcom_postfilter_server_check_capture_before( value: $raw, option: $option );
 		}
-		jpkcom_postfilter_settings_write_file( $group, $raw );   // the sanitizer's cache write
-		jpkcom_postfilter_settings_memo_reset();
 		jpkcom_postfilter_settings_save( $group, $raw );
 	};
-
-	site( general() );
-	$import( 'general', general( [ 'max_filters_per_group' => 3 ] ), false );
-	chk( 'import without a capture before the sanitizer: the loosening is not seen (why the call site matters)', ! noticed() );
 
 	site( general() );
 	$import( 'general', general( [ 'max_filters_per_group' => 3 ] ), true );

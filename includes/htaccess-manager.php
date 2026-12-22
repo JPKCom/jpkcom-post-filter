@@ -757,6 +757,51 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_loosen_to' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_dir_loads' ) ) {
+    /**
+     * Which WordPress does the index.php of a directory load?
+     *
+     * A copy of a site in a subdirectory of the live one (`/staging/`) sees
+     * the live .htaccess in its parent directory, exactly where a WordPress
+     * in its own subdirectory (`/wp/`, home one level up) has its own. The
+     * index.php tells them apart: it names the wp-blog-header.php it loads.
+     *
+     * @since 1.8.0
+     *
+     * @param string $dir Directory.
+     * @return string `this` installation, an`other` one, or `unknown` (no index.php, or one that does not say).
+     */
+    function jpkcom_postfilter_htaccess_dir_loads( string $dir ): string {
+        $dir  = rtrim( str_replace( '\\', '/', $dir ), '/' );
+        $real = realpath( $dir === '' ? '/' : $dir );
+        $own  = realpath( ABSPATH );
+        if ( $real !== false && $real === $own ) {
+            return 'this';
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        $index = is_file( $dir . '/index.php' ) ? (string) @file_get_contents( $dir . '/index.php', false, null, 0, 16384 ) : '';
+        $other = false;
+        if ( preg_match_all( '#[\'"]([^\'"]*?)/?wp-blog-header\.php[\'"]#', $index, $m ) > 0 ) {
+            foreach ( $m[1] as $path ) {
+                foreach ( array_unique( [ $dir . '/' . ltrim( $path, '/' ), $path === '' ? $dir : $path ] ) as $candidate ) {
+                    if ( ! is_file( rtrim( $candidate, '/' ) . '/wp-blog-header.php' ) ) {
+                        continue;
+                    }
+                    if ( realpath( $candidate ) === $own ) {
+                        return 'this';
+                    }
+                    $other = true;
+                }
+            }
+        }
+
+        // WordPress files right there are an installation of their own.
+        return $other || is_file( $dir . '/wp-load.php' ) ? 'other' : 'unknown';
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_home_file' ) ) {
     /**
      * Path of the site's .htaccess as WordPress derives it: get_home_path()
@@ -769,7 +814,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_home_file' ) ) {
      * get_home_path() expects to find it below (WP-CLI's own rewrite command
      * does the same); on an admin request the result is unchanged. When even
      * that yields no home path (home and siteurl on different hosts), the
-     * WordPress directory is taken - never the file system root.
+     * WordPress directory is taken - never the file system root, and never
+     * the directory of another WordPress installation (1.8.0).
      *
      * @since 1.6.0
      *
@@ -795,7 +841,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_home_file' ) ) {
         }
 
         $abspath = str_replace( '\\', '/', ABSPATH );
-        if ( trim( $home, '/' ) === '' && trim( $abspath, '/' ) !== '' ) {
+        if ( ( trim( $home, '/' ) === '' && trim( $abspath, '/' ) !== '' ) || jpkcom_postfilter_htaccess_dir_loads( dir: $home ) === 'other' ) {
             $home = $abspath;
         }
 
@@ -816,10 +862,13 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_file' ) ) {
      * jpkcom_postfilter_htaccess_home_file().
      *
      * The stored path is only trusted when its directory is one of the site's
-     * own: the WordPress directory, its parent (WordPress in a subdirectory)
-     * or the derived home path. A tampered option must not point the writes
-     * at another .htaccess on the host, and a subdirectory such as
-     * wp-content/uploads is never the right file either.
+     * own: the WordPress directory, the derived home path, or the parent
+     * directory when its index.php loads this installation (WordPress in a
+     * subdirectory). A tampered option must not point the writes at another
+     * .htaccess on the host, a subdirectory such as wp-content/uploads is
+     * never the right file, and a copy of the site in a subdirectory of the
+     * live one brings the live path along in its database: until 1.7.3 it
+     * wrote its own rules into the live .htaccess, or removed the block there.
      *
      * @since 1.6.0
      *
@@ -838,12 +887,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_file' ) ) {
             return $derived;
         }
 
-        $allowed = [];
-        foreach ( [ ABSPATH, dirname( ABSPATH ), dirname( $derived ) ] as $candidate ) {
-            $real = realpath( $candidate );
-            if ( $real !== false ) {
-                $allowed[] = $real;
-            }
+        $allowed = [ realpath( ABSPATH ), realpath( dirname( $derived ) ) ];
+        if ( $dir === realpath( dirname( ABSPATH ) ) && jpkcom_postfilter_htaccess_dir_loads( dir: $dir ) === 'this' ) {
+            $allowed[] = $dir;
         }
 
         return in_array( $dir, $allowed, true ) ? $stored : $derived;

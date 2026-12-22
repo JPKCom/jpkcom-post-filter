@@ -233,7 +233,7 @@ function pt_object( string|bool $has_archive, string $slug = '' ): object {
 function reset_site(): void {
 	$GLOBALS['__options']    = [
 		'page_for_posts'          => 5,
-		'jpkcom_postfilter_cache' => [ 'settings_cache_enabled' => false ],
+		'jpkcom_postfilter_cache' => [],
 	];
 	$GLOBALS['__filters']    = [];
 	$GLOBALS['__home']       = 'https://example.test';

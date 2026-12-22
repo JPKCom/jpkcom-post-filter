@@ -88,7 +88,7 @@ function set_general( array $general ): void {
 }
 
 $GLOBALS['__options']['page_for_posts']           = 5;
-$GLOBALS['__options']['jpkcom_postfilter_cache']  = [ 'settings_cache_enabled' => false ];
+$GLOBALS['__options']['jpkcom_postfilter_cache']  = [];
 $GLOBALS['__taxonomies']                          = [ 'category', 'post_tag' ];
 $GLOBALS['__terms']                               = [
 	// c%2b%2b: a slug typed or imported percent-encoded. WordPress never makes
@@ -545,30 +545,15 @@ set_general( [] );
 // ---------------------------------------------------------------------------
 section( 'Settings are read once per request, and never written on a read' );
 
-// File cache switched off: until 1.5.0 every single settings read rewrote the
-// cache file - dozens of writes per filter page.
-$file = JPKCOM_POSTFILTER_SETTINGS_DIR . '/layout.php';
-@unlink( $file );
 $GLOBALS['__options']['jpkcom_postfilter_layout'] = [ 'filter_layout' => 'bar' ];
+jpkcom_postfilter_settings_memo_reset();
 jpkcom_postfilter_settings_get_group( 'layout' );
-chk( 'with the file cache off, a read does not write the cache file', ! file_exists( $file ) );
+$GLOBALS['__options']['jpkcom_postfilter_layout'] = [ 'filter_layout' => 'columns' ];   // past every hook
+chk( 'a second read in the same request is served from memory', jpkcom_postfilter_settings_get( 'layout', 'filter_layout' ) === 'bar' );
+jpkcom_postfilter_settings_memo_reset();
+chk( 'after a memo reset the option is read again', jpkcom_postfilter_settings_get( 'layout', 'filter_layout' ) === 'columns' );
+chk( 'no read wrote a settings file', ! file_exists( JPKCOM_POSTFILTER_SETTINGS_DIR ) );
 
-$GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => true ];
-if ( function_exists( 'jpkcom_postfilter_settings_memo_reset' ) ) {
-	jpkcom_postfilter_settings_memo_reset();
-}
-jpkcom_postfilter_settings_get_group( 'layout' );
-@unlink( $file );
-jpkcom_postfilter_settings_get_group( 'layout' );
-chk( 'a second read in the same request is served from memory', ! file_exists( $file ) );
-
-// Clean up.
-foreach ( glob( JPKCOM_POSTFILTER_SETTINGS_DIR . '/{,.}*', GLOB_BRACE ) ?: [] as $f ) {
-	if ( is_file( $f ) ) {
-		@unlink( $f );
-	}
-}
-@rmdir( JPKCOM_POSTFILTER_SETTINGS_DIR );
 @rmdir( WP_CONTENT_DIR );
 
 exit( summary() );

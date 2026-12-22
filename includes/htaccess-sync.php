@@ -13,8 +13,7 @@
  *   brought to the new state, which tightens it where the save tightened.
  * - When the block cannot be loosened (file not writable, markers damaged,
  *   .htaccess management no longer available) the save is refused: an error
- *   for the admin, and option, settings cache file and .htaccess all stay as
- *   they were.
+ *   for the admin, and option and .htaccess both stay as they were.
  * - One save at a time (1.7.1, T9-d): a lock is held from the loosen step to
  *   the tighten step. A second save of General, Filter Groups or an import
  *   that starts meanwhile is refused - loosening from values the first save
@@ -25,23 +24,19 @@
  *   the effective values without any option event, so admin_init compares
  *   the hash in the file with the current one.
  *
- * WHY sanitize_option_* ON PRIORITY 5
- * -----------------------------------
- * update_option() runs sanitize_option() first, and the plugin's settings
- * sanitizer (priority 10) writes the settings cache file as a side effect -
- * the plugin reads that file before the database, so from that moment on it
- * runs with the new values. `pre_update_option_*` comes too late. Priority 5
- * loosens the block before the cache file is written.
+ * WHY sanitize_option_*
+ * ---------------------
+ * It is the first filter of update_option(), and the only one add_option()
+ * has at all: a first save goes update_option() -> add_option(). Priority 5 is
+ * ahead of the settings sanitizer (10), which works on what is handed on here.
  *
  * Refusing works through the same filter: it hands on the stored value
  * instead of the submitted one, and a last filter on PHP_INT_MAX hands on
- * exactly the value update_option() compares against (get_option()) and puts
- * the cache file back on the stored value - the sanitizer at 10 has just
- * rewritten it from that value, which is not necessarily byte-identical to
- * what is stored (a partially stored array gains keys). update_option() then
- * sees no change and returns false without a hook (wp-includes/option.php
- * 7.1.3:923-925). A first save goes update_option() -> add_option(), which
- * sanitizes a second time (:1113); a refused first save never gets there.
+ * exactly the value update_option() compares against (get_option()) - the
+ * sanitizer at 10 may have added keys to a partially stored array.
+ * update_option() then sees no change and returns false without a hook
+ * (wp-includes/option.php 7.1.3:923-925). add_option() sanitizes a second time
+ * (:1113); a refused first save never gets there.
  *
  * @package   JPKCom_Post_Filter
  * @since     1.6.0
@@ -189,8 +184,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_server_inputs_from_raw' ) )
      * The rule inputs a submitted, not yet sanitized option value will lead to
      *
      * Starts from the current inputs and replaces what the option decides.
-     * Never calls the settings sanitizers (they write the settings cache
-     * file); it reads the raw value the way they and the getters will:
+     * Reads the raw value the way the settings sanitizers and the getters will:
      *
      * - General: strict URLs, N and reject status as
      *   jpkcom_postfilter_server_policy_from_raw() resolves them, the endpoint
@@ -321,9 +315,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_sync' ) ) {
      * Write the managed block for the given (default: current) inputs
      *
      * Only when the admin set the block up and the plugin may manage the
-     * .htaccess on this site. Reads the current inputs after
-     * jpkcom_postfilter_settings_memo_reset(), so a value saved earlier in the
-     * same request is seen.
+     * .htaccess on this site. The current inputs are read from the database
+     * (jpkcom_postfilter_settings_refresh()): this request may have loaded its
+     * options before another request saved.
      *
      * Nothing is written while another request holds the save lock (M-1):
      * that request is between its loosen and its tighten, the block is its
@@ -347,7 +341,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_sync' ) ) {
         }
 
         if ( $inputs === null ) {
-            jpkcom_postfilter_settings_memo_reset();
+            jpkcom_postfilter_settings_refresh();
             $inputs = jpkcom_postfilter_server_rule_inputs();
         }
 
@@ -408,45 +402,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_refused' ) ) {
         }
 
         return $refused[ $option ] ?? false;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_cache_pending' ) ) {
-    /**
-     * Has an accepted step of the current save let the sanitizer rewrite the
-     * settings cache file, with the commit still to come?
-     *
-     * Only then does a refusal have a cache file to put back: a refused step
-     * writes nothing (the sanitizers and jpkcom_postfilter_settings_save()
-     * skip the file, I-1). It happens when add_option() sanitizes a second
-     * time and that step is refused, or when the import's own sanitizer call
-     * went through and its update_option() is refused. Set by
-     * jpkcom_postfilter_htaccess_prepare_save() when it lets a save of a
-     * guarded block go on; cleared after the commit and when a refusal has
-     * been settled.
-     *
-     * @since 1.7.1
-     *
-     * @param string    $option Option name, '*' with `$set` false to clear every option.
-     * @param bool|null $set    New state, or null to read.
-     * @return bool
-     */
-    function jpkcom_postfilter_htaccess_cache_pending( string $option, ?bool $set = null ): bool {
-        static $pending = [];
-
-        // Keyed by the request id as well: one id per request in WordPress,
-        // and the tests play two requests in one process.
-        $rid = jpkcom_postfilter_htaccess_request_id();
-        if ( $set === false && $option === '*' ) {
-            $pending[ $rid ] = [];
-            return false;
-        }
-        if ( $set !== null ) {
-            $pending[ $rid ][ $option ] = $set;
-        }
-
-        return $pending[ $rid ][ $option ] ?? false;
     }
 }
 
@@ -1102,12 +1057,13 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_prepare_save' ) ) 
         if ( $lock !== '' && ! jpkcom_postfilter_htaccess_without_refusal() ) {
             $result = [ 'ok' => false, 'reason' => $lock ];
         } else {
-            // "Current" three times over: what the plugin runs with (the settings
-            // cache file first) and what is stored. They differ during a save - the
-            // sanitizer has already rewritten the cache file when add_option()
-            // sanitizes a second time (first save, or a stored value equal to the
-            // registered default) - and the block must stay loose for both.
-            jpkcom_postfilter_settings_memo_reset();
+            // "Current" from the database, not from the options this request
+            // loaded at its start: the save that held the lock before this
+            // one may have changed the other group since. Twice over - what
+            // the plugin runs with and what is stored -, as they differ while
+            // the settings file of 1.7.3 is taken over
+            // (includes/settings-migration.php).
+            jpkcom_postfilter_settings_refresh();
             $current = jpkcom_postfilter_server_rule_union(
                 old: jpkcom_postfilter_server_rule_inputs(),
                 new: jpkcom_postfilter_server_inputs_from_raw( option: $option, raw: get_option( $option ), sanitized: false )
@@ -1120,8 +1076,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_prepare_save' ) ) 
         }
 
         if ( $result['ok'] || jpkcom_postfilter_htaccess_without_refusal() ) {
-            // The sanitizer is about to rewrite the cache file for this save.
-            jpkcom_postfilter_htaccess_cache_pending( $option, true );
             return true;
         }
 
@@ -1138,34 +1092,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_prepare_save' ) ) 
         }
 
         return false;
-    }
-}
-
-
-if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_restore_cache' ) ) {
-    /**
-     * Put an option's settings cache file back on the stored value
-     *
-     * What jpkcom_postfilter_settings_get_group() would build from the
-     * database: the stored array, or no file when nothing (or an empty array)
-     * is stored.
-     *
-     * @since 1.6.0
-     *
-     * @param string $option `jpkcom_postfilter_{group}`.
-     * @return void
-     */
-    function jpkcom_postfilter_htaccess_restore_cache( string $option ): void {
-        $group  = substr( $option, strlen( 'jpkcom_postfilter_' ) );
-        $stored = get_option( $option, null );
-
-        if ( is_array( $stored ) && $stored !== [] ) {
-            jpkcom_postfilter_settings_write_file( $group, $stored );
-        } else {
-            jpkcom_postfilter_settings_delete_file( $group );
-        }
-
-        jpkcom_postfilter_settings_memo_reset();
     }
 }
 
@@ -1208,16 +1134,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_settle_refusal' ) 
      * releases the save lock (only if this request holds it - a `busy`
      * refusal never took it).
      *
-     * The settings cache file is put back on the stored value only when an
-     * accepted earlier step of this save rewrote it
-     * (jpkcom_postfilter_htaccess_cache_pending()); the refused step itself
-     * wrote nothing. Rewriting it regardless (up to 1.7.1-dev) wrote this
-     * request's copy of the option, which may predate another request's
-     * commit: a `busy` save loaded before A committed N2 put N5 back into the
-     * file, and A's tighten then built an N5 block (I-1).
-     *
      * @since 1.6.0
-     * @since 1.7.1 Puts the cache file back only after an accepted step wrote it.
      *
      * @param mixed  $value  Sanitized value.
      * @param string $option Option name.
@@ -1228,10 +1145,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_settle_refusal' ) 
             return $value;
         }
 
-        if ( jpkcom_postfilter_htaccess_cache_pending( $option ) ) {
-            jpkcom_postfilter_htaccess_restore_cache( option: $option );
-            jpkcom_postfilter_htaccess_cache_pending( $option, false );
-        }
         jpkcom_postfilter_htaccess_save_unlock();
 
         return get_option( $option );
@@ -1262,7 +1175,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_unchanged_save' ) 
      */
     function jpkcom_postfilter_htaccess_unchanged_save( mixed $value, mixed $old_value, string $option = '' ): mixed {
         if ( $value === $old_value || maybe_serialize( $value ) === maybe_serialize( $old_value ) ) {
-            jpkcom_postfilter_htaccess_cache_pending( $option, false );
             jpkcom_postfilter_htaccess_save_unlock();
         }
 
@@ -1273,29 +1185,16 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_unchanged_save' ) 
 
 if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_after_settings_saved' ) ) {
     /**
-     * jpkcom_postfilter_settings_saved: settle the import of one option
+     * jpkcom_postfilter_settings_saved: the import of one option is done
      *
-     * jpkcom_postfilter_settings_save() (the import) skips its own cache
-     * write after a refused save (I-1). The import's direct sanitizer call
-     * may have rewritten the file before update_option() was refused; then
-     * it is put back on the stored value (jpkcom_postfilter_htaccess_cache_pending()).
-     * The import of this option is done then, so the save lock goes, too -
-     * also when nothing changed and no update_option_* hook released it.
+     * The save lock goes - also when nothing changed and no update_option_*
+     * hook released it.
      *
      * @since 1.6.0
-     * @since 1.7.1 Puts the cache file back only when this save rewrote it.
      *
-     * @param string $group Settings group.
      * @return void
      */
-    function jpkcom_postfilter_htaccess_after_settings_saved( string $group ): void {
-        $option = 'jpkcom_postfilter_' . $group;
-
-        if ( jpkcom_postfilter_htaccess_refused( $option ) && jpkcom_postfilter_htaccess_cache_pending( $option ) ) {
-            jpkcom_postfilter_htaccess_restore_cache( option: $option );
-        }
-        jpkcom_postfilter_htaccess_cache_pending( $option, false );
-
+    function jpkcom_postfilter_htaccess_after_settings_saved(): void {
         jpkcom_postfilter_htaccess_save_unlock();
     }
 }
@@ -1314,8 +1213,6 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_after_save' ) ) {
      * @return void
      */
     function jpkcom_postfilter_htaccess_after_save(): void {
-        // Committed: the cache file holds the stored value now.
-        jpkcom_postfilter_htaccess_cache_pending( '*', false );
         jpkcom_postfilter_settings_memo_reset();
         jpkcom_postfilter_htaccess_sync();
         jpkcom_postfilter_htaccess_save_unlock();
@@ -1328,22 +1225,18 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_before_delete' ) )
      * delete_option (core, before the row goes): loosen for the defaults (I-2)
      *
      * Deleting `jpkcom_postfilter_general` or `jpkcom_postfilter_filter_groups`
-     * deletes the group's settings cache file too (T2-b), and from then on the
-     * plugin runs with what it falls back to - the defaults, or no groups at
-     * all. That can be looser than the block (stored N1, default N2), so the
-     * block is first brought to union( current, state after the delete ),
+     * leaves the plugin with what it falls back to - the defaults, or no
+     * groups at all. That can be looser than the block (stored N1, default
+     * N2), so the block is first brought to union( current, state after the
+     * delete ),
      * under the save lock, like a save.
      *
      * When the block cannot be loosened (or another request holds the save
      * lock, or the lock statement fails), the delete is refused before core
      * deletes the row: the lock is released, then WP_CLI::error() ends
      * `wp option delete` with exit code 1, and anywhere else wp_die() answers
-     * 409 with the reason. Option, cache file and .htaccess stay as they were,
-     * like a refused save (user decision, 1.7.1 re-review). Keeping the cache
-     * file instead (1.7.1-dev) left the stricter values in a store the plugin
-     * treats as disposable: with the settings file cache switched off it is
-     * never read, and "Clear Settings File Cache" deletes it - either way the
-     * plugin fell back to the defaults while the block stayed strict.
+     * 409 with the reason. Option and .htaccess stay as they were, like a
+     * refused save (user decision, 1.7.1 re-review).
      *
      * core's delete_option() offers no filter to stop it; this action runs
      * before its DELETE, so ending the request here is the only way.
@@ -1368,7 +1261,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_before_delete' ) )
         if ( $lock !== '' ) {
             $result = [ 'ok' => false, 'reason' => $lock ];
         } else {
-            jpkcom_postfilter_settings_memo_reset();
+            jpkcom_postfilter_settings_refresh();
             $current = jpkcom_postfilter_server_rule_union(
                 old: jpkcom_postfilter_server_rule_inputs(),
                 new: jpkcom_postfilter_server_inputs_from_raw( option: $option, raw: get_option( $option ), sanitized: false )
@@ -1410,8 +1303,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_after_delete' ) ) 
     /**
      * delete_option_{option}, priority 20: tighten to the state after the delete
      *
-     * After settings.php has deleted the cache file (priority 10), the block
-     * is brought to what the plugin now runs with, and the save lock goes. A
+     * The block is brought to what the plugin now runs with, and the save lock
+     * goes. A
      * delete that could not loosen the block never gets here
      * (jpkcom_postfilter_htaccess_before_delete() refuses it).
      *
@@ -1422,6 +1315,105 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_after_delete' ) ) 
      */
     function jpkcom_postfilter_htaccess_after_delete( string $option ): void {
         jpkcom_postfilter_htaccess_after_save();
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_block_rejects_served' ) ) {
+    /**
+     * Does the managed block in a file reject URLs the plugin serves?
+     *
+     * For a block the plugin did not write from settings it knows: it came
+     * with a copied .htaccess, or the database was replaced under it. The
+     * block's own patterns are run against the fullest URLs the current
+     * settings allow, in the form Apache matches them (THE_REQUEST): every
+     * group with as many terms as it may have, all groups together and each
+     * one alone, with page and fragment suffix. A pattern that lets those
+     * through lets every smaller selection through as well.
+     *
+     * @since 1.8.0
+     *
+     * @param string               $file   Path of the .htaccess.
+     * @param array<string, mixed> $inputs Current rule inputs.
+     * @return bool
+     */
+    function jpkcom_postfilter_htaccess_block_rejects_served( string $file, array $inputs ): bool {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+        $parsed   = jpkcom_postfilter_htaccess_parse( content: (string) @file_get_contents( $file ) );
+        $patterns = [];
+        foreach ( $parsed['damaged'] || $parsed['misplaced'] ? [] : $parsed['blocks'] as [ $start, $end ] ) {
+            foreach ( array_slice( $parsed['lines'], $start, $end - $start ) as $line ) {
+                if ( preg_match( '/^\s*RewriteCond\s+%\{THE_REQUEST\}\s+"(.+)"\s*$/', $line, $m ) === 1 ) {
+                    $patterns[] = '~' . str_replace( '~', '\\~', $m[1] ) . '~';
+                }
+            }
+        }
+        if ( $patterns === [] ) {
+            return false;
+        }
+        // No rejects at all: whatever the block rejects, the plugin does not.
+        if ( empty( $inputs['strict'] ) || ! empty( $inputs['verdict_filtered'] ) ) {
+            return true;
+        }
+
+        $groups = max( 0, (int) $inputs['groups'] );
+        $max    = (int) $inputs['max_per_group'];
+        $terms  = static fn( int $position ): string => implode( '+', array_fill(
+            0,
+            $max > 0 && ! in_array( $position, (array) $inputs['skip_positions'], true ) ? $max : 50,
+            'a'
+        ) );
+
+        $paths = [ [] ];
+        for ( $position = 0; $position < $groups; $position++ ) {
+            $paths[0][] = $terms( $position );
+            $paths[]    = [ ...array_fill( 0, $position, '_' ), $terms( $position ) ];
+        }
+
+        foreach ( (array) $inputs['bases'] as $base ) {
+            foreach ( $groups > 0 ? $paths : [] as $segments ) {
+                $path = $base . $inputs['endpoint'] . '/' . implode( '/', $segments ) . '/';
+                foreach ( [ $path, $path . 'page/2/' . $inputs['fragment'] . '/' ] as $uri ) {
+                    foreach ( $patterns as $pattern ) {
+                        // A pattern PHP cannot run counts as a reject.
+                        if ( @preg_match( $pattern, 'GET ' . $uri . ' HTTP/1.1' ) !== 0 ) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_stricter_notice' ) ) {
+    /**
+     * admin_notices: a block the plugin cannot change rejects pages it serves
+     *
+     * @since 1.8.0
+     *
+     * @param string|null $file Set by jpkcom_postfilter_htaccess_maybe_resync(); null prints the notice.
+     * @return void
+     */
+    function jpkcom_postfilter_htaccess_stricter_notice( ?string $file = null ): void {
+        static $stricter = '';
+
+        if ( $file !== null ) {
+            $stricter = $file;
+            return;
+        }
+        if ( $stricter === '' || ! current_user_can( 'manage_options' ) ) {
+            return;
+        }
+
+        echo '<div class="notice notice-error"><p>' . esc_html( sprintf(
+            /* translators: %s: path of the .htaccess file */
+            __( 'JPKCom Post Filter: the rules in %s belong to other settings, so the server rejects filter pages this site offers. The plugin cannot change the file. Make it writable and reload this page, or delete everything from "# BEGIN JPKCom Post Filter" to "# END JPKCom Post Filter" by hand.', 'jpkcom-post-filter' ),
+            $stricter
+        ) ) . '</p></div>';
     }
 }
 
@@ -1450,8 +1442,24 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_maybe_resync' ) ) 
      * the same hash means the same rule - as long as a renderer change bumps
      * jpkcom_postfilter_server_renderer_version().
      *
+     * After a transfer (1.8.0) database and .htaccess can come from different
+     * sites. Two more cases, both only ever loosening:
+     *
+     * - The file has a managed block, the database knows nothing of it (the
+     *   database was replaced): nothing keeps it in step, so it is removed
+     *   unless it matches the current settings.
+     * - The block is managed but the plugin may not manage the file here
+     *   (DISALLOW_FILE_MODS, multisite, LiteSpeed, a manual block next to
+     *   it): if it rejects URLs the plugin serves, it is loosened or removed.
+     *
+     * When the file cannot be written and the block rejects served URLs, an
+     * admin notice says so. Costs one read of the .htaccess per admin page on
+     * servers that may read it, no query where the plugin may not manage it
+     * and the file holds no block.
+     *
      * @since 1.6.0
      * @since 1.7.1 Site checks before the option read; returns on an equal hash before rendering.
+     * @since 1.8.0 Handles blocks that do not belong to this database.
      *
      * @return void
      */
@@ -1471,12 +1479,22 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_maybe_resync' ) ) 
             return;
         }
 
-        if ( jpkcom_postfilter_htaccess_site_reason() !== '' || ! jpkcom_postfilter_htaccess_is_managed() ) {
+        // nginx, Caddy, ...: a block in the file does nothing.
+        if ( ! jpkcom_postfilter_htaccess_server_reads() ) {
             return;
         }
 
-        $state = jpkcom_postfilter_htaccess_state( file: jpkcom_postfilter_htaccess_file() );
-        if ( jpkcom_postfilter_htaccess_file_reason( state: $state ) !== '' ) {
+        $site_reason = jpkcom_postfilter_htaccess_site_reason();
+
+        // The network's .htaccess belongs to the main site.
+        if ( $site_reason === 'multisite' && ! is_main_site() ) {
+            return;
+        }
+
+        // htaccess_file() reads an option that is not autoloaded.
+        $file  = $site_reason === '' ? jpkcom_postfilter_htaccess_file() : jpkcom_postfilter_htaccess_home_file();
+        $state = jpkcom_postfilter_htaccess_state( file: $file );
+        if ( ! $state['managed'] && ( $site_reason !== '' || ! jpkcom_postfilter_htaccess_is_managed() ) ) {
             return;
         }
 
@@ -1485,13 +1503,42 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_maybe_resync' ) ) 
             return;
         }
 
-        // Not equal: stale whenever there is a block to write, and when
-        // there is none, only if a managed block is still in the file.
-        $stale = jpkcom_postfilter_htaccess_block( inputs: $inputs ) === '' ? $state['managed'] : true;
+        $managed = jpkcom_postfilter_htaccess_is_managed();
+        if ( $managed && $site_reason === '' && jpkcom_postfilter_htaccess_file_reason( state: $state ) === '' ) {
+            // Not equal: stale whenever there is a block to write, and when
+            // there is none, only if a managed block is still in the file.
+            $stale = jpkcom_postfilter_htaccess_block( inputs: $inputs ) === '' ? $state['managed'] : true;
 
-        // sync() writes nothing while another request holds the save lock.
-        if ( $stale ) {
-            jpkcom_postfilter_htaccess_sync( inputs: $inputs );
+            // sync() writes nothing while another request holds the save
+            // lock, and reads the settings again: this request may have
+            // loaded them before a save that has finished since.
+            if ( $stale ) {
+                jpkcom_postfilter_htaccess_sync();
+            }
+            return;
+        }
+
+        if ( ! $state['managed'] || jpkcom_postfilter_htaccess_save_locked_elsewhere() ) {
+            return;
+        }
+
+        jpkcom_postfilter_settings_refresh();
+        $inputs = jpkcom_postfilter_server_rule_inputs();
+        if ( $state['hash'] === $inputs['hash'] && ! $state['misplaced'] ) {
+            return;
+        }
+
+        $stricter = jpkcom_postfilter_htaccess_block_rejects_served( file: $file, inputs: $inputs );
+        if ( $managed && ! $stricter ) {
+            return;
+        }
+
+        $done = $state['writable'] && (
+            ( $managed && jpkcom_postfilter_htaccess_loosen_to( file: $file, block: jpkcom_postfilter_htaccess_block( inputs: $inputs ) ) )
+            || jpkcom_postfilter_htaccess_remove( file: $file )
+        );
+        if ( ! $done && $stricter ) {
+            jpkcom_postfilter_htaccess_stricter_notice( file: $file );
         }
     }
 }
@@ -1538,7 +1585,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_htaccess_lifecycle' ) ) {
             if ( $available['ok'] ) {
                 jpkcom_postfilter_htaccess_sync();
             } elseif ( $available['reason'] === 'not-apache' && jpkcom_postfilter_htaccess_server_reads() ) {
-                jpkcom_postfilter_settings_memo_reset();
+                jpkcom_postfilter_settings_refresh();
                 $block = jpkcom_postfilter_htaccess_block( inputs: jpkcom_postfilter_server_rule_inputs() );
                 jpkcom_postfilter_htaccess_loosen_to( file: jpkcom_postfilter_htaccess_file(), block: $block );
             }
@@ -1598,7 +1645,7 @@ foreach ( [ 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups' ] as 
 }
 unset( $jpkpf_option );
 
-add_action( 'jpkcom_postfilter_settings_saved', 'jpkcom_postfilter_htaccess_after_settings_saved', 10, 1 );
+add_action( 'jpkcom_postfilter_settings_saved', 'jpkcom_postfilter_htaccess_after_settings_saved', 10, 0 );
 
 // Core fires 'delete_option' before the row goes (I-2).
 add_action( 'delete_option', 'jpkcom_postfilter_htaccess_before_delete', 10, 1 );
@@ -1611,3 +1658,4 @@ add_action( 'update_option_permalink_structure', 'jpkcom_postfilter_htaccess_aft
 add_action( 'permalink_structure_changed', 'jpkcom_postfilter_htaccess_after_save', 20, 0 );
 
 add_action( 'admin_init', 'jpkcom_postfilter_htaccess_maybe_resync', 20, 0 );
+add_action( 'admin_notices', 'jpkcom_postfilter_htaccess_stricter_notice', 10, 0 );

@@ -7,7 +7,7 @@
  * a group added, strict URLs off, another endpoint or base) loosens the block
  * BEFORE the option is committed - to the union of the old and the new state -
  * and a save that tightens them writes the block AFTER. When the block cannot
- * be loosened the save is refused: option, settings cache file and .htaccess
+ * be loosened the save is refused: option and .htaccess
  * all stay as they were.
  *
  * The WordPress stand-ins below follow core 7.1.3 where it matters:
@@ -16,7 +16,7 @@
  * the sanitized value equals the old one, and hands an option that does not
  * exist yet to add_option() - which sanitizes a second time and fires
  * add_option_*, not update_option_*. Every commit records what the .htaccess
- * and the settings cache file hold at that moment.
+ * hold at that moment.
  *
  * Run with:
  *
@@ -43,7 +43,10 @@ define( 'WP_CONTENT_DIR', $GLOBALS['__tmp'] . '/wp-content' );
 define( 'JPKCOM_POSTFILTER_SETTINGS_DIR', WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings' );
 
 $GLOBALS['__home_path'] = $GLOBALS['__tmp'] . '/home/';
-@mkdir( $GLOBALS['__home_path'], 0755, true );
+@mkdir( ABSPATH, 0755, true );
+// The site root's index.php loads the WordPress in /wp/, as core documents it.
+file_put_contents( ABSPATH . 'wp-blog-header.php', "<?php\n" );
+file_put_contents( $GLOBALS['__home_path'] . 'index.php', "<?php\nrequire __DIR__ . '/wp/wp-blog-header.php';\n" );
 @mkdir( WP_CONTENT_DIR, 0755, true );
 
 $_SERVER['SERVER_SOFTWARE'] = 'Apache/2.4.66 (Debian)';
@@ -131,7 +134,6 @@ function record_commit( string $option ): void {
 	$GLOBALS['__commits'][] = [
 		'option'   => $option,
 		'htaccess' => bytes( htaccess() ),
-		'cache'    => cache_array( substr( $option, strlen( 'jpkcom_postfilter_' ) ) ),
 	];
 }
 /** The row, and the writing request's own view of it (its snapshot, if it has one). */
@@ -194,6 +196,17 @@ function add_settings_error( $setting, $code, $message, $type = 'error' ) {
 // --- other WordPress stand-ins ---------------------------------------------------------
 
 function __( $s, $d = '' ) { return $s; }
+// Dropping the loaded options makes a request read the rows again.
+function wp_cache_delete( $k, $g = '' ) {
+	$rid = $GLOBALS['__request_id'] ?? 'A';
+	if ( $k === 'alloptions' && isset( $GLOBALS['__snapshots'][ $rid ] ) ) {
+		$GLOBALS['__snapshots'][ $rid ] = $GLOBALS['__options'];
+	}
+	return true;
+}
+function wp_cache_get( $k, $g = '' ) { return false; }
+function wp_cache_set( $k, $v, $g = '' ) { return true; }
+function is_main_site() { return true; }
 function get_bloginfo( $show = '' ) {
 	// The reject body asks for the language: one call per rendered block (T9-a).
 	if ( $show === 'language' ) {
@@ -516,17 +529,6 @@ function bytes( string $f ): string {
 	return is_file( $f ) ? (string) @file_get_contents( $f ) : '__no_file__';   // @: unreadable fixtures (T9-e)
 }
 
-/** The settings cache file of a group as the array it returns, or null when there is none. */
-function cache_array( string $group ): ?array {
-	$path = JPKCOM_POSTFILTER_SETTINGS_DIR . '/' . $group . '.php';
-	clearstatcache();
-	if ( ! is_file( $path ) ) {
-		return null;
-	}
-	$data = ( static fn( string $p ): mixed => include $p )( $path );
-	return is_array( $data ) ? $data : null;
-}
-
 $GLOBALS['__wp_block'] = "# BEGIN WordPress\n<IfModule mod_rewrite.c>\nRewriteEngine On\nRewriteRule . /index.php [L]\n</IfModule>\n# END WordPress\n";
 
 function general( array $over = [] ): array {
@@ -538,7 +540,6 @@ function general( array $over = [] ): array {
 		'url_endpoint'            => 'filter',
 		'endpoint_empty_action'   => '404',
 		'endpoint_empty_redirect' => '',
-		'settings_cache_path'     => JPKCOM_POSTFILTER_SETTINGS_DIR,
 		'debug_mode'              => false,
 		'max_terms_total'         => 0,
 		'filter_link_mode'        => 'single',
@@ -569,18 +570,15 @@ function group( string $taxonomy, int $order, array $over = [] ): array {
 }
 
 /**
- * A site: stored options, the settings cache files a save wrote, and a .htaccess holding the
+ * A site: stored options, and a .htaccess holding the
  * block for the current settings when it is managed (and $block is true).
  * Returns the current rule inputs.
  */
 function site( ?array $general = null, ?array $groups = null, bool $managed = true, bool $block = true, string $extra = '' ): array {
 	@chmod( htaccess(), 0644 );
 	$GLOBALS['__skip_reason'] = '';
-	foreach ( glob( JPKCOM_POSTFILTER_SETTINGS_DIR . '/*.php' ) ?: [] as $f ) {
-		@unlink( $f );
-	}
 	$GLOBALS['__options'] = [
-		'jpkcom_postfilter_cache' => [ 'settings_cache_enabled' => true ],
+		'jpkcom_postfilter_cache' => [],
 		'page_for_posts'          => 0,
 	];
 	if ( $general !== null ) {
@@ -591,12 +589,6 @@ function site( ?array $general = null, ?array $groups = null, bool $managed = tr
 		$GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] = '1';
 	}
 	file_put_contents( htaccess(), $extra . $GLOBALS['__wp_block'] );
-	// The cache files a save wrote (reading no longer writes them, H1).
-	foreach ( [ 'general', 'filter_groups' ] as $g ) {
-		if ( isset( $GLOBALS['__options'][ 'jpkcom_postfilter_' . $g ] ) ) {
-			jpkcom_postfilter_settings_write_file( $g, $GLOBALS['__options'][ 'jpkcom_postfilter_' . $g ] );
-		}
-	}
 	jpkcom_postfilter_settings_memo_reset();
 
 	$inputs = jpkcom_postfilter_server_rule_inputs();
@@ -766,7 +758,10 @@ foreach ( [ 0, 1, 2, 3 ] as $n ) {
 	}
 }
 $matches = static function ( array $inputs, string $uri ): bool {
-	foreach ( jpkcom_postfilter_server_reject_patterns( $inputs ) as $p ) {
+	// Building the patterns is the slow part, and 300 URLs ask for the same ones.
+	static $built = [];
+	$built[ $inputs['hash'] ] ??= jpkcom_postfilter_server_reject_patterns( $inputs );
+	foreach ( $built[ $inputs['hash'] ] as $p ) {
 		if ( $p !== null && preg_match( '~' . str_replace( '~', '\\~', $p ) . '~', $uri ) === 1 ) {
 			return true;
 		}
@@ -817,8 +812,7 @@ function plugin_answer( string $uri, array $v ): string {
 
 $bad = '';
 if ( function_exists( 'jpkcom_postfilter_server_rule_union' ) ) {
-	// The validator reads N from the settings: no file cache, only N and strict URLs set.
-	$GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => false ];
+	// The validator reads N from the settings: only N and strict URLs set.
 	$answers = [];
 	foreach ( $variants as $idx => $v ) {
 		$GLOBALS['__options']['jpkcom_postfilter_general'] = [ 'max_filters_per_group' => $v['max_per_group'], 'max_filter_combos' => 0, 'max_terms_total' => 0, 'strict_urls' => true ];
@@ -962,7 +956,6 @@ section( 'Refused when the block cannot be loosened' );
 if ( $have ) {
 	site( general() );
 	$old_stored = $GLOBALS['__options']['jpkcom_postfilter_general'];
-	$cache_was  = cache_array( 'general' );
 	$file_was   = bytes( htaccess() );
 	read_only();
 	$GLOBALS['__fired'] = [];
@@ -971,10 +964,9 @@ if ( $have ) {
 	$errors   = $GLOBALS['__errors'];
 	chk( 'write fails: old value returned, error added', $returned === $old_stored && ( $errors[0]['type'] ?? '' ) === 'error', json_encode( $errors ) );
 	chk( 'write fails: the error shows on the General page', ( $errors[0]['setting'] ?? '' ) === 'jpkcom_postfilter_general_messages' );
-	chk( 'write fails: option, cache file, htaccess unchanged',
+	chk( 'write fails: option and htaccess unchanged',
 		$ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__fired'] === []
 		&& $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored
-		&& cache_array( 'general' ) === $cache_was && $cache_was !== null
 		&& bytes( htaccess() ) === $file_was );
 	jpkcom_postfilter_settings_memo_reset();
 	chk( 'write fails: the plugin still runs with N=2', jpkcom_postfilter_policy( 'max_filters_per_group' ) === 2 );
@@ -985,15 +977,14 @@ if ( $have ) {
 	read_only();
 	$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
 	chk( 'write fails on a partial stored value: no commit, stored array untouched',
-		$ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__options']['jpkcom_postfilter_general'] === $partial
-		&& cache_array( 'general' ) === $partial );
+		$ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__options']['jpkcom_postfilter_general'] === $partial );
 
-	// First-ever save refused: nothing is added, no cache file appears.
+	// First-ever save refused: nothing is added.
 	site( null );
 	read_only();
 	$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
-	chk( 'write fails on the first save: option still absent, no cache file',
-		$ok === false && ! array_key_exists( 'jpkcom_postfilter_general', $GLOBALS['__options'] ) && cache_array( 'general' ) === null && $GLOBALS['__commits'] === [] );
+	chk( 'write fails on the first save: option still absent',
+		$ok === false && ! array_key_exists( 'jpkcom_postfilter_general', $GLOBALS['__options'] ) && $GLOBALS['__commits'] === [] );
 
 	site( general() );
 	$groups_was = $GLOBALS['__options']['jpkcom_postfilter_filter_groups'];
@@ -1001,7 +992,6 @@ if ( $have ) {
 	$ok = save( 'jpkcom_postfilter_filter_groups', [ 'groups' => [ group( 'category', 0 ), group( 'post_tag', 1 ), group( 'color', 2 ) ] ] );
 	chk( 'write fails on the Filter Groups page: refused there too, error on that page',
 		$ok === false && $GLOBALS['__options']['jpkcom_postfilter_filter_groups'] === $groups_was
-		&& cache_array( 'filter_groups' ) === $groups_was
 		&& ( $GLOBALS['__errors'][0]['setting'] ?? '' ) === 'jpkcom_postfilter_filter_groups_messages' );
 
 	// A tightening save needs no write before the commit: it goes through.
@@ -1053,7 +1043,6 @@ if ( $have ) {
 	foreach ( [ 'rollback fails' => [ 'half', 'fail', 'fail', 'fail' ], 'rollback works' => [ 'half', 'fail', 'fail' ] ] as $label => $plan ) {
 		site( general() );
 		$old_stored = $GLOBALS['__options']['jpkcom_postfilter_general'];
-		$cache_was  = cache_array( 'general' );
 		$real       = htaccess();
 		$GLOBALS['__home_path']      = 'jpkpffail://home/';
 		Jpkpf_Failing_Stream::$files = [ 'jpkpffail://home/.htaccess' => bytes( $real ) ];
@@ -1065,9 +1054,9 @@ if ( $have ) {
 			$GLOBALS['__home_path']      = dirname( $real ) . '/';
 			Jpkpf_Failing_Stream::$plan  = [];
 		}
-		$kept = $ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored && cache_array( 'general' ) === $cache_was;
+		$kept = $ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored;
 		if ( $label === 'rollback fails' ) {
-			chk( 'write fails and the rollback fails too: refused, option and cache file unchanged, the text says the file may be incomplete',
+			chk( 'write fails and the rollback fails too: refused, option unchanged, the text says the file may be incomplete',
 				$kept && str_contains( $msg, 'may be incomplete' ) && ! str_contains( $msg, 'permissions, free disk space' ), $msg );
 		} else {
 			chk( 'write fails, rollback works: refused with the generic text (nothing to repair)',
@@ -1080,18 +1069,17 @@ if ( $have ) {
 
 	// T9-e: an .htaccess that exists but cannot be read. Its block is unknown -
 	// it may be stricter than anything - so a loosening save is refused like
-	// for damaged markers, and option, cache file and file stay as they were.
+	// for damaged markers, and option and file stay as they were.
 	site( general() );
 	$old_stored = $GLOBALS['__options']['jpkcom_postfilter_general'];
-	$cache_was  = cache_array( 'general' );
 	$file_was   = bytes( htaccess() );
 	read_only( 0000 );
 	$ok  = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
 	$msg = (string) ( $GLOBALS['__errors'][0]['message'] ?? '' );
 	chmod( htaccess(), 0644 );
-	chk( 'unreadable file, loosening N 2->3: refused, option, cache file and file unchanged',
+	chk( 'unreadable file, loosening N 2->3: refused, option and file unchanged',
 		$ok === false && $GLOBALS['__commits'] === [] && $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored
-		&& cache_array( 'general' ) === $cache_was && bytes( htaccess() ) === $file_was, json_encode( [ $ok, $GLOBALS['__errors'] ] ) );
+		&& bytes( htaccess() ) === $file_was, json_encode( [ $ok, $GLOBALS['__errors'] ] ) );
 	chk( 'unreadable file: the text names the reason and says make it readable',
 		str_contains( $msg, 'not readable' ) && str_contains( $msg, 'Make the .htaccess readable' ), $msg );
 
@@ -1110,14 +1098,14 @@ if ( $have ) {
 	$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
 	chk( 'unreadable file, not set up: saved', $ok === true && $GLOBALS['__errors'] === [] );
 
-	// Import (settings_save writes the cache file itself after update_option()).
+	// Import (settings_save()).
 	site( general() );
 	$old_stored = $GLOBALS['__options']['jpkcom_postfilter_general'];
 	read_only();
 	jpkcom_postfilter_settings_save( 'general', general( [ 'max_filters_per_group' => 3 ] ) );
 	jpkcom_postfilter_settings_memo_reset();
-	chk( 'refused through settings_save() (import): cache file back on the stored value',
-		$GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored && cache_array( 'general' ) === $old_stored
+	chk( 'refused through settings_save() (import): the stored value stays',
+		$GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored
 		&& jpkcom_postfilter_policy( 'max_filters_per_group' ) === 2 );
 
 	// M-4: a block written by 1.6.0 for a layout over the size guard's limits
@@ -1222,7 +1210,7 @@ if ( $have ) {
 	remove_filter( 'jpkcom_postfilter_request_verdict', $verdict );
 
 	// T9-b: where the server positively does not read .htaccess (or is not
-	// Apache), admin_init reads no option at all - the managed flag is not
+	// Apache), admin_init does not read the managed flag - it is not
 	// autoloaded, so every read is a query on every admin page load.
 	site( general() );
 	$reads = [];
@@ -1230,10 +1218,10 @@ if ( $have ) {
 		$_SERVER['SERVER_SOFTWARE'] = $software;
 		$GLOBALS['__option_reads']  = [];
 		call( 'jpkcom_postfilter_htaccess_maybe_resync' );
-		$reads[ $software === '' ? '(empty)' : $software ] = array_sum( $GLOBALS['__option_reads'] );
+		$reads[ $software === '' ? '(empty)' : $software ] = $GLOBALS['__option_reads']['jpkcom_postfilter_htaccess_managed'] ?? 0;
 	}
 	$_SERVER['SERVER_SOFTWARE'] = 'Apache/2.4.66 (Debian)';
-	chk( 'admin_init on nginx, Caddy, FrankenPHP, Ferron, LiteSpeed, no SERVER_SOFTWARE: no option read (T9-b)', array_sum( $reads ) === 0 && function_exists( 'jpkcom_postfilter_htaccess_maybe_resync' ), (string) json_encode( $reads ) );
+	chk( 'admin_init on nginx, Caddy, FrankenPHP, Ferron, LiteSpeed, no SERVER_SOFTWARE: no read of the managed flag (T9-b)', array_sum( $reads ) === 0 && function_exists( 'jpkcom_postfilter_htaccess_maybe_resync' ), (string) json_encode( $reads ) );
 	$GLOBALS['__option_reads'] = [];
 	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
 	chk( 'admin_init on Apache: the managed flag is read (the probe sees a read)', ( $GLOBALS['__option_reads']['jpkcom_postfilter_htaccess_managed'] ?? 0 ) > 0 );
@@ -1482,74 +1470,50 @@ section( 'delete_option() of a settings option (I-2)' );
 // =====================================================================================
 
 if ( $have ) {
-	// The cache file goes with the row (T2-b), and from then on the plugin runs
-	// with what it falls back to - the defaults. The block has to be at least
-	// that loose BEFORE the file goes: a delete cannot be refused.
-	$at_cache_delete = null;
+	// Without the row the plugin runs with what it falls back to - the
+	// defaults. The block has to be at least that loose BEFORE the row goes.
 	foreach ( [ 'jpkcom_postfilter_general', 'jpkcom_postfilter_filter_groups' ] as $o ) {
 		add_action( "delete_option_{$o}", static function () {
-			$GLOBALS['__at_cache_delete'] = bytes( htaccess() );   // just before settings.php deletes the cache file (priority 10)
+			$GLOBALS['__at_delete'] = bytes( htaccess() );   // the row is gone, the tighten (20) has not run
 		}, 9, 0 );
 	}
 
 	foreach ( [ 1 => 'loosens', 3 => 'tightens' ] as $n => $label ) {
 		site( general( [ 'max_filters_per_group' => $n ] ) );
-		$GLOBALS['__at_cache_delete'] = null;
+		$GLOBALS['__at_delete'] = null;
 		$ok = delete_option( 'jpkcom_postfilter_general' );
 		jpkcom_postfilter_settings_memo_reset();
 		$now = jpkcom_postfilter_server_rule_inputs();
-		chk( "I-2 delete General (stored N{$n}, defaults N2 = {$label}): block loosened to at least N2 before the cache file goes",
-			$ok === true && in_array( n_of( (string) $GLOBALS['__at_cache_delete'] ), [ 'N' . max( 2, $n ), 'N0' ], true ),
-			n_of( (string) $GLOBALS['__at_cache_delete'] ) );
-		chk( "I-2 delete General (N{$n}): afterwards cache file gone, plugin on the defaults (N2), block == its rules",
-			cache_array( 'general' ) === null && $now['max_per_group'] === 2 && rule_hash( bytes( htaccess() ) ) === $now['hash'] && ! array_key_exists( LOCK, $GLOBALS['__options'] ),
+		chk( "I-2 delete General (stored N{$n}, defaults N2 = {$label}): block loosened to at least N2 before the row goes",
+			$ok === true && in_array( n_of( (string) $GLOBALS['__at_delete'] ), [ 'N' . max( 2, $n ), 'N0' ], true ),
+			n_of( (string) $GLOBALS['__at_delete'] ) );
+		chk( "I-2 delete General (N{$n}): afterwards the plugin on the defaults (N2), block == its rules",
+			$now['max_per_group'] === 2 && rule_hash( bytes( htaccess() ) ) === $now['hash'] && ! array_key_exists( LOCK, $GLOBALS['__options'] ),
 			n_of( bytes( htaccess() ) ) . ' / plugin N' . $now['max_per_group'] );
 	}
 
 	// Filter Groups: without the row there are no groups, so no reject part.
 	site( general() );
-	$GLOBALS['__at_cache_delete'] = null;
+	$GLOBALS['__at_delete'] = null;
 	delete_option( 'jpkcom_postfilter_filter_groups' );
-	chk( 'I-2 delete Filter Groups: the block (no groups -> no reject part) is gone before the cache file goes, and stays gone',
-		! str_contains( (string) $GLOBALS['__at_cache_delete'], 'R=410' ) && ! str_contains( bytes( htaccess() ), 'R=410' ) && cache_array( 'filter_groups' ) === null,
-		(string) $GLOBALS['__at_cache_delete'] );
+	chk( 'I-2 delete Filter Groups: the block (no groups -> no reject part) is gone before the row goes, and stays gone',
+		! str_contains( (string) $GLOBALS['__at_delete'], 'R=410' ) && ! str_contains( bytes( htaccess() ), 'R=410' ),
+		(string) $GLOBALS['__at_delete'] );
 
 	// The block cannot be loosened: the delete is refused before the row goes
-	// (user decision after the 1.7.1 re-review) - option, cache file and
+	// (user decision after the 1.7.1 re-review) - option and
 	// .htaccess stay, the request ends with 409, the lock is free.
 	site( general( [ 'max_filters_per_group' => 1 ] ) );
-	$cache_was = cache_array( 'general' );
 	$file_was  = bytes( htaccess() );
 	read_only();
 	$GLOBALS['__died'] = [];
 	$ended = ends( static fn() => delete_option( 'jpkcom_postfilter_general' ) );
 	jpkcom_postfilter_settings_memo_reset();
-	chk( 'I-2 delete General, block not writable: refused with 409 - row, cache file and block unchanged, lock free',
+	chk( 'I-2 delete General, block not writable: refused with 409 - row and block unchanged, lock free',
 		$ended !== null && $ended->getCode() === 409 && str_contains( $GLOBALS['__died'][0]['message'] ?? '', 'not-writable' )
 		&& ( $GLOBALS['__options']['jpkcom_postfilter_general']['max_filters_per_group'] ?? null ) === 1
-		&& cache_array( 'general' ) === $cache_was && bytes( htaccess() ) === $file_was && ! array_key_exists( LOCK, $GLOBALS['__options'] ),
+		&& bytes( htaccess() ) === $file_was && ! array_key_exists( LOCK, $GLOBALS['__options'] ),
 		json_encode( [ $ended?->getCode(), $GLOBALS['__died'] ] ) );
-
-	// Re-review R1: keeping the cache file instead was no protection - with the
-	// settings file cache off it is never read, and "Clear Settings File Cache"
-	// deletes it. Either way the plugin fell back to N2 while the block stayed N1.
-	site( general( [ 'max_filters_per_group' => 1 ] ) );
-	$GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => false ];
-	read_only();
-	ends( static fn() => delete_option( 'jpkcom_postfilter_general' ) );
-	jpkcom_postfilter_settings_memo_reset();
-	chk( 'R1 delete General, file cache off, block not writable: the plugin stays on N1 = the block',
-		jpkcom_postfilter_server_rule_inputs()['max_per_group'] === 1 && n_of( bytes( htaccess() ) ) === 'N1',
-		'plugin N' . jpkcom_postfilter_server_rule_inputs()['max_per_group'] . ' / block ' . n_of( bytes( htaccess() ) ) );
-
-	site( general( [ 'max_filters_per_group' => 1 ] ) );
-	read_only();
-	ends( static fn() => delete_option( 'jpkcom_postfilter_general' ) );
-	jpkcom_postfilter_settings_delete_cache( '*' );   // "Clear Settings File Cache"
-	jpkcom_postfilter_settings_memo_reset();
-	chk( 'R1 delete General refused, then the settings file cache cleared: the plugin stays on N1 = the block',
-		jpkcom_postfilter_server_rule_inputs()['max_per_group'] === 1 && n_of( bytes( htaccess() ) ) === 'N1',
-		'plugin N' . jpkcom_postfilter_server_rule_inputs()['max_per_group'] . ' / block ' . n_of( bytes( htaccess() ) ) );
 
 	// Another request holds the save lock: refused the same way, its lock stays.
 	site( general( [ 'max_filters_per_group' => 1 ] ) );
@@ -1561,11 +1525,11 @@ if ( $have ) {
 		&& array_key_exists( 'jpkcom_postfilter_general', $GLOBALS['__options'] ) && ( $GLOBALS['__options'][ LOCK ] ?? '' ) !== '' && str_ends_with( $GLOBALS['__options'][ LOCK ], '|otherrequest0000' ) );
 	unset( $GLOBALS['__options'][ LOCK ] );
 
-	// Not managed: nothing to loosen, the cache file goes as before (T2-b).
+	// Not managed: nothing to loosen.
 	site( general( [ 'max_filters_per_group' => 1 ] ), null, false, false );
 	$GLOBALS['wpdb']->log = [];
 	delete_option( 'jpkcom_postfilter_general' );
-	chk( 'I-2 delete General without a managed block: cache file gone, no lock query', cache_array( 'general' ) === null && $GLOBALS['wpdb']->log === [] );
+	chk( 'I-2 delete General without a managed block: no lock query', $GLOBALS['wpdb']->log === [] );
 }
 
 // =====================================================================================
@@ -1688,7 +1652,6 @@ function as_b( callable $save, string $option ): array {
 	$errors = count( $GLOBALS['__errors'] );
 	$file   = bytes( htaccess() );
 	$stored = $GLOBALS['__options'][ $option ] ?? null;
-	$cache  = cache_array( substr( $option, strlen( 'jpkcom_postfilter_' ) ) );
 	$GLOBALS['__request_id'] = 'B';
 	try {
 		$ok = $save();
@@ -1698,8 +1661,7 @@ function as_b( callable $save, string $option ): array {
 	return [
 		'ok'        => $ok,
 		'msg'       => (string) ( $GLOBALS['__errors'][ $errors ]['message'] ?? '' ),
-		'unchanged' => bytes( htaccess() ) === $file && ( $GLOBALS['__options'][ $option ] ?? null ) === $stored
-			&& cache_array( substr( $option, strlen( 'jpkcom_postfilter_' ) ) ) === $cache,
+		'unchanged' => bytes( htaccess() ) === $file && ( $GLOBALS['__options'][ $option ] ?? null ) === $stored,
 	];
 }
 
@@ -1745,7 +1707,7 @@ if ( $have ) {
 		is_array( $b ) && $b['ok'] === false && $b['unchanged'] && str_contains( $b['msg'], 'another save' ), json_encode( $b ) );
 	chk( 'A tightens after all: block N2, lock released', $ok === true && n_of( bytes( htaccess() ) ) === 'N2' && ! array_key_exists( LOCK, $GLOBALS['__options'] ) );
 
-	// B imports (settings_save writes the cache file itself) while A is between loosen and commit.
+	// B imports (settings_save()) while A is between loosen and commit.
 	site( general() );
 	$b = null;
 	$GLOBALS['__after_loosen'] = static function () use ( &$b, $three_groups ) {
@@ -1755,7 +1717,7 @@ if ( $have ) {
 		}, 'jpkcom_postfilter_filter_groups' );
 	};
 	$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '5' ] ) );
-	chk( 'B (import) while A saves: refused, option, cache file and .htaccess unchanged',
+	chk( 'B (import) while A saves: refused, option and .htaccess unchanged',
 		is_array( $b ) && $b['ok'] === false && $b['unchanged'], json_encode( $b ) );
 	chk( 'A after the refused import: saved, lock released', $ok === true && ! array_key_exists( LOCK, $GLOBALS['__options'] ) );
 
@@ -1764,11 +1726,10 @@ if ( $have ) {
 	$GLOBALS['__options'][ LOCK ] = time() . '|X';
 	$file_was   = bytes( htaccess() );
 	$old_stored = $GLOBALS['__options']['jpkcom_postfilter_general'];
-	$cache_was  = cache_array( 'general' );
 	$ok         = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
-	chk( 'lock held by another request: refused, option, cache file and .htaccess unchanged, their lock untouched',
+	chk( 'lock held by another request: refused, option and .htaccess unchanged, their lock untouched',
 		$ok === false && str_contains( (string) ( $GLOBALS['__errors'][0]['message'] ?? '' ), 'another save' )
-		&& $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored && cache_array( 'general' ) === $cache_was
+		&& $GLOBALS['__options']['jpkcom_postfilter_general'] === $old_stored
 		&& bytes( htaccess() ) === $file_was && ( $GLOBALS['__options'][ LOCK ] ?? '' ) === explode( '|', (string) ( $GLOBALS['__options'][ LOCK ] ?? '' ) )[0] . '|X',
 		json_encode( [ $ok, $GLOBALS['__errors'] ] ) );
 
@@ -1854,8 +1815,6 @@ if ( $have ) {
 					if ( ! jpkcom_postfilter_htaccess_prepare_save( option: 'jpkcom_postfilter_' . $group, raw: $data[ $group ], setting: 'jpkcom_postfilter_import_messages' ) ) {
 						continue;
 					}
-					jpkcom_postfilter_settings_write_file( $group, $data[ $group ] );   // the sanitizer's cache write
-					jpkcom_postfilter_settings_memo_reset();
 					jpkcom_postfilter_settings_save( $group, $data[ $group ] );
 				}
 			}
@@ -1893,11 +1852,10 @@ if ( $have ) {
 	site( general() );
 	$GLOBALS['__options'][ LOCK ] = time() . '|X';
 	$before = $GLOBALS['__options'];
-	$cache_was = [ cache_array( 'general' ), cache_array( 'filter_groups' ) ];
 	$file_was  = bytes( htaccess() );
 	$ran = $import( $data );
 	chk( 'M-5 import while another save holds the lock: refused as a whole with the "another save" text, nothing stored',
-		$ran === false && $GLOBALS['__options'] === $before && [ cache_array( 'general' ), cache_array( 'filter_groups' ) ] === $cache_was && bytes( htaccess() ) === $file_was
+		$ran === false && $GLOBALS['__options'] === $before && bytes( htaccess() ) === $file_was
 		&& count( $GLOBALS['__errors'] ) === 1 && str_contains( (string) ( $GLOBALS['__errors'][0]['message'] ?? '' ), 'another save' )
 		&& ( $GLOBALS['__errors'][0]['setting'] ?? '' ) === 'jpkcom_postfilter_import_messages',
 		json_encode( [ $ran, $GLOBALS['__errors'] ] ) );
@@ -1918,15 +1876,14 @@ if ( $have ) {
 		site( general() );
 		$file_was  = bytes( htaccess() );
 		$stored    = $GLOBALS['__options']['jpkcom_postfilter_general'];
-		$cache_was = cache_array( 'general' );
 		$GLOBALS['wpdb']->fail = $fail;
 		$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '3' ] ) );
 		$GLOBALS['wpdb']->fail = [];
 		$msg = (string) ( $GLOBALS['__errors'][0]['message'] ?? '' );
 		chk( "M-6 lock statement fails ({$label}): refused with the database reason, not 'another save'",
 			$ok === false && str_contains( $msg, 'database' ) && ! str_contains( $msg, 'another save' ), $msg );
-		chk( "M-6 ({$label}): option, cache file and .htaccess unchanged, no lock row",
-			$GLOBALS['__options']['jpkcom_postfilter_general'] === $stored && cache_array( 'general' ) === $cache_was
+		chk( "M-6 ({$label}): option and .htaccess unchanged, no lock row",
+			$GLOBALS['__options']['jpkcom_postfilter_general'] === $stored
 			&& bytes( htaccess() ) === $file_was && ! array_key_exists( LOCK, $GLOBALS['__options'] ) );
 	}
 
@@ -1945,9 +1902,7 @@ if ( $have ) {
 
 	// I-1: B loaded its options before A committed (alloptions at request
 	// start), so B's get_option() still says N5 after A stored N2. B's refused
-	// save must not write that stale copy into the settings cache file - the
-	// plugin reads the file before the database, and A's tighten then builds
-	// the block from it.
+	// save must not bring that stale copy back.
 	// General: A tightens N5 -> N2, B saves General from its N5 copy.
 	site( general( [ 'max_filters_per_group' => 5 ] ) );
 	$GLOBALS['__snapshots']['B'] = $GLOBALS['__options'];
@@ -1958,35 +1913,13 @@ if ( $have ) {
 	$ok = save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '2' ] ) );
 	unset( $GLOBALS['__snapshots'] );
 	jpkcom_postfilter_settings_memo_reset();
-	$cache = cache_array( 'general' );
 	chk( 'I-1 General: B (options loaded before A\'s commit) refused while A holds the lock',
 		$ok === true && is_array( $b ) && $b['ok'] === false && str_contains( $b['msg'], 'another save' ), json_encode( $b ) );
-	chk( 'I-1 General: after B\'s refusal the settings cache file holds A\'s committed N2, not B\'s stale N5',
-		( $cache['max_filters_per_group'] ?? null ) === 2 && $GLOBALS['__options']['jpkcom_postfilter_general']['max_filters_per_group'] === 2,
-		'cache N' . json_encode( $cache['max_filters_per_group'] ?? null ) );
+	chk( 'I-1 General: after B\'s refusal A\'s committed N2 is stored, not B\'s stale N5',
+		$GLOBALS['__options']['jpkcom_postfilter_general']['max_filters_per_group'] === 2 );
 	chk( 'I-1 General: block N2 == the rules the plugin runs with',
 		n_of( bytes( htaccess() ) ) === 'N2' && rule_hash( bytes( htaccess() ) ) === jpkcom_postfilter_server_rule_inputs()['hash'],
 		'block ' . n_of( bytes( htaccess() ) ) . ', plugin N' . jpkcom_postfilter_server_rule_inputs()['max_per_group'] );
-
-	// The other side of I-1: a cache file an ACCEPTED step of the same save
-	// rewrote is still put back when a later step is refused. The import runs
-	// prepare_save() and the sanitizer itself, then update_option() - here the
-	// block changes in between and the file turns read-only.
-	site( general() );
-	$cache_was = cache_array( 'general' );
-	$stored    = $GLOBALS['__options']['jpkcom_postfilter_general'];
-	$raw       = general( [ 'max_filters_per_group' => 4 ] );
-	jpkcom_postfilter_htaccess_prepare_save( 'jpkcom_postfilter_general', $raw, 'jpkcom_postfilter_import_messages' );
-	jpkcom_postfilter_settings_write_file( 'general', $raw );   // the cache write of the import's own sanitizer call
-	jpkcom_postfilter_settings_memo_reset();
-	$wrote = ( cache_array( 'general' )['max_filters_per_group'] ?? null ) === 4;
-	jpkcom_postfilter_htaccess_write( htaccess(), jpkcom_postfilter_htaccess_block( with( [ 'max_per_group' => 1 ] ) ) );
-	read_only();
-	jpkcom_postfilter_settings_save( 'general', $raw );
-	chk( 'import step accepted, its update_option() refused: cache file back on the stored value, option unchanged',
-		$wrote && cache_array( 'general' ) === $cache_was && $GLOBALS['__options']['jpkcom_postfilter_general'] === $stored
-		&& ! array_key_exists( LOCK, $GLOBALS['__options'] ),
-		json_encode( [ $wrote, cache_array( 'general' )['max_filters_per_group'] ?? null ] ) );
 
 	// Filter Groups: A drops a group (3 -> 2, tighter), B saves Filter Groups from its 3-group copy.
 	site( general(), $three_groups['groups'] );
@@ -2000,11 +1933,10 @@ if ( $have ) {
 	$ok = save( 'jpkcom_postfilter_filter_groups', [ 'groups' => [ group( 'category', 0 ), group( 'post_tag', 1 ) ] ] );
 	unset( $GLOBALS['__snapshots'] );
 	jpkcom_postfilter_settings_memo_reset();
-	$cache = cache_array( 'filter_groups' );
 	chk( 'I-1 Filter Groups: B (options loaded before A\'s commit) refused while A holds the lock',
 		$ok === true && is_array( $b ) && $b['ok'] === false && str_contains( $b['msg'], 'another save' ), json_encode( $b ) );
-	chk( 'I-1 Filter Groups: after B\'s refusal the settings cache file holds A\'s two groups, not B\'s stale three',
-		count( (array) ( $cache['groups'] ?? [] ) ) === 2, 'cache groups ' . count( (array) ( $cache['groups'] ?? [] ) ) );
+	chk( 'I-1 Filter Groups: after B\'s refusal A\'s two groups are stored, not B\'s stale three',
+		count( $GLOBALS['__options']['jpkcom_postfilter_filter_groups']['groups'] ) === 2 );
 	chk( 'I-1 Filter Groups: block G2 == the rules the plugin runs with',
 		rule_hash( bytes( htaccess() ) ) === jpkcom_postfilter_server_rule_inputs()['hash'] && jpkcom_postfilter_server_rule_inputs()['groups'] === 2,
 		'block ' . g_of( bytes( htaccess() ) ) . ', plugin G' . jpkcom_postfilter_server_rule_inputs()['groups'] );
@@ -2015,34 +1947,43 @@ section( '1.7.1 re-review: stale reads, failing lock SELECT (H1, d3)' );
 // =====================================================================================
 
 if ( $have ) {
-	// H1: a request R loaded General (N5) before admin A deleted it. A loosened
-	// the block, deleted the cache file and tightened to the defaults (N2).
-	// R's first read of General then wrote its stale N5 into the cache file,
-	// and every later request ran with N5 while the block allowed only N2.
-	site( general( [ 'max_filters_per_group' => 5 ] ) );
+	// H1: a request R loaded its options (N2) before admin A loosened to N5.
+	// Whatever R then writes into the .htaccess has to come from the database:
+	// a block built from R's outdated N2 would reject URLs the plugin serves.
+	foreach ( [
+		'a posts-page or permalink sync' => static fn() => call( 'jpkcom_postfilter_htaccess_after_save' ),
+		'the admin_init resync'          => static fn() => call( 'jpkcom_postfilter_htaccess_maybe_resync' ),
+		'the version-change sync'        => static fn() => call( 'jpkcom_postfilter_htaccess_lifecycle' ),
+	] as $label => $write ) {
+		site( general() );
+		$GLOBALS['__snapshots']['R'] = $GLOBALS['__options'];
+		save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '5' ] ) );   // request A
+		$GLOBALS['__request_id'] = 'R';
+		jpkcom_postfilter_settings_memo_reset();
+		$write();
+		$GLOBALS['__request_id'] = 'A';
+		unset( $GLOBALS['__snapshots'] );
+		jpkcom_postfilter_settings_memo_reset();
+		chk( "H1 {$label} in a request with outdated options: block stays N5", n_of( bytes( htaccess() ) ) === 'N5', n_of( bytes( htaccess() ) ) );
+	}
+
+	// H1: R saves Filter Groups from options loaded before A's General save.
+	site( general() );
 	$GLOBALS['__snapshots']['R'] = $GLOBALS['__options'];
-	delete_option( 'jpkcom_postfilter_general' );                    // request A
+	save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '5' ] ) );
 	$GLOBALS['__request_id'] = 'R';
 	jpkcom_postfilter_settings_memo_reset();
-	jpkcom_postfilter_settings_get_group( 'general' );               // R's first read
+	$GLOBALS['__commits'] = [];
+	update_option( 'jpkcom_postfilter_filter_groups', [ 'groups' => [ group( 'category', 0 ), group( 'post_tag', 1, [ 'label' => 'Tags' ] ) ] ] );
 	$GLOBALS['__request_id'] = 'A';
-	unset( $GLOBALS['__snapshots']['R'] );
+	unset( $GLOBALS['__snapshots'] );
 	jpkcom_postfilter_settings_memo_reset();
-	$now = jpkcom_postfilter_server_rule_inputs();                   // any later request
-	chk( 'H1 a stale request reading General after its delete writes no cache file; later requests run with N2 = the block',
-		cache_array( 'general' ) === null && $now['max_per_group'] === 2 && n_of( bytes( htaccess() ) ) === 'N2',
-		'file ' . json_encode( cache_array( 'general' )['max_filters_per_group'] ?? null ) . ' / plugin N' . $now['max_per_group'] . ' / block ' . n_of( bytes( htaccess() ) ) );
+	chk( 'H1 a Filter Groups save with outdated options: block N5 at its commit and after',
+		n_of( $GLOBALS['__commits'][0]['htaccess'] ?? '' ) === 'N5' && n_of( bytes( htaccess() ) ) === 'N5',
+		n_of( $GLOBALS['__commits'][0]['htaccess'] ?? '' ) . ' / ' . n_of( bytes( htaccess() ) ) );
 
-	// H1, other groups: a read never writes a cache file (layout, cache too).
-	site( general() );
-	$GLOBALS['__options']['jpkcom_postfilter_layout'] = [ 'filter_layout' => 'bar' ];
-	jpkcom_postfilter_settings_delete_cache( '*' );
-	jpkcom_postfilter_settings_memo_reset();
-	foreach ( [ 'general', 'filter_groups', 'layout', 'cache' ] as $g ) {
-		jpkcom_postfilter_settings_get_group( $g );
-	}
-	$written = array_filter( [ 'general', 'filter_groups', 'layout', 'cache' ], static fn( $g ) => cache_array( $g ) !== null );
-	chk( 'H1 reading the four groups without cache files writes none of them', $written === [], implode( ', ', $written ) );
+	// Nothing on this page of tests may have written a settings file.
+	chk( 'no save, import, delete or read wrote a settings file (1.8.0)', ! file_exists( JPKCOM_POSTFILTER_SETTINGS_DIR ) );
 
 	// d3: a lock SELECT that fails is "held", not "free" - the syncs then write
 	// nothing (never stricter). Read as free, a permalink or posts-page sync
@@ -2082,10 +2023,10 @@ section( '1.7.1 re-review: checkboxes that can be switched off' );
 // =====================================================================================
 
 // An unchecked box sends nothing, and the sanitizers read a missing key as the
-// default - on for the three caches: the Cache page could never switch a cache
+// default - on for the caches: the Cache page could never switch a cache
 // off. Each box now has a hidden "0" before it.
 $admin_src = (string) file_get_contents( __DIR__ . '/../includes/admin-pages.php' );
-foreach ( [ 'jpkcom_postfilter_cache[object_cache_enabled]', 'jpkcom_postfilter_cache[transient_cache_enabled]', 'jpkcom_postfilter_cache[settings_cache_enabled]' ] as $field ) {
+foreach ( [ 'jpkcom_postfilter_cache[object_cache_enabled]', 'jpkcom_postfilter_cache[transient_cache_enabled]' ] as $field ) {
 	$q = preg_quote( $field, '/' );
 	chk( "checkbox {$field}: a hidden \"0\" with the same name comes right before it",
 		preg_match( '/<input type="hidden" name="' . $q . '" value="0">\s*<label>\s*<input\s+type="checkbox"[^>]*name="' . $q . '"/', $admin_src ) === 1 );
@@ -2095,12 +2036,168 @@ foreach ( [ 'jpkcom_postfilter_cache[object_cache_enabled]', 'jpkcom_postfilter_
 $debug_fn = preg_match( '/function jpkcom_postfilter_field_debug_mode\(\): void \{.*?\n\}/s', $admin_src, $m ) === 1 ? $m[0] : '';
 chk( 'Debug mode box: disabled, no name (sends nothing), shows JPKCOM_POSTFILTER_DEBUG',
 	$debug_fn !== '' && str_contains( $debug_fn, 'disabled' ) && ! str_contains( $debug_fn, 'name=' ) && str_contains( $debug_fn, 'checked( (bool) JPKCOM_POSTFILTER_DEBUG )' ), $debug_fn );
-$off = jpkcom_postfilter_sanitize_cache_settings( [ 'object_cache_enabled' => '0', 'transient_cache_enabled' => '0', 'settings_cache_enabled' => '0' ] );
-chk( 'Cache page sent with all three boxes unchecked (hidden "0"): all three off',
-	$off['object_cache_enabled'] === false && $off['transient_cache_enabled'] === false && $off['settings_cache_enabled'] === false, json_encode( $off ) );
-$on = jpkcom_postfilter_sanitize_cache_settings( [ 'object_cache_enabled' => '1', 'transient_cache_enabled' => '1', 'settings_cache_enabled' => '1' ] );
-chk( 'checked boxes (the "1" after the hidden "0" wins in PHP): all three on',
-	$on['object_cache_enabled'] && $on['transient_cache_enabled'] && $on['settings_cache_enabled'] );
+$off = jpkcom_postfilter_sanitize_cache_settings( [ 'object_cache_enabled' => '0', 'transient_cache_enabled' => '0' ] );
+chk( 'Cache page sent with both boxes unchecked (hidden "0"): both off',
+	$off['object_cache_enabled'] === false && $off['transient_cache_enabled'] === false, json_encode( $off ) );
+$on = jpkcom_postfilter_sanitize_cache_settings( [ 'object_cache_enabled' => '1', 'transient_cache_enabled' => '1' ] );
+chk( 'checked boxes (the "1" after the hidden "0" wins in PHP): both on',
+	$on['object_cache_enabled'] && $on['transient_cache_enabled'] );
+
+// =====================================================================================
+section( 'After a transfer (1.8.0): database and .htaccess from different sites' );
+// =====================================================================================
+
+/** A site whose .htaccess holds a block for N terms per group, $managed: does the database know? */
+function transferred( int $block_n, bool $managed, array $general = [] ): void {
+	site( general( $general ) );
+	jpkcom_postfilter_htaccess_write( htaccess(), jpkcom_postfilter_htaccess_block( with( [ 'max_per_group' => $block_n ] ) ) );
+	if ( ! $managed ) {
+		unset( $GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] );
+	}
+}
+/** What admin_notices prints for a user who may change the settings. */
+function printed_notice(): string {
+	ob_start();
+	call( 'jpkcom_postfilter_htaccess_stricter_notice' );
+	return (string) ob_get_clean();
+}
+
+if ( $have ) {
+	transferred( 1, false );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'the database knows nothing of the block and the block is stricter (N1, settings N2): removed on the next admin page',
+		bytes( htaccess() ) === $GLOBALS['__wp_block'], n_of( bytes( htaccess() ) ) );
+	chk( 'nothing is set up by that', ! array_key_exists( 'jpkcom_postfilter_htaccess_managed', $GLOBALS['__options'] ) );
+
+	transferred( 2, false );
+	$was = bytes( htaccess() );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'the database knows nothing of the block, but it matches the settings: left alone', bytes( htaccess() ) === $was && n_of( $was ) === 'N2' );
+
+	transferred( 1, false );
+	$_SERVER['SERVER_SOFTWARE'] = 'nginx/1.26.3';
+	$was = bytes( htaccess() );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'nginx: a block the server never reads is left alone', bytes( htaccess() ) === $was );
+	$_SERVER['SERVER_SOFTWARE'] = 'Apache/2.4.66 (Debian)';
+
+	transferred( 1, false );
+	$GLOBALS['__can'] = false;
+	$was = bytes( htaccess() );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'a user without manage_options: nothing is written', bytes( htaccess() ) === $was );
+	$GLOBALS['__can'] = true;
+
+	transferred( 1, false );
+	$GLOBALS['__options'][ LOCK ] = time() . '|X';
+	$was = bytes( htaccess() );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'another request is saving: nothing is written', bytes( htaccess() ) === $was );
+
+	// Managed, but the plugin may not write here: LiteSpeed.
+	$_SERVER['SERVER_SOFTWARE'] = 'LiteSpeed';
+	transferred( 1, true );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'LiteSpeed, managed block stricter than the imported settings: gone', bytes( htaccess() ) === $GLOBALS['__wp_block'], n_of( bytes( htaccess() ) ) );
+	transferred( 3, true );
+	$was = bytes( htaccess() );
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'LiteSpeed, managed block looser than the settings: stays (it rejects nothing the plugin serves)', bytes( htaccess() ) === $was && n_of( $was ) === 'N3' );
+	$_SERVER['SERVER_SOFTWARE'] = 'Apache/2.4.66 (Debian)';
+
+	// The file cannot be written: the admin is told.
+	call( 'jpkcom_postfilter_htaccess_stricter_notice', '' );
+	foreach ( [ 'unknown to the database' => false, 'managed' => true ] as $label => $managed ) {
+		transferred( 1, $managed );
+		read_only();
+		call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+		$notice = printed_notice();
+		chk( "read-only .htaccess with a stricter block ({$label}): an admin notice names the file",
+			str_contains( $notice, 'notice-error' ) && str_contains( $notice, htaccess() ), $notice );
+		call( 'jpkcom_postfilter_htaccess_stricter_notice', '' );
+	}
+	transferred( 3, true );
+	read_only();
+	call( 'jpkcom_postfilter_htaccess_maybe_resync' );
+	chk( 'read-only .htaccess with a looser block: no notice', printed_notice() === '' );
+
+	// The comparison itself, over every pair of states: a block it calls
+	// harmless rejects none of the URLs the plugin serves.
+	$missed = '';
+	$harmless = 0;
+	foreach ( $variants as $ia => $a ) {
+		foreach ( $variants as $ib => $b ) {
+			site( general() );
+			jpkcom_postfilter_htaccess_write( htaccess(), jpkcom_postfilter_htaccess_block( with( $a ) ) );
+			if ( ! function_exists( 'jpkcom_postfilter_htaccess_block_rejects_served' ) || jpkcom_postfilter_htaccess_block_rejects_served( file: htaccess(), inputs: with( $b ) ) ) {
+				continue;
+			}
+			$harmless++;
+			foreach ( $uris as $uri ) {
+				if ( $answers[ $ib ][ $uri ] === 'ok' && $matches( with( $a ), $uri ) ) {
+					$missed = json_encode( [ 'block' => $a, 'settings' => $b, 'uri' => $uri ] );
+					break 3;
+				}
+			}
+		}
+	}
+	chk( "block_rejects_served(): of {$harmless} pairs of states it calls harmless, none rejects a served URL (300 URLs each)", $harmless >= count( $variants ) && $missed === '', $missed );
+	chk( 'block_rejects_served(): N3 block under N2 settings harmless, N1 not; endpoint, strict off and verdict filter count', ( static function (): bool {
+		if ( ! function_exists( 'jpkcom_postfilter_htaccess_block_rejects_served' ) ) {
+			return false;
+		}
+		$ask = static function ( array $block, array $now ): bool {
+			jpkcom_postfilter_htaccess_write( htaccess(), jpkcom_postfilter_htaccess_block( with( $block ) ) );
+			return jpkcom_postfilter_htaccess_block_rejects_served( file: htaccess(), inputs: with( $now ) );
+		};
+		site( general() );
+		return $ask( [ 'max_per_group' => 3 ], [] ) === false
+			&& $ask( [ 'max_per_group' => 1 ], [] ) === true
+			&& $ask( [ 'groups' => 1 ], [] ) === true
+			&& $ask( [], [ 'strict' => false ] ) === true
+			&& $ask( [], [ 'verdict_filtered' => true ] ) === true
+			&& $ask( [], [ 'max_per_group' => 0 ] ) === true
+			&& $ask( [], [ 'reject_status' => 404 ] ) === false
+			&& $ask( [], [ 'bases' => [ '/blog/', '/jobs/' ] ] ) === false
+			&& $ask( [ 'bases' => [ '/blog/', '/jobs/' ], 'max_per_group' => 1 ], [ 'bases' => [ '/jobs/' ] ] ) === true;
+	} )() );
+
+	// A copy of the site in a subdirectory of the live one ({home}/wp/ here is
+	// the copy; the live WordPress is {home}/ itself).
+	$index = $GLOBALS['__home_path'] . 'index.php';
+	$stock = (string) file_get_contents( $index );
+	foreach ( [
+		'the live WordPress right there'                   => [ "<?php\n/** Loads wp-blog-header.php. */\nrequire __DIR__ . '/wp-blog-header.php';\n", 'wp-blog-header.php' ],
+		'the live WordPress in another subdirectory'       => [ "<?php\nrequire dirname( __FILE__ ) . '/core/wp-blog-header.php';\n", 'core/wp-blog-header.php' ],
+	] as $label => [ $php, $core ] ) {
+		@mkdir( dirname( $GLOBALS['__home_path'] . $core ), 0755, true );
+		file_put_contents( $GLOBALS['__home_path'] . $core, "<?php\n" );
+		file_put_contents( $index, $php );
+		site( general() );
+		$GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] = htaccess();   // came with the live database
+		$live = bytes( htaccess() );
+		file_put_contents( ABSPATH . '.htaccess', $GLOBALS['__wp_block'] );
+
+		chk( "copy in a subdirectory, {$label}: works on its own .htaccess", call( 'jpkcom_postfilter_htaccess_file' ) === ABSPATH . '.htaccess', (string) call( 'jpkcom_postfilter_htaccess_file' ) );
+		save( 'jpkcom_postfilter_general', general( [ 'max_filters_per_group' => '4' ] ) );
+		chk( "copy in a subdirectory, {$label}: a save leaves the live .htaccess alone", bytes( htaccess() ) === $live, n_of( bytes( htaccess() ) ) );
+		$GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] = htaccess();
+		call( 'jpkcom_postfilter_htaccess_deactivate' );
+		chk( "copy in a subdirectory, {$label}: deactivation leaves the live block in place and the copy's own is gone",
+			bytes( htaccess() ) === $live && bytes( ABSPATH . '.htaccess' ) === $GLOBALS['__wp_block'] );
+
+		@unlink( ABSPATH . '.htaccess' );
+		@unlink( $GLOBALS['__home_path'] . $core );
+		@rmdir( $GLOBALS['__home_path'] . 'core' );
+		file_put_contents( $index, $stock );
+	}
+	site( general() );
+	$GLOBALS['__options']['jpkcom_postfilter_htaccess_managed'] = htaccess();
+	chk( 'the root index.php loads this WordPress again: the root .htaccess is the site\'s own', call( 'jpkcom_postfilter_htaccess_file' ) === htaccess() );
+	@unlink( $index );
+	chk( 'no index.php at the derived root and no WordPress there: still the site\'s own', call( 'jpkcom_postfilter_htaccess_file' ) === htaccess() );
+	file_put_contents( $index, $stock );
+}
 
 // =====================================================================================
 section( 'Constants (last: they cannot be undefined)' );
@@ -2135,7 +2232,6 @@ if ( $have ) {
 	// constant above: delete the filter groups - without them there is no
 	// reject part, and the block would have to go.)
 	site( general() );
-	$cache_was = cache_array( 'filter_groups' );
 	read_only();
 	$GLOBALS['__cli_errors'] = [];
 	$GLOBALS['__died']       = [];
@@ -2143,7 +2239,7 @@ if ( $have ) {
 	$error = $GLOBALS['__cli_errors'][0] ?? '';
 	chk( 'I-2 wp option delete, block not writable: WP_CLI::error() (exit 1) names the option and the reason, nothing deleted',
 		$ended !== null && $ended->getCode() === 1 && $GLOBALS['__died'] === []
-		&& array_key_exists( 'jpkcom_postfilter_filter_groups', $GLOBALS['__options'] ) && cache_array( 'filter_groups' ) === $cache_was
+		&& array_key_exists( 'jpkcom_postfilter_filter_groups', $GLOBALS['__options'] )
 		&& str_contains( $error, 'jpkcom_postfilter_filter_groups' ) && str_contains( $error, 'not deleted' ) && str_contains( $error, 'not-writable' ),
 		$error );
 

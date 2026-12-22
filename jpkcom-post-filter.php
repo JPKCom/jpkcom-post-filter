@@ -48,6 +48,8 @@ if ( ! defined( 'JPKCOM_POSTFILTER_PLUGIN_URL' ) ) {
     define( 'JPKCOM_POSTFILTER_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 }
 
+// Where versions up to 1.7.3 kept a copy of the settings. Only used to take
+// those files over and remove them (includes/settings-migration.php).
 if ( ! defined( 'JPKCOM_POSTFILTER_SETTINGS_DIR' ) ) {
     define( 'JPKCOM_POSTFILTER_SETTINGS_DIR', WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings' );
 }
@@ -79,6 +81,7 @@ $jpkcom_postfilter_includes = [
     'includes/helpers.php',
     'includes/cache-manager.php',
     'includes/settings.php',
+    'includes/settings-migration.php',
     'includes/template-loader.php',
     'includes/rewrite-lifecycle.php',
     'includes/taxonomies.php',
@@ -161,8 +164,7 @@ add_action( 'plugins_loaded', 'jpkcom_postfilter_textdomain' );
 /**
  * Plugin activation hook
  *
- * Sets up the settings cache directory and has the next request flush the
- * rewrite rules. Not inline: WordPress includes a plugin to activate it after
+ * Has the next request flush the rewrite rules. Not inline: WordPress includes a plugin to activate it after
  * `init`, where the filter routes are added, so an inline flush wrote the
  * rules without them (1.7.2 and earlier: every filter URL answered 404 after
  * an activation until the permalinks were saved; see
@@ -173,10 +175,6 @@ add_action( 'plugins_loaded', 'jpkcom_postfilter_textdomain' );
  * @return void
  */
 function jpkcom_postfilter_activate(): void {
-    // Ensure settings cache directory exists
-    if ( function_exists( 'jpkcom_postfilter_ensure_settings_dir' ) ) {
-        jpkcom_postfilter_ensure_settings_dir();
-    }
     // Flush on the next request, once every filter route is registered.
     jpkcom_postfilter_schedule_rewrite_flush();
 
@@ -280,17 +278,9 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
         update_option( 'jpkcom_postfilter_flush_rewrite', '0', true );
     }
 
-    // Multisite, 1.5.0: the settings cache moved into one directory per site.
-    // The group files at the network level were shared by every site and
-    // belonged to whichever site wrote last; nothing reads them any more.
-    if ( is_multisite() && is_dir( JPKCOM_POSTFILTER_SETTINGS_DIR ) ) {
-        foreach ( [ 'general', 'layout', 'cache', 'filter_groups' ] as $group ) {
-            $file = JPKCOM_POSTFILTER_SETTINGS_DIR . '/' . $group . '.php';
-            if ( is_file( $file ) ) {
-                // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-                @unlink( $file );
-            }
-        }
+    // 1.8.0: settings files a downgrade in between may have written again.
+    if ( get_option( 'jpkcom_postfilter_settings_migrated' ) === 'done' ) {
+        jpkcom_postfilter_settings_remove_files();
     }
 
     if ( function_exists( 'wp_set_option_autoload_values' ) ) {

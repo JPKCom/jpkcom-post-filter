@@ -619,7 +619,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_server_check_capture_before
     /**
      * sanitize_option_{option}, priority 4: remember the inputs before the save
      *
-     * Before the settings sanitizer (10) rewrites the cache file. A capture
+     * Before the settings sanitizer (10) and the commit. A capture
      * that is still pending (the second sanitize of add_option(), or a save
      * that changed nothing) is kept: the state it describes is still the one
      * before the next commit. Only for General and Filter Groups, and not

@@ -133,13 +133,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_csv_ids' ) ) {
 
 if ( ! function_exists( function: 'jpkcom_postfilter_get_option' ) ) {
     /**
-     * Get a plugin option with settings file cache support
-     *
-     * Reads from file cache first (fast), falls back to wp_options (DB).
+     * Get a plugin option
      *
      * @since 1.0.0
      *
-     * @param string $group   Settings group (maps to cache file name).
+     * @param string $group   Settings group.
      * @param string $key     Option key within the group.
      * @param mixed  $default Default value if not found.
      * @return mixed Option value or default.

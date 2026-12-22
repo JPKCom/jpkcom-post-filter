@@ -97,7 +97,7 @@ function set_general( array $general ): void {
 }
 
 $GLOBALS['__options']['page_for_posts']          = 5;
-$GLOBALS['__options']['jpkcom_postfilter_cache'] = [ 'settings_cache_enabled' => false ];
+$GLOBALS['__options']['jpkcom_postfilter_cache'] = [];
 $GLOBALS['__taxonomies']                         = [ 'category', 'post_tag' ];
 $GLOBALS['__terms']                              = [
 	'category' => [ 'kirschen', 'obst-salat', 'zitronen' ],

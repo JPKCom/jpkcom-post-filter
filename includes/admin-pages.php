@@ -131,6 +131,8 @@ add_action( 'admin_init', static function (): void {
     $export_data = [];
     foreach ( [ 'general', 'layout', 'cache', 'filter_groups' ] as $group ) {
         $saved = jpkcom_postfilter_settings_get_group( $group );
+        // Keys of 1.7.3 and older that nothing reads any more.
+        unset( $saved['settings_cache_path'], $saved['settings_cache_enabled'] );
         // Fall back to defaults when a group was never explicitly saved.
         $export_data[ $group ] = ! empty( $saved ) ? $saved : ( $defaults[ $group ] ?? [] );
     }
@@ -282,14 +284,6 @@ add_action( 'admin_init', static function (): void {
         id: 'jpkcom_postfilter_transient_cache_enabled',
         title: __( 'Transient Cache', 'jpkcom-post-filter' ),
         callback: 'jpkcom_postfilter_field_transient_cache_enabled',
-        page: 'jpkcom-postfilter-cache',
-        section: 'jpkcom_postfilter_cache_main'
-    );
-
-    add_settings_field(
-        id: 'jpkcom_postfilter_settings_cache_enabled',
-        title: __( 'Settings File Cache', 'jpkcom-post-filter' ),
-        callback: 'jpkcom_postfilter_field_settings_cache_enabled',
         page: 'jpkcom-postfilter-cache',
         section: 'jpkcom_postfilter_cache_main'
     );
@@ -1607,38 +1601,6 @@ function jpkcom_postfilter_field_transient_cache_enabled(): void {
 }
 
 /**
- * Render: Settings File Cache checkbox
- *
- * @since 1.0.0
- */
-function jpkcom_postfilter_field_settings_cache_enabled(): void {
-    $settings = jpkcom_postfilter_settings_get_group( 'cache' );
-    $value    = $settings['settings_cache_enabled'] ?? true;
-    ?>
-    <?php // Unchecked boxes send nothing, and the sanitizer reads a missing key as the default - where that default is on, the box could never be switched off (1.7.1). ?>
-    <input type="hidden" name="jpkcom_postfilter_cache[settings_cache_enabled]" value="0">
-    <label>
-        <input
-            type="checkbox"
-            name="jpkcom_postfilter_cache[settings_cache_enabled]"
-            value="1"
-            <?php checked( $value ); ?>
-        >
-        <?php esc_html_e( 'Enable PHP file cache for settings (fastest option)', 'jpkcom-post-filter' ); ?>
-    </label>
-    <p class="description">
-        <?php
-        printf(
-            /* translators: %s: settings cache directory path */
-            esc_html__( 'Cache files are stored in: %s', 'jpkcom-post-filter' ),
-            '<code>' . esc_html( jpkcom_postfilter_settings_dir() ) . '</code>'
-        );
-        ?>
-    </p>
-    <?php
-}
-
-/**
  * Render: Cache TTL number field
  *
  * @since 1.0.0
@@ -2532,11 +2494,6 @@ function jpkcom_postfilter_page_cache(): void {
                 add_settings_error( 'jpkcom_postfilter_cache_messages', 'flushed', __( 'Object cache cleared.', 'jpkcom-post-filter' ), 'success' );
                 break;
 
-            case 'flush_settings':
-                jpkcom_postfilter_settings_delete_cache( '*' );
-                add_settings_error( 'jpkcom_postfilter_cache_messages', 'flushed', __( 'Settings file cache cleared.', 'jpkcom-post-filter' ), 'success' );
-                break;
-
             case 'flush_transients':
                 global $wpdb;
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -2589,17 +2546,6 @@ function jpkcom_postfilter_page_cache(): void {
                         <td><?php echo esc_html( size_format( (int) ( $stats['apcu_info']['mem_size'] ?? 0 ) ) ); ?></td>
                     </tr>
                 <?php endif; ?>
-                <tr>
-                    <th><?php esc_html_e( 'Settings Cache Dir', 'jpkcom-post-filter' ); ?></th>
-                    <td>
-                        <code><?php echo esc_html( jpkcom_postfilter_settings_dir() ); ?></code>
-                        <?php if ( is_dir( jpkcom_postfilter_settings_dir() ) ) : ?>
-                            <span style="color:green"> &#10003; <?php esc_html_e( 'Exists', 'jpkcom-post-filter' ); ?></span>
-                        <?php else : ?>
-                            <span style="color:orange"> <?php esc_html_e( '(not created yet)', 'jpkcom-post-filter' ); ?></span>
-                        <?php endif; ?>
-                    </td>
-                </tr>
             </tbody>
         </table>
 
@@ -2615,10 +2561,6 @@ function jpkcom_postfilter_page_cache(): void {
                 &nbsp;
                 <button type="submit" name="jpkcom_postfilter_cache_action" value="flush_object" class="button">
                     <?php esc_html_e( 'Clear Object Cache', 'jpkcom-post-filter' ); ?>
-                </button>
-                &nbsp;
-                <button type="submit" name="jpkcom_postfilter_cache_action" value="flush_settings" class="button">
-                    <?php esc_html_e( 'Clear Settings File Cache', 'jpkcom-post-filter' ); ?>
                 </button>
                 &nbsp;
                 <button type="submit" name="jpkcom_postfilter_cache_action" value="flush_transients" class="button">
@@ -2684,14 +2626,13 @@ function jpkcom_postfilter_page_import_export(): void {
 
                 foreach ( $valid_groups as $group ) {
                     if ( isset( $data[ $group ] ) && is_array( $data[ $group ] ) ) {
-                        // 1.6.0: the sanitizer below writes the settings cache file, so a
-                        // managed .htaccess block is loosened first - or the group skipped.
+                        // A managed .htaccess block is loosened first - or the group skipped.
                         if ( function_exists( 'jpkcom_postfilter_htaccess_prepare_save' )
                             && ! jpkcom_postfilter_htaccess_prepare_save( option: 'jpkcom_postfilter_' . $group, raw: $data[ $group ], setting: 'jpkcom_postfilter_import_messages' ) ) {
                             continue;
                         }
                         // The "before" state of the server rules notice, too - read
-                        // before the sanitizer rewrites the cache file
+                        // before the first write
                         // (includes/server-rules-check.php).
                         if ( function_exists( 'jpkcom_postfilter_server_check_capture_before' ) ) {
                             jpkcom_postfilter_server_check_capture_before( value: $data[ $group ], option: 'jpkcom_postfilter_' . $group );
