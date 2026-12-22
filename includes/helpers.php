@@ -220,13 +220,38 @@ if ( ! function_exists( function: 'jpkcom_postfilter_get_active_filters' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_postfilter_unique_id' ) ) {
+    /**
+     * An id attribute that is used once per page
+     *
+     * The first caller gets the id as it is, so custom CSS for a page with one
+     * filter bar keeps working; every further one gets a number appended.
+     *
+     * @since 1.8.0
+     *
+     * @param string $id Wanted id.
+     * @return string
+     */
+    function jpkcom_postfilter_unique_id( string $id ): string {
+        static $used = [];
+
+        $used[ $id ] = ( $used[ $id ] ?? 0 ) + 1;
+
+        return $used[ $id ] === 1 ? $id : $id . '-' . $used[ $id ];
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_build_filter_url' ) ) {
     /**
      * Build a SEO-friendly filter URL
      *
-     * Constructs a URL like: /blog/filter/cat-1+cat-2/tag-1/
+     * Until 1.7.3 this function wrote the groups in the order it was given
+     * them and no `_` for a group without selection, so a term of the second
+     * group gave a URL that lost its filter.
      *
      * @since 1.0.0
+     * @deprecated 1.8.0 Use jpkcom_postfilter_get_filter_url(), which this calls.
      *
      * @param string   $base_url   The archive base URL (e.g., home_url('/blog/')).
      * @param array<string, string[]> $filters Associative array of taxonomy => term slugs.
@@ -234,30 +259,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_build_filter_url' ) ) {
      * @return string  The constructed filter URL.
      */
     function jpkcom_postfilter_build_filter_url( string $base_url, array $filters, int $page = 0 ): string {
-        // Remove empty filter groups
-        $filters = array_filter( $filters, static fn( array $slugs ): bool => ! empty( $slugs ) );
-
-        if ( empty( $filters ) ) {
-            if ( $page > 1 ) {
-                return trailingslashit( $base_url ) . 'page/' . $page . '/';
-            }
-            return trailingslashit( $base_url );
-        }
-
-        $endpoint = jpkcom_postfilter_settings_get( 'general', 'url_endpoint', JPKCOM_POSTFILTER_URL_ENDPOINT );
-        $segments = [];
-
-        foreach ( $filters as $slugs ) {
-            $segments[] = implode( '+', array_map( 'sanitize_title', (array) $slugs ) );
-        }
-
-        $url = trailingslashit( $base_url ) . $endpoint . '/' . implode( '/', $segments ) . '/';
-
-        if ( $page > 1 ) {
-            $url .= 'page/' . $page . '/';
-        }
-
-        return $url;
+        return jpkcom_postfilter_get_filter_url( $base_url, $filters, $page );
     }
 }
 

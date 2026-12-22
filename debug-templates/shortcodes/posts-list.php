@@ -22,7 +22,7 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
     exit;
 }
 
-$layout = in_array( $layout ?? '', [ 'cards', 'rows', 'minimal' ], true )
+$layout = in_array( $layout ?? '', [ 'cards', 'rows', 'minimal', 'theme' ], true )
     ? $layout
     : 'cards';
 

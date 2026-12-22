@@ -396,14 +396,58 @@ button.jpkpf-filter-btn {
    ========================================================================== */
 
 /*
- * When plus/minus mode is active, the right padding is handled by the icon
- * so it can stretch full height for a larger click target.
+ * A term and its +/– button, two controls that look like one: the script puts
+ * the button next to the term, so it can be reached with the keyboard.
  */
-.jpkpf-pm-mode .jpkpf-filter-btn[data-filter-term] {
-    padding-inline-end: 0;
+.jpkpf-pm-item {
+    display: inline-flex;
+    align-items: stretch;
+    max-width: 100%;
 }
 
-/* Icon span injected by JS — acts as the +/– click zone */
+.jpkpf-pm-item[hidden] {
+    display: none;
+}
+
+.jpkpf-pm-item > .jpkpf-filter-btn {
+    position: relative; /* the outline of one half lies above the other */
+}
+
+.jpkpf-pm-item > .jpkpf-filter-btn:hover,
+.jpkpf-pm-item > .jpkpf-filter-btn:focus-visible {
+    z-index: 1;
+}
+
+.jpkpf-pm-item > .jpkpf-filter-btn[data-filter-term] {
+    flex: 1 1 auto;
+    width: auto;
+    padding-inline-end: 0.5rem;
+    border-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.jpkpf-pm-item > .jpkpf-filter-btn.jpkpf-pm-toggle {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: 0;
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+
+/* In full-width contexts the +/– button sits at the end of the line */
+.jpkpf-filter-dropdown-panel .jpkpf-pm-item,
+.jpkpf-filter-sidebar .jpkpf-pm-item {
+    display: flex;
+    width: 100%;
+}
+
+.jpkpf-filter-dropdown-panel .jpkpf-pm-item[hidden],
+.jpkpf-filter-sidebar .jpkpf-pm-item[hidden] {
+    display: none;
+}
+
 .jpkpf-pm-icon {
     display: inline-flex;
     align-items: center;
@@ -411,7 +455,6 @@ button.jpkpf-filter-btn {
     align-self: stretch;
     min-width: 1.75rem;
     padding-inline: 0.375rem;
-    margin-inline-start: 0.5rem;
     border-inline-start: 1px solid currentColor;
     opacity: 0.65;
     color: var(--jpkpf-pm-color);
@@ -419,14 +462,7 @@ button.jpkpf-filter-btn {
     font-weight: var(--jpkpf-pm-font-weight);
     line-height: 1;
     text-decoration: none;
-    pointer-events: auto;
     transition: opacity var(--jpkpf-transition);
-}
-
-/* In full-width contexts (dropdown, sidebar) push the icon to the right edge */
-.jpkpf-filter-dropdown-panel .jpkpf-pm-icon,
-.jpkpf-filter-sidebar .jpkpf-filter-btn .jpkpf-pm-icon {
-    margin-inline-start: auto;
 }
 
 .jpkpf-filter-btn:hover .jpkpf-pm-icon,
@@ -882,10 +918,19 @@ button.jpkpf-filter-btn {
    Reduced Motion
    ========================================================================== */
 
+/* The plugin's own elements only: this file is on every page of the site, and
+   the rest of it belongs to the theme (1.8.0). */
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
+    [class^="jpkpf-"],
+    [class*=" jpkpf-"],
+    [class^="jpkpf-"]::before,
+    [class*=" jpkpf-"]::before,
+    [class^="jpkpf-"]::after,
+    [class*=" jpkpf-"]::after,
+    .jpkpf-card__title a,
+    .jpkpf-row__title a,
+    .jpkpf-minimal-item__title a,
+    .jpkpf-pagination .page-numbers {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
     }

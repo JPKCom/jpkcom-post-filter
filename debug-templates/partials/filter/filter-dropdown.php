@@ -34,7 +34,7 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
                 continue;
             }
 
-            $group_id     = 'jpkpf-dp-' . sanitize_html_class( $group['taxonomy'] );
+            $group_id     = jpkcom_postfilter_unique_id( 'jpkpf-dp-' . sanitize_html_class( $group['taxonomy'] ) );
             $term_slugs   = array_column( $group['terms'], 'slug' );
             $active_count = isset( $active_filters[ $group['taxonomy'] ] )
                 ? count( array_intersect( $term_slugs, $active_filters[ $group['taxonomy'] ] ) )

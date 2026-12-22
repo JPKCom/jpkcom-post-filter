@@ -160,31 +160,3 @@ if ( ! function_exists( function: 'jpkcom_postfilter_get_template_html' ) ) {
         return (string) ob_get_clean();
     }
 }
-
-
-/**
- * Hook into WordPress locate_template() to intercept plugin template lookups
- *
- * Allows plugin templates to be found when themes use get_template_part()
- * with a path that includes 'jpkcom-post-filter/'.
- *
- * @since 1.0.0
- */
-add_filter( 'locate_template', static function ( string $template, mixed $template_names ): string {
-
-    if ( ! empty( $template ) ) {
-        return $template;
-    }
-
-    foreach ( (array) $template_names as $template_name ) {
-        if ( is_string( $template_name ) && str_contains( $template_name, 'jpkcom-post-filter/' ) ) {
-            $plugin_template = jpkcom_postfilter_locate_template( template_name: $template_name );
-            if ( $plugin_template !== false && file_exists( $plugin_template ) ) {
-                return $plugin_template;
-            }
-        }
-    }
-
-    return $template;
-
-}, 10, 2 );
