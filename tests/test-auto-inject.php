@@ -71,7 +71,7 @@ function get_post_types( $args = [], $output = 'names' ) {
 }
 function get_post_type_object( $n ) { return in_array( $n, TYPES, true ) ? (object) [ 'name' => $n, 'labels' => (object) [ 'singular_name' => $n ] ] : null; }
 
-foreach ( [ 'settings', 'settings-migration', 'url-policy', 'taxonomies', 'url-routing', 'filter-injection', 'admin-pages' ] as $f ) {
+foreach ( [ 'settings', 'settings-migration', 'internal-types', 'url-policy', 'taxonomies', 'url-routing', 'filter-injection', 'admin-pages' ] as $f ) {
 	require_once __DIR__ . '/../includes/' . $f . '.php';
 }
 
@@ -226,5 +226,14 @@ chk( 'a file of 1.8.0: exactly the ticked ones', bars() === [ 'post' ], implode(
 site( null, null, $migrated );
 $import( [ 'general' => [ 'url_endpoint' => 'auswahl' ] ] );
 chk( 'a file without the two lists: their defaults, not "none"', bars() === [ 'post' ], implode( ',', bars() ) );
+
+$allowed = static fn(): mixed => $GLOBALS['__options']['jpkcom_postfilter_listable_types'] ?? null;
+site( null, null, $migrated + [ 'jpkcom_postfilter_listable_types' => [ 'team' ] ] );
+$import( $old );
+chk( 'a file of 1.7.3 leaves the internal post types in lists alone', $allowed() === [ 'team' ], json_encode( $allowed() ) );
+$import( [ 'auto_inject_per_type' => true, 'listable_types' => [ 'faq', '<b>', [ 'x' ], 'faq' ] ] + $old );
+chk( 'a file of 1.8.0 replaces them, cleaned', $allowed() === [ 'faq', 'b' ], json_encode( $allowed() ) );
+$import( [ 'auto_inject_per_type' => true, 'listable_types' => [] ] + $old );
+chk( 'also with none', $allowed() === [], json_encode( $allowed() ) );
 
 exit( summary() );
