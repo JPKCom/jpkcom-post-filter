@@ -136,7 +136,8 @@ pages, a fourth term over the cap was silently dropped, and every term link
 in the filter bar pointed at &quot;current selection + this term&quot; in click order.
 A handful of terms therefore spanned millions of distinct URLs, each one a
 full WordPress render, and crawlers that follow links never ran out of new
-ones. Under heavy crawling that means a very large number of filter requests a day, every URL unique, until the PHP-FPM pool is exhausted.</p>
+ones. Under heavy crawling that means a very large number of filter requests
+a day, every URL unique, until the PHP-FPM pool is exhausted.</p>
 <p>The fix is to make the URL space finite and canonical: one spelling per
 selection (slugs sorted and de-duplicated), hard caps that reject instead of
 truncate, and one source of truth for both.</p>

@@ -122,7 +122,7 @@
     <article class="phpdocumentor-element -file">
         <h2 class="phpdocumentor-content__title">rewrite-lifecycle.php</h2>
 
-            <p class="phpdocumentor-summary">Rewrite rules on activation and deactivation</p>
+            <p class="phpdocumentor-summary">Rewrite rules: on activation and deactivation, and whenever the routes change</p>
 
         
             <section class="phpdocumentor-description"><p>The filter routes are added with add_rewrite_rule() on <code class="prettyprint">init</code>
@@ -136,6 +136,13 @@ permalinks were saved by hand (nothing else flushes: the version marker is
 unchanged on a re-activation). The deactivation hook had the opposite
 fault: it flushed while the plugin's own rules were still registered in
 that request, so they stayed in the database after deactivation.</p>
+<p>Since 1.8.0 this file also decides when the rules are rebuilt afterwards.
+Up to 1.7.3 only the plugin's own import did that: saving the General or
+Filter Groups page goes through options.php, so a changed endpoint, post
+type or taxonomy slug answered 404 until somebody saved the permalinks.
+Now every change of the two options schedules the rebuild, a posts page that
+moves does too, and an admin page notices routes that changed without any
+event (a post type registered with another archive slug, a constant).</p>
 <p>Pure apart from the option write and the WP_Rewrite instance it is handed;
 tested in <code class="prettyprint">tests/test-rewrite-lifecycle.php</code>.</p>
 </section>
@@ -195,6 +202,27 @@ tested in <code class="prettyprint">tests/test-rewrite-lifecycle.php</code>.</p>
 <dd>Reset the flush flag once the rules are written</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_routes_signature">jpkcom_postfilter_routes_signature()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Fingerprint of the routes this request registered</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_apply_rewrite_flush">jpkcom_postfilter_apply_rewrite_flush()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>init, priority 999: rebuild the rewrite rules when that is due</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_posts_page_moved">jpkcom_postfilter_posts_page_moved()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>post_updated: the posts page, or a page above it, has another address now</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy">jpkcom_postfilter_note_own_taxonomy()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -228,7 +256,7 @@ tested in <code class="prettyprint">tests/test-rewrite-lifecycle.php</code>.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">41</span>
+    <span class="phpdocumentor-element-found-in__line">50</span>
 
     </aside>
 
@@ -239,9 +267,10 @@ tested in <code class="prettyprint">tests/test-rewrite-lifecycle.php</code>.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_schedule_rewrite_flush</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>The flag is read on <code class="prettyprint">init</code> at priority 999 (<code class="prettyprint">includes/taxonomies.php</code>),
-after every filter route and custom taxonomy is registered. Used by the
-activation hook instead of an inline flush.</p>
+        <section class="phpdocumentor-description"><p>The flag is read on <code class="prettyprint">init</code> at priority 999
+(jpkcom_postfilter_apply_rewrite_flush()), after every filter route and
+custom taxonomy is registered. Used by the activation hook instead of an
+inline flush, and after every change of the settings.</p>
 </section>
 
     
@@ -272,7 +301,7 @@ activation hook instead of an inline flush.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">72</span>
+    <span class="phpdocumentor-element-found-in__line">81</span>
 
     </aside>
 
@@ -283,7 +312,7 @@ activation hook instead of an inline flush.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_clear_rewrite_flush</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Hooked by the <code class="prettyprint">init</code> 999 handler (<code class="prettyprint">includes/taxonomies.php</code>) on
+        <section class="phpdocumentor-description"><p>Hooked by jpkcom_postfilter_apply_rewrite_flush() (<code class="prettyprint">init</code> 999) on
 <code class="prettyprint">wp_loaded</code> at the last priority: during <code class="prettyprint">init</code>, flush_rewrite_rules()
 only schedules the rebuild for <code class="prettyprint">wp_loaded</code> (WP_Rewrite::flush_rules()),
 at the default priority. Up to 1.7.2 the handler reset the flag before
@@ -322,6 +351,191 @@ from the database, which holds the new rules.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_routes_signature">
+        jpkcom_postfilter_routes_signature()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_routes_signature" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">121</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Fingerprint of the routes this request registered</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_routes_signature</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Rewrite">WP_Rewrite</abbr>|object&nbsp;</span><span class="phpdocumentor-signature__argument__name">$wp_rewrite</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The patterns of the filter routes and the custom taxonomies with their
+URL slug, in no particular order: the posts page of the current
+language comes first, and an admin who switches the language must not
+cause a rebuild.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$wp_rewrite</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Rewrite">WP_Rewrite</abbr>|object</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The rewrite instance.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_routes_signature_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_routes_signature_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_apply_rewrite_flush">
+        jpkcom_postfilter_apply_rewrite_flush()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_apply_rewrite_flush" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">158</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">init, priority 999: rebuild the rewrite rules when that is due</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_apply_rewrite_flush</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Due when the flag is set, or when an admin page registers other routes
+than the stored rules were built from. Only on admin pages, not on
+admin-ajax: a front-end request must not compare, or a post type that
+is registered on one side only would rebuild the rules back and forth.</p>
+<p>The flag stays '1' until the rules are written (1.7.3): during <code class="prettyprint">init</code>
+flush_rewrite_rules() only schedules the rebuild for <code class="prettyprint">wp_loaded</code>, and a
+request that started in between saw '0' and the old rules. Until the
+reset on <code class="prettyprint">wp_loaded</code> every such request flushes as well. See
+jpkcom_postfilter_clear_rewrite_flush().</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_apply_rewrite_flush_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_apply_rewrite_flush_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>A closure in includes/taxonomies.php before.</p>
+</section>
+
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_posts_page_moved">
+        jpkcom_postfilter_posts_page_moved()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_moved" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">195</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">post_updated: the posts page, or a page above it, has another address now</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_posts_page_moved</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Post">WP_Post</abbr>|object&nbsp;</span><span class="phpdocumentor-signature__argument__name">$after</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Post">WP_Post</abbr>|object&nbsp;</span><span class="phpdocumentor-signature__argument__name">$before</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Its path is part of the filter routes.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post id.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$after</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Post">WP_Post</abbr>|object</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The post after the update.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$before</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Post">WP_Post</abbr>|object</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The post before it.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_posts_page_moved_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_moved_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_note_own_taxonomy">
         jpkcom_postfilter_note_own_taxonomy()
         <a href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy" class="headerlink"><i class="fas fa-link"></i></a>
@@ -330,7 +544,7 @@ from the database, which holds the new rules.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">96</span>
+    <span class="phpdocumentor-element-found-in__line">222</span>
 
     </aside>
 
@@ -386,7 +600,7 @@ survive the deactivation.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">115</span>
+    <span class="phpdocumentor-element-found-in__line">241</span>
 
     </aside>
 
@@ -465,9 +679,12 @@ taxonomies are left alone.</p>
                             <li class="phpdocumentor-on-this-page-section__title">Functions</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_apply_rewrite_flush">jpkcom_postfilter_apply_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush">jpkcom_postfilter_clear_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_note_own_taxonomy">jpkcom_postfilter_note_own_taxonomy()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_moved">jpkcom_postfilter_posts_page_moved()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_remove_own_rewrites">jpkcom_postfilter_remove_own_rewrites()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_routes_signature">jpkcom_postfilter_routes_signature()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_schedule_rewrite_flush">jpkcom_postfilter_schedule_rewrite_flush()</a></li>
                                             </ul>
                 </li>

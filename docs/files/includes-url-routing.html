@@ -201,6 +201,13 @@ that later groups can still be addressed without creating ambiguous URLs.</p>
 <dd>Get the URL path regex prefix for a post type archive (used in rewrite rules)</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_posts_page_ids">jpkcom_postfilter_posts_page_ids()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, int&gt;    </span>
+</dt>
+<dd>The posts page in every language</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_archive_query_string">jpkcom_postfilter_archive_query_string()</a>
     <span>
                                 &nbsp;: string    </span>
@@ -521,6 +528,66 @@ post type has no archive.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_posts_page_ids">
+        jpkcom_postfilter_posts_page_ids()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_ids" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/url-routing.php"><a href="files/includes-url-routing.html"><abbr title="includes/url-routing.php">url-routing.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">224</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The posts page in every language</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_posts_page_ids</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$page_for_posts</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, int&gt;</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$page_for_posts</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Posts page of the current language, 0 for none.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_posts_page_ids_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_ids_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, int&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The given id first, then its WPML or Polylang translations.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_archive_query_string">
         jpkcom_postfilter_archive_query_string()
         <a href="namespaces/default.html#function_jpkcom_postfilter_archive_query_string" class="headerlink"><i class="fas fa-link"></i></a>
@@ -529,7 +596,7 @@ post type has no archive.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/url-routing.php"><a href="files/includes-url-routing.html"><abbr title="includes/url-routing.php">url-routing.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">225</span>
+    <span class="phpdocumentor-element-found-in__line">257</span>
 
     </aside>
 
@@ -598,7 +665,7 @@ post type has no archive.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/url-routing.php"><a href="files/includes-url-routing.html"><abbr title="includes/url-routing.php">url-routing.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">259</span>
+    <span class="phpdocumentor-element-found-in__line">291</span>
 
     </aside>
 
@@ -646,7 +713,7 @@ enabled list. Shared by the rewrite rules and the robots.txt rules.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/url-routing.php"><a href="files/includes-url-routing.html"><abbr title="includes/url-routing.php">url-routing.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">463</span>
+    <span class="phpdocumentor-element-found-in__line">513</span>
 
     </aside>
 
@@ -706,7 +773,7 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/url-routing.php"><a href="files/includes-url-routing.html"><abbr title="includes/url-routing.php">url-routing.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">493</span>
+    <span class="phpdocumentor-element-found-in__line">543</span>
 
     </aside>
 
@@ -782,6 +849,7 @@ the cache: the cache key is the taxonomy, never the requested slugs.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_filter_url">jpkcom_postfilter_get_filter_url()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_has_unknown_terms">jpkcom_postfilter_has_unknown_terms()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_parse_filter_path">jpkcom_postfilter_parse_filter_path()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_posts_page_ids">jpkcom_postfilter_posts_page_ids()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_routable_post_types">jpkcom_postfilter_routable_post_types()</a></li>
                                             </ul>
                 </li>

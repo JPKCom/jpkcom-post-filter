@@ -100,7 +100,7 @@ https://github.com/JPKCom/jpkcom-post-filter<br />
 <strong>Description:</strong> Faceted navigation and filtering of Posts,
 Pages, and Custom Post Types via WordPress taxonomies — SEO-friendly
 URLs, AJAX updates, and full screen reader support.<br />
-<strong>Version:</strong> 1.7.3<br />
+<strong>Version:</strong> 1.8.0<br />
 <strong>Author:</strong> Jean Pierre Kolb <a href="mailto:jpk@jpkc.com"
 class="email">jpk@jpkc.com</a><br />
 <strong>Author URI:</strong> https://www.jpkc.com/<br />
@@ -110,7 +110,7 @@ type, AJAX<br />
 <strong>Requires at least:</strong> 7.0<br />
 <strong>Tested up to:</strong> 7.2<br />
 <strong>Requires PHP:</strong> 8.3<br />
-<strong>Stable tag:</strong> 1.7.3<br />
+<strong>Stable tag:</strong> 1.8.0<br />
 <strong>License:</strong> GPL-2.0-or-later<br />
 <strong>License URI:</strong>
 https://www.gnu.org/licenses/gpl-2.0.html<br />
@@ -133,8 +133,8 @@ sharing.</p>
 the URL path: <code>/blog/filter/category1+category2/tag1/</code></li>
 <li><strong>Four filter layouts</strong> — Horizontal bar, columns,
 sidebar, or dropdown with active-count badge</li>
-<li><strong>Three list layouts</strong> — Cards (grid), rows (list), or
-minimal (compact)</li>
+<li><strong>Four list layouts</strong> — Cards (grid), rows (list),
+minimal (compact), or theme (the content templates of your theme)</li>
 <li><strong>Hybrid rendering</strong> — Server-side on first load; AJAX
 + <code>history.pushState</code> when JS is available; full page reload
 fallback when JS is disabled</li>
@@ -154,15 +154,16 @@ only when Oxygen Builder Classic is active</li>
 <li><strong>Custom taxonomy creation</strong> — Register new WordPress
 taxonomies directly from the Filter Groups admin page</li>
 <li><strong>Plus/Minus interaction mode</strong> — Additive
-(<code>+</code> icon) or exclusive (label click) filter selection</li>
+(<code>+</code> button) or exclusive (label click) filter selection,
+with mouse and keyboard</li>
 <li><strong>Show More button</strong> — Collapse long filter lists
 behind a configurable threshold</li>
 <li><strong>Four color schemes</strong> — Default, Dark, Contrast,
 Monochrome (all overridable)</li>
 <li><strong>Three stylesheet modes</strong> — Full plugin CSS, CSS
 variables only, or fully disabled</li>
-<li><strong>Four-layer caching</strong> — Object cache, transients,
-APCu, and PHP file cache for settings</li>
+<li><strong>Three-layer caching</strong> — Object cache, transients and
+APCu</li>
 <li><strong>Server rules</strong> — Generated nginx, Apache, Caddy,
 Ferron and OpenLiteSpeed rules that reject impossible filter URLs before
 PHP runs and rate-limit anonymous filter floods; optional managed
@@ -187,9 +188,8 @@ Plugins</strong>.</li>
 types to filter.</li>
 <li>Go to <strong>Post Filter → Filter Groups</strong> and add the
 taxonomies you want as filter dimensions.</li>
-<li>Go to <strong>Settings → Permalinks</strong> and click <strong>Save
-Changes</strong> to flush rewrite rules.</li>
 </ol>
+<p>The rewrite rules are updated automatically.</p>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <h3 id="general-settings">General Settings</h3>
@@ -210,8 +210,17 @@ Changes</strong> to flush rewrite rules.</li>
 <td>Which post types to activate filtering for</td>
 </tr>
 <tr>
+<td>Internal Post Types in Lists</td>
+<td>Post types without public pages, such as testimonials or team
+members, that lists may show (since 1.8.0). See <em>Internal post types
+in lists</em></td>
+</tr>
+<tr>
 <td>Auto-Inject Filter</td>
-<td>Automatically add filter UI to archive/blog pages per post type</td>
+<td>Automatically add filter UI to the archive/blog pages of each ticked
+post type. The list shows the enabled post types and those named in a
+filter group; a post type you have just enabled appears after saving.
+See <em>Auto-Inject Mode</em></td>
 </tr>
 <tr>
 <td>URL Endpoint</td>
@@ -349,9 +358,17 @@ settings page for copying into a physical file). Constant
 <p>The existing caps can be pinned too:
 <code>JPKCOM_POSTFILTER_MAX_FILTERS_PER_GROUP</code>,
 <code>JPKCOM_POSTFILTER_MAX_FILTER_COMBOS</code>.</p>
-<p>After changing the URL endpoint go to <strong>Settings →
-Permalinks</strong> and click Save, or use the <strong>Flush Rewrite
-Rules</strong> button on the General page.</p>
+<p>The plugin rebuilds the rewrite rules by itself (since 1.8.0) when
+<em>General</em> or <em>Filter Groups</em> change - in the forms, by
+import or <code>wp option update</code> -, when the posts page changes
+or gets another address, and on the next admin page after code gave a
+post type archive another slug. After a change directly in the database,
+open any admin page once. The <strong>Flush Rewrite Rules</strong>
+button on the General page is there in case filter pages still answer
+with a 404.</p>
+<p>Post types and taxonomies of a plugin that is switched off for a
+while stay in the settings; the forms mark them as <em>not registered at
+the moment</em>.</p>
 <h3 id="filter-groups">Filter Groups</h3>
 <p>Each filter group maps a taxonomy to a URL position. Groups are
 applied in the configured order:</p>
@@ -399,6 +416,10 @@ types)</td>
 <p><strong>Creating new taxonomies</strong> — When “Register as new
 WordPress taxonomy” is checked, additional fields appear:</p>
 <table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 65%" />
+</colgroup>
 <thead>
 <tr>
 <th>Field</th>
@@ -409,6 +430,11 @@ WordPress taxonomy” is checked, additional fields appear:</p>
 <tr>
 <td>Taxonomy Slug</td>
 <td>Unique identifier, lowercase letters and hyphens</td>
+</tr>
+<tr>
+<td>Plural Label</td>
+<td>Used where WordPress shows the plural, e.g. in the admin menu; empty
+= the label (since 1.8.0)</td>
 </tr>
 <tr>
 <td>Rewrite Slug</td>
@@ -433,16 +459,18 @@ WordPress taxonomy” is checked, additional fields appear:</p>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Warning:</strong> Removing a filter group that registered a
-custom taxonomy will unregister that taxonomy and all term assignments
-on posts will be permanently lost.</p>
+<p><strong>Note:</strong> Removing a filter group that registered a
+custom taxonomy unregisters that taxonomy: its archive pages stop
+working and its terms can no longer be edited. The terms and their
+assignments to posts stay in the database and come back with a custom
+taxonomy of the same slug.</p>
 </blockquote>
 <h3 id="layout-design">Layout &amp; Design</h3>
 <p><strong>Post Filter → Layout &amp; Design</strong> contains six
 tabs:</p>
 <p><strong>Tab: Global</strong> — Default filter layout (bar / columns /
-sidebar / dropdown), default list layout (cards / rows / minimal), and
-global spacing/typography variables.</p>
+sidebar / dropdown), default list layout (cards / rows / minimal /
+theme), and global spacing/typography variables.</p>
 <p><strong>Tab: Filter</strong> — Colors and dimensions for filter
 buttons (default, hover, active state), the reset button, and dropdown
 panel styling.</p>
@@ -502,6 +530,14 @@ pagination position, and custom CSS.</p>
 <code>:root</code> block as inline style; Disabled loads nothing</td>
 </tr>
 <tr>
+<td>Load CSS and JavaScript only where needed</td>
+<td>on/off (default: off)</td>
+<td>Loads the plugin’s files only on pages with a filter bar, a post
+list or a pagination of this plugin (since 1.8.0). Leave it off if a
+filter is loaded into the page later, for example in a popup; the filter
+<code>jpkcom_postfilter_load_assets</code> decides for single pages</td>
+</tr>
+<tr>
 <td>Reset Button Visibility</td>
 <td>Always / On selection / Never</td>
 <td>Controls when the “Reset filters” link is shown</td>
@@ -509,14 +545,16 @@ pagination position, and custom CSS.</p>
 <tr>
 <td>Plus/Minus Mode</td>
 <td>on/off</td>
-<td>Adds +/– icons; clicking the label selects a filter exclusively,
-clicking <code>+</code> adds it to the current selection</td>
+<td>Adds +/– icons; clicking the label selects a filter exclusively, the
+<code>+</code> / <code>–</code> button next to it adds the filter to the
+current selection or removes it. Both can be reached with the Tab
+key</td>
 </tr>
 <tr>
 <td>Show More Button</td>
 <td>on/off + threshold</td>
-<td>Hides filters beyond the threshold behind a <code>…</code> toggle
-(not available in Dropdown layout)</td>
+<td>Hides filters beyond the threshold behind a <code>…</code> toggle;
+selected filters stay visible (not available in Dropdown layout)</td>
 </tr>
 <tr>
 <td>Pagination Position</td>
@@ -547,29 +585,75 @@ clear caches from <strong>Post Filter → Cache</strong>.</p>
 <tbody>
 <tr>
 <td>Object Cache</td>
-<td><code>wp_cache_*</code> for query results; invalidated on
-<code>save_post</code> / <code>deleted_post</code></td>
+<td><code>wp_cache_*</code> for the results of the post lists, and APCu
+where it is installed; invalidated when a post or term is saved or
+deleted</td>
 </tr>
 <tr>
 <td>Transient Cache</td>
 <td><code>get/set_transient</code> for taxonomy term lists; invalidated
 on term changes</td>
 </tr>
-<tr>
-<td>Settings File Cache</td>
-<td>PHP <code>include</code> cache in
-<code>.ht.jpkcom-post-filter-settings/</code>; fastest for settings
-reads</td>
-</tr>
 </tbody>
 </table>
+<p>The settings are read from the database (one autoloaded option per
+page of the menu). Up to 1.7.3 a file in
+<code>wp-content/.ht.jpkcom-post-filter-settings/</code> was read first;
+see <em>Moving a site</em>.</p>
 <p>Cache TTL applies to transients. Object cache respects the TTL of the
 active object cache backend.</p>
+<p>Since 1.8.0 a saved or deleted post is visible in the lists at once
+with every object cache, also with one that cannot empty a single group:
+each entry carries a mark from the option
+<code>jpkcom_postfilter_query_generation</code>, and a change of the
+content renews the mark. An entry holds the order of the posts, not the
+posts themselves, so titles, images and prices are always the current
+ones. Lists in random order and empty pages beyond the last one are not
+cached. With WPML and Polylang every language has its own entries;
+whatever else a site filters its lists by (user role, region) can be
+added with the filter
+<code>jpkcom_postfilter_query_cache_context</code>.</p>
 <h3 id="import-export">Import / Export</h3>
-<p>All plugin settings (general, layout, cache, filter_groups) can be
-exported as a JSON file and re-imported at <strong>Post Filter → Import
-/ Export</strong>. Useful for migrating settings between
-environments.</p>
+<p>All plugin settings (general, layout, cache, filter_groups, internal
+post types in lists) can be exported as a JSON file and re-imported at
+<strong>Post Filter → Import / Export</strong>. Useful for migrating
+settings between environments.</p>
+<h3 id="moving-a-site">Moving a site</h3>
+<p><em>Since 1.8.0</em> a database import, search-replace or restored
+backup takes effect at once: the database is the only place for the
+settings.</p>
+<p><strong>When updating from 1.7.3 or older,</strong> the old settings
+files are removed a few minutes after the update. If file and database
+differ - usually because the database was imported once without the
+plugin noticing -, the site keeps running with the values of the file,
+exactly as before; they are written into the database, and a notice in
+wp-admin lists the differences and lets you choose the other state.
+Nobody has to decide immediately. One case is not asked: if only the
+host in URLs differs and the database names the current site, the
+database is right.</p>
+<p><strong>Managed <code>.htaccess</code> block:</strong> if the
+database and the <code>.htaccess</code> come from different sites, the
+next admin page puts the block right: a block the database does not know
+is removed unless it matches the settings; if the database says the
+block is managed, the plugin writes the one that matches. Until then the
+server can reject filter pages that the new settings allow, so open
+wp-admin once after a transfer. If the plugin may not or cannot change
+the file and the block rejects pages the site offers, a notice says what
+to do. A copy of the site in a subdirectory (<code>/staging/</code>)
+uses its own <code>.htaccess</code>, never the one of the site above
+it.</p>
+<h3 id="uninstalling">Uninstalling</h3>
+<p>Deactivating removes the filter routes and the managed
+<code>.htaccess</code> block. Deleting the plugin removes the old
+settings files, the cached term lists and options that only hold a
+state. <strong>The settings and the terms of custom taxonomies
+stay,</strong> so installing the plugin again continues where you left
+off. To remove the settings too:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> option delete jpkcom_postfilter_general jpkcom_postfilter_filter_groups jpkcom_postfilter_layout <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  jpkcom_postfilter_cache jpkcom_postfilter_server_rules jpkcom_postfilter_rewrite_version <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  jpkcom_postfilter_auto_inject_migrated jpkcom_postfilter_listable_types jpkcom_postfilter_list_scan</span></code></pre></div>
 <h3 id="server-rules">Server Rules</h3>
 <p><em>Since 1.6.0.</em> The plugin rejects filter URLs beyond its
 limits, but only after WordPress has started - on a busy site that
@@ -657,9 +741,11 @@ Deleting the <em>General</em> or <em>Filter Groups</em> option
 <code>delete_option()</code>) loosens the block first and is refused,
 with an error, when it cannot; deleting the row directly in the database
 bypasses this. <em>Remove</em>, or deactivating the plugin, deletes the
-block. The plugin never writes the file without that click and never
-touches a block you pasted yourself (those carry <code>(manual)</code>
-markers). Not available on LiteSpeed/OpenLiteSpeed or multisite.</p>
+block. The plugin never writes the file without that click (made on this
+site or, after a transfer, on the site the database comes from) and
+never touches a block you pasted yourself (those carry
+<code>(manual)</code> markers). Not available on LiteSpeed/OpenLiteSpeed
+or multisite.</p>
 <p><strong><code>DISALLOW_FILE_MODS</code> and multisite stop setting up
 and tightening, not loosening.</strong> If the block was set up before
 <code>DISALLOW_FILE_MODS</code> was set (or before the site became part
@@ -671,13 +757,15 @@ deactivation, and after a version change under WP-CLI (when
 <code>wp</code> is the first to load the new version) the block is
 rewritten without reject rules the new version no longer writes - only
 when the new block provably drops whole rules and adds none. Each of
-them only lets more filter URLs through to PHP. Skipping them would
-leave the server rejecting URLs the plugin now serves, or - since a
-loosening save is refused while the block cannot follow - block every
-loosening save for as long as the constant is set. <em>Set up</em>,
-tightening and the update on admin page loads stop. To keep the plugin
-out of the file entirely, click <em>Remove</em>; it works with the
-constant set.</p>
+them only lets more filter URLs through to PHP. The same goes for a
+block that rejects pages the plugin serves, for example after a
+transfer: the next admin page loosens or removes it (since 1.8.0).
+Skipping them would leave the server rejecting URLs the plugin now
+serves, or - since a loosening save is refused while the block cannot
+follow - block every loosening save for as long as the constant is set.
+<em>Set up</em>, tightening and the update on admin page loads stop. To
+keep the plugin out of the file entirely, click <em>Remove</em>; it
+works with the constant set.</p>
 <p><strong>Check now</strong> sends a few requests to your own site
 without cookies and shows whether robots.txt reaches WordPress, whether
 the server rule is deployed and current, and - as a red alarm - whether
@@ -765,6 +853,11 @@ setting.</p>
 id="jpkcom_postfilter_list"><code>[jpkcom_postfilter_list]</code></h3>
 <p>Renders the filtered post list.</p>
 <table>
+<colgroup>
+<col style="width: 39%" />
+<col style="width: 28%" />
+<col style="width: 32%" />
+</colgroup>
 <thead>
 <tr>
 <th>Attribute</th>
@@ -780,7 +873,8 @@ id="jpkcom_postfilter_list"><code>[jpkcom_postfilter_list]</code></h3>
 </tr>
 <tr>
 <td><code>layout</code></td>
-<td><code>cards</code> / <code>rows</code> / <code>minimal</code></td>
+<td><code>cards</code> / <code>rows</code> / <code>minimal</code> /
+<code>theme</code></td>
 <td>backend setting</td>
 </tr>
 <tr>
@@ -790,8 +884,8 @@ id="jpkcom_postfilter_list"><code>[jpkcom_postfilter_list]</code></h3>
 </tr>
 <tr>
 <td><code>orderby</code></td>
-<td><code>date</code> / <code>title</code> /
-<code>menu_order</code></td>
+<td><code>date</code> / <code>title</code> / <code>menu_order</code> /
+<code>modified</code> / <code>rand</code></td>
 <td><code>date</code></td>
 </tr>
 <tr>
@@ -806,6 +900,32 @@ id="jpkcom_postfilter_list"><code>[jpkcom_postfilter_list]</code></h3>
 </tr>
 </tbody>
 </table>
+<h4 id="internal-post-types-in-lists">Internal post types in lists</h4>
+<p><em>Since 1.8.0</em> a list shows post types with public content, and
+internal ones only if an administrator has allowed them under
+<strong>Post Filter → General → Internal Post Types in Lists</strong>. A
+post type counts as public if it is <code>public</code> or its posts
+have an address of their own. Every author can place a list, and plugins
+keep orders and form entries in internal post types; allow a type only
+if everyone may read all of its published entries.</p>
+<p><strong>What the update does:</strong> it searches the site once for
+existing lists - in published content, page builder data, widgets, theme
+options and the HTML templates of the theme - and allows the internal
+types found there that look like editorial content, such as
+testimonials, team members or FAQs. Those lists stay as they are. On a
+large site the search is spread over several page views.</p>
+<p><strong>Lists of any other internal type become empty,</strong> and
+so do lists the search cannot find, for example a
+<code>do_shortcode()</code> in the code of a theme once the search is
+over. You are told: a notice in wp-admin names the post type and where
+the list is, with one button to allow it and one to keep it closed. On
+the page itself administrators see a short explanation instead of the
+list; visitors and other users see nothing. Lists added after the update
+never allow a type by themselves.</p>
+<p>With WP-CLI:
+<code>wp option update jpkcom_postfilter_listable_types '["testimonial","team"]' --format=json</code>.
+In code, the filter <code>jpkcom_postfilter_post_type_is_listable</code>
+has the last word.</p>
 <h3
 id="jpkcom_postfilter_pagination"><code>[jpkcom_postfilter_pagination]</code></h3>
 <p>Renders pagination for the filtered list. Must be placed after
@@ -951,9 +1071,9 @@ previews.</li>
 </ul>
 <h3 id="building-from-source">Building from source</h3>
 <p>Block editor scripts require a build step:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build</span></code></pre></div>
 <p>Built files are output to <code>blocks/build/</code>. The plugin
 skips block registration when the build directory is missing.</p>
 <hr />
@@ -1209,6 +1329,13 @@ required. The filter bar is inserted before the loop and the results
 zone wraps the loop output.</p>
 <p>The pagination position for auto-inject mode is configurable (Below /
 Above / Both) in <strong>Layout &amp; Design → Advanced</strong>.</p>
+<p>Since 1.8.0 each post type decides for itself. Up to 1.7.3 one ticked
+post type was enough to show the bar on the archives of all enabled post
+types and of those named in a filter group. The update ticks exactly the
+post types that had a bar until then, so nothing disappears; untick the
+ones you do not want. A post type you enable later has no bar until it
+is ticked. Settings exported from 1.7.3 or older are converted the same
+way when they are imported.</p>
 <p>Auto-inject works by hooking into <code>loop_start</code> and
 <code>loop_end</code> on archive/blog pages. It does not run on singular
 posts, search results, or pages.</p>
@@ -1245,32 +1372,41 @@ partials/filter/filter-dropdown.php  ← Dropdown layout
 partials/list/list-cards.php         ← Cards (grid) layout
 partials/list/list-rows.php          ← Rows layout
 partials/list/list-minimal.php       ← Minimal (ul/li) layout
+partials/list/list-theme.php         ← Theme layout (the theme&#39;s own content templates)
 partials/pagination/pagination.php   ← Pagination
 shortcodes/filter.php                ← Shortcode wrapper → delegates to partials/filter/
 shortcodes/posts-list.php            ← Shortcode wrapper → delegates to partials/list/
 shortcodes/pagination.php            ← Shortcode wrapper → delegates to partials/pagination/</code></pre>
 <h3 id="template-action-hooks">Template action hooks</h3>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Fires before and after every template part</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_before_template_part&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_after_template_part&#39;</span><span class="ot">,</span>  <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Fires before and after every template part</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_before_template_part&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_after_template_part&#39;</span><span class="ot">,</span>  <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span></code></pre></div>
 <hr />
 <h2 id="css-customisation">CSS Customisation</h2>
 <p>All styles use CSS custom properties prefixed <code>--jpkpf-</code>.
 Override them in your theme stylesheet, via the CSS Variables fields in
 <strong>Layout &amp; Design</strong>, or via the Custom CSS field:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode css"><code class="sourceCode css"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="in">:root</span> {</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary</span><span class="ch">:</span>             <span class="cn">#0073aa</span><span class="op">;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary-hover</span><span class="ch">:</span>       <span class="cn">#005d8c</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-bg</span><span class="ch">:</span>           <span class="cn">#f0f0f1</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-bg</span><span class="ch">:</span>    <span class="cn">#0073aa</span><span class="op">;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-color</span><span class="ch">:</span> <span class="cn">#ffffff</span><span class="op">;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-radius</span><span class="ch">:</span>       <span class="dv">3</span><span class="dt">px</span><span class="op">;</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-gap</span><span class="ch">:</span>                 <span class="dv">0.5</span><span class="dt">rem</span><span class="op">;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-card-radius</span><span class="ch">:</span>         <span class="dv">4</span><span class="dt">px</span><span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-transition</span><span class="ch">:</span>          <span class="dv">0.2</span><span class="dt">s</span> <span class="dv">ease</span><span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode css"><code class="sourceCode css"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="in">:root</span> {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary</span><span class="ch">:</span>             <span class="cn">#0073aa</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary-hover</span><span class="ch">:</span>       <span class="cn">#005d8c</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-bg</span><span class="ch">:</span>           <span class="cn">#f0f0f1</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-bg</span><span class="ch">:</span>    <span class="cn">#0073aa</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-color</span><span class="ch">:</span> <span class="cn">#ffffff</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-radius</span><span class="ch">:</span>       <span class="dv">3</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-gap</span><span class="ch">:</span>                 <span class="dv">0.5</span><span class="dt">rem</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-card-radius</span><span class="ch">:</span>         <span class="dv">4</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-transition</span><span class="ch">:</span>          <span class="dv">0.2</span><span class="dt">s</span> <span class="dv">ease</span><span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>In plus/minus mode (markup since 1.8.0) a filter is a pair of
+controls in one wrapper; the icon is a button of its own next to the
+label, not inside it any more:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-pm-item&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-filter-btn&quot;</span><span class="ot"> </span><span class="er">…</span><span class="dt">&gt;</span>Label<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">&quot;button&quot;</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-filter-btn jpkpf-pm-toggle&quot;</span><span class="ot"> aria-label</span><span class="op">=</span><span class="st">&quot;Add Label to the selection&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span></code></pre></div>
 <hr />
 <h2 id="abilities-api">Abilities API</h2>
 <p>WordPress 6.9 introduced the Abilities API: a registry of
@@ -1356,12 +1492,12 @@ not something specific to this plugin.</li>
 it</h3>
 <p>Add this to <code>wp-config.php</code> to register nothing at
 all:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_POSTFILTER_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_POSTFILTER_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep the abilities but raise the bar for running them, filter the
 capability:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_postfilter_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">fn</span>()<span class="ot">:</span> <span class="dt">string</span> =&gt; <span class="st">&#39;edit_posts&#39;</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_postfilter_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">fn</span>()<span class="ot">:</span> <span class="dt">string</span> =&gt; <span class="st">&#39;edit_posts&#39;</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep them out of MCP clients while leaving the REST route intact,
 or the other way round, use <code>jpkcom_postfilter_ability_meta</code>
 — see the Filters section below.</p>
@@ -1410,8 +1546,9 @@ overridable)</h3>
 <tr>
 <td><code>JPKCOM_POSTFILTER_SETTINGS_DIR</code></td>
 <td><code>WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings'</code></td>
-<td>Settings file cache location (must stay inside
-<code>wp-content</code>)</td>
+<td>Where 1.7.3 and older kept the settings files (inside
+<code>wp-content</code>). Only used to take them over and remove them;
+can be deleted from <code>wp-config.php</code> afterwards</td>
 </tr>
 <tr>
 <td><code>JPKCOM_POSTFILTER_CACHE_ENABLED</code></td>
@@ -1576,51 +1713,50 @@ canonical of a page with two or more terms</td>
 </tbody>
 </table>
 <h3 id="javascript-data-attributes">JavaScript data attributes</h3>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode html"><code class="sourceCode html"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Auto-inject mode: plugin adds data-jpkpf-wrapper automatically --&gt;</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-wrapper data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/blog/&quot;</span><span class="dt">&gt;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Shortcode / Block / Elementor / Oxygen mode: paired by data-jpkpf-post-type --&gt;</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="ot"> data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/portfolio/&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-pagination data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode html"><code class="sourceCode html"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Auto-inject mode: plugin adds data-jpkpf-wrapper automatically --&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-wrapper data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/blog/&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Shortcode / Block / Elementor / Oxygen mode: paired by data-jpkpf-post-type --&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="ot"> data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/portfolio/&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-pagination data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span></code></pre></div>
 <p>The <code>data-jpkpf-pagination</code> attribute on standalone
 pagination elements (blocks/shortcodes/Elementor) enables the JS to swap
 pagination content during AJAX filter requests, keeping pagination links
 filter-aware.</p>
 <h3 id="key-php-functions">Key PHP functions</h3>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Settings</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get( <span class="st">&#39;general&#39;</span><span class="ot">,</span> <span class="st">&#39;url_endpoint&#39;</span><span class="ot">,</span> <span class="st">&#39;filter&#39;</span> )</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get_group( <span class="st">&#39;layout&#39;</span> )</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_save( <span class="st">&#39;general&#39;</span><span class="ot">,</span> <span class="va">$data</span> )</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_delete_cache( <span class="st">&#39;*&#39;</span> )  <span class="co">// flush all</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Cache</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_get( <span class="va">$key</span><span class="ot">,</span> <span class="va">$found</span> )</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_set( <span class="va">$key</span><span class="ot">,</span> <span class="va">$value</span><span class="ot">,</span> <span class="va">$ttl</span> )</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_flush_group()</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_transient_get( <span class="st">&#39;terms_category&#39;</span> )</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_transient_set( <span class="st">&#39;terms_category&#39;</span><span class="ot">,</span> <span class="va">$data</span> )</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Templates</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_locate_template( <span class="st">&#39;partials/filter/filter-bar.php&#39;</span> )</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_template_part( <span class="st">&#39;partials/filter/filter-bar&#39;</span><span class="ot">,</span> <span class="st">&#39;&#39;</span><span class="ot">,</span> <span class="va">$args</span> )</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_template_html( <span class="st">&#39;partials/list/list-cards&#39;</span><span class="ot">,</span> <span class="st">&#39;&#39;</span><span class="ot">,</span> <span class="va">$args</span> )</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="co">// URL helpers</span></span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_filter_url( <span class="va">$base_url</span><span class="ot">,</span> <span class="va">$active_filters</span> )</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_archive_base_url( <span class="va">$post_type</span> )</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_active_filters()</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_build_filter_url( <span class="va">$base</span><span class="ot">,</span> <span class="va">$filters</span> )</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_is_filter_request()</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="co">// Filter groups</span></span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_filter_groups_enabled()</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_terms_for_group( <span class="va">$group</span><span class="ot">,</span> <span class="va">$active_filters</span> )</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Settings</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get( <span class="st">&#39;general&#39;</span><span class="ot">,</span> <span class="st">&#39;url_endpoint&#39;</span><span class="ot">,</span> <span class="st">&#39;filter&#39;</span> )</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get_group( <span class="st">&#39;layout&#39;</span> )</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_save( <span class="st">&#39;general&#39;</span><span class="ot">,</span> <span class="va">$data</span> )</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_delete_cache( <span class="st">&#39;*&#39;</span> )  <span class="co">// read the settings from the database again</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Cache</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_get( <span class="va">$key</span><span class="ot">,</span> <span class="va">$found</span> )</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_set( <span class="va">$key</span><span class="ot">,</span> <span class="va">$value</span><span class="ot">,</span> <span class="va">$ttl</span> )</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_cache_flush_group()</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_transient_get( <span class="st">&#39;terms_category&#39;</span> )</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_transient_set( <span class="st">&#39;terms_category&#39;</span><span class="ot">,</span> <span class="va">$data</span> )</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Templates</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_locate_template( <span class="st">&#39;partials/filter/filter-bar.php&#39;</span> )</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_template_part( <span class="st">&#39;partials/filter/filter-bar&#39;</span><span class="ot">,</span> <span class="st">&#39;&#39;</span><span class="ot">,</span> <span class="va">$args</span> )</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_template_html( <span class="st">&#39;partials/list/list-cards&#39;</span><span class="ot">,</span> <span class="st">&#39;&#39;</span><span class="ot">,</span> <span class="va">$args</span> )</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="co">// URL helpers</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_filter_url( <span class="va">$base_url</span><span class="ot">,</span> <span class="va">$active_filters</span> )</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_archive_base_url( <span class="va">$post_type</span> )</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_active_filters()</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_is_filter_request()</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="co">// Filter groups</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_filter_groups_enabled()</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_get_terms_for_group( <span class="va">$group</span><span class="ot">,</span> <span class="va">$active_filters</span> )</span></code></pre></div>
 <h3 id="filters">Filters</h3>
 <ul>
 <li><code>jpkcom_postfilter_ability_meta( array $meta, string $ability_name )</code>
@@ -1641,6 +1777,20 @@ published content.</li>
 the filter page’s own URL; since 1.7.1 <code>self</code> carries the
 page from page 2 on, and returning an empty string means no canonical -
 the page then keeps the noindex of its term count.</li>
+<li><code>jpkcom_postfilter_query_cache_context( array $context, array $query_args, array $active_filters )</code>
+— what a cached list depends on besides its query and the filters (since
+1.8.0). Holds the language; add a value for everything else that changes
+which posts <code>WP_Query</code> returns, for example the user
+role.</li>
+<li><code>jpkcom_postfilter_post_type_is_listable( bool $listable, string $post_type )</code>
+— whether the list and the pagination may show posts of this type (since
+1.8.0). Default: the type is public, its posts have an address of their
+own, or it is allowed under <em>Internal Post Types in Lists</em>.</li>
+<li><code>jpkcom_postfilter_load_assets( bool $load )</code> — whether
+the requested page gets the plugin’s CSS and JavaScript (since 1.8.0).
+Default true; with <em>Load CSS and JavaScript only where needed</em>
+switched on, whether the page has a filter bar, a list or a
+pagination.</li>
 <li><code>jpkcom_postfilter_inject_via_blocks( bool $via_blocks )</code>
 — whether auto-injection wraps the inherited query block instead of
 printing from the loop hooks; default true while <code>wp_head</code>
@@ -1683,7 +1833,8 @@ and Oxygen elements.</p>
 on the same page?</strong> Yes. Each shortcode/block/widget set is
 paired by <code>post_type</code> attribute. The JS matches
 <code>[data-jpkpf-filter-bar][data-jpkpf-post-type="X"]</code> with
-<code>[data-jpkpf-results][data-jpkpf-post-type="X"]</code>.</p>
+<code>[data-jpkpf-results][data-jpkpf-post-type="X"]</code>. This
+includes several bars in the dropdown layout (since 1.8.0).</p>
 <p><strong>Do the Gutenberg blocks work in the Full Site Editor
 (FSE)?</strong> Yes. All three blocks work in FSE templates. The
 pagination block can be placed above and/or below the list block — the
@@ -1697,19 +1848,176 @@ auto-inject mode, shortcodes, or Gutenberg blocks.</p>
 <p><strong>How do I clear the plugin cache?</strong> Go to <strong>Post
 Filter → Cache</strong> and click one of the Clear Cache buttons. Caches
 are also invalidated automatically when posts or terms are saved or
-deleted.</p>
+deleted, with every object cache (since 1.8.0).</p>
 <p><strong>How do I change the URL segment from “filter” to something
 else?</strong> Change the <strong>URL Endpoint</strong> in <strong>Post
-Filter → General</strong>, then click <strong>Flush Rewrite
-Rules</strong> (or visit <strong>Settings → Permalinks</strong> and
-save).</p>
+Filter → General</strong>, and save. The rewrite rules follow
+automatically; old filter URLs answer with a 404.</p>
 <p><strong>How do I disable the plugin’s CSS entirely?</strong> Set
 <strong>Stylesheet Mode</strong> to “Disabled” in <strong>Post Filter →
 Layout &amp; Design → Advanced</strong>. You are then fully responsible
 for all styling.</p>
 <hr />
 <h2 id="changelog">Changelog</h2>
-<h3 id="section">1.7.3</h3>
+<h3 id="section">1.8.0</h3>
+<p>What changes on a running site after the update - read this
+first:</p>
+<ul>
+<li><strong>Changed: the settings come from the database only,</strong>
+no longer from a file in <code>wp-content</code> (first entry
+below)</li>
+<li><strong>Changed: sticky posts.</strong> On filter pages a sticky
+post was always on top, also when it did not match the filter. Now a
+filter page shows matching posts only, and a sticky one that matches
+stands at its date. The unfiltered blog page keeps its sticky posts on
+top</li>
+<li><strong>Changed: lists show internal post types only if you allow
+it.</strong> <code>[jpkcom_postfilter_list post_type="…"]</code> printed
+entries of post types that are not public, such as contact forms or
+orders, to anyone - and every author can place a shortcode. The update
+looks for the lists your site has today and allows internal types that
+look like editorial content (testimonials, team members), so those lists
+stay. Lists of other internal types become empty. <strong>What you have
+to do:</strong> open wp-admin once after the update. If a list became
+empty, a notice names it, and you decide with one click. Then look at
+<em>Post Filter → General → Internal Post Types in Lists</em> and untick
+what should not be public. See <em>Internal post types in
+lists</em></li>
+<li><strong>Changed: Auto-Inject counts for each ticked post
+type.</strong> Up to now one tick switched the bar on for all of them.
+The update ticks the post types that show a bar today, so your pages
+stay as they are. See <em>Auto-Inject Mode</em></li>
+<li><strong>Changed (plus/minus mode, custom CSS):</strong> the
+<code>+</code> / <code>–</code> is a button of its own next to the
+label. CSS for <code>.jpkpf-pm-icon</code> inside
+<code>.jpkpf-filter-btn</code> may need an adjustment, see <em>CSS
+Customisation</em></li>
+</ul>
+<p>All changes:</p>
+<ul>
+<li><strong>Changed: the database is the only place for the
+settings.</strong> Until 1.7.3 a file per settings page was read before
+the database, so after a database import, search-replace or a restored
+backup the site kept its old settings, showed them in the forms and
+wrote them back with the next save. On sites where file and database
+already differ nothing changes by itself: they keep the values they run
+with, and an admin notice offers the other state. The <em>Settings File
+Cache</em> option and its button are gone, the old files are removed.
+See <em>Moving a site</em></li>
+<li><strong>Fixed (managed <code>.htaccess</code> block after a
+transfer):</strong> a block left by another database stayed in the file
+and rejected filter pages the site offers; it is now removed or updated
+on the next admin page. A copy of the site in a subdirectory changed the
+<code>.htaccess</code> of the live site above it; it now keeps to its
+own</li>
+<li><strong>Fixed: 404 on filter pages after saving the
+settings.</strong> Changing the URL endpoint, the post types or a
+taxonomy slug needed a manual visit to <em>Settings → Permalinks</em>.
+The rewrite rules are now rebuilt automatically, also when the posts
+page changes or is renamed. With WPML or Polylang the filter routes
+cover the posts page of every language, not only the one that was active
+when the rules were built</li>
+<li><strong>Fixed: saving a settings page changed things nobody
+touched.</strong> Post types and taxonomies whose plugin was switched
+off at that moment were dropped or replaced by the first taxonomy in the
+list; they now stay and are marked <em>not registered at the
+moment</em>. The <em>Layout &amp; Design</em> page stored “Inherit” for
+four font weights with every save; they now have a <em>Default (…)</em>
+entry. <strong>If your buttons or labels are thinner than they used to
+be, set the font weights to <em>Default</em> once:</strong> a stored
+“Inherit” cannot be told from a chosen one</li>
+<li><strong>Fixed (Custom CSS):</strong> everything from a
+<code>&lt;</code> on was cut off, for example in
+<code>@media (width &lt;= 600px)</code>. What was cut by an earlier save
+has to be entered again</li>
+<li><strong>Fixed (Cache page):</strong> <em>Clear Transient Cache</em>
+and <em>Clear All Caches</em> had no effect on the cached term lists
+with a persistent object cache (Redis, Memcached)</li>
+<li><strong>Fixed (custom taxonomies):</strong> the plugin appended an
+“s” to the label to form the plural (“Themas”). There is an optional
+<em>Plural Label</em> now; without it the label itself is used. The
+texts around it (“All …”, “Edit …”) are translatable. The <em>Admin
+Column</em> and <em>REST API</em> rows of a new group appear as soon as
+<em>Custom Taxonomy</em> is ticked</li>
+<li><strong>Fixed (wrong warning):</strong> removing a filter group with
+a custom taxonomy does not delete terms or assignments; the warning said
+they were lost for good</li>
+<li><strong>Accessibility (Layout &amp; Design):</strong> every field
+has a label for screen readers and can be focused by clicking it, the
+color reset buttons say which color they reset, and the color picker
+also opens for colors that are still at their default</li>
+<li><strong>Fixed (cache): outdated lists with some object
+caches.</strong> With an object cache that cannot empty a single group,
+a changed or withdrawn post stayed in the lists until the entry expired.
+With WPML and Polylang one language could get the list of another. A
+list in random order had the same order for everyone, and empty pages
+far beyond the last one filled the cache. Cached lists now also load the
+thumbnails of all posts at once. See <em>Cache &amp;
+Performance</em></li>
+<li><strong>Fixed (dropdown layout):</strong> with two filter bars on a
+page no dropdown opened, neither in the first nor in the second bar</li>
+<li><strong>Fixed (plus/minus mode):</strong> the <code>+</code> /
+<code>–</code> could not be reached with the keyboard, and it showed the
+wrong sign after <em>Reset filters</em> and after the browser’s back
+button. In the sidebar and dropdown layouts the buttons were wider than
+their column</li>
+<li><strong>Fixed (show more):</strong> a selected filter beyond the
+threshold was hidden behind the <code>…</code>. It stays visible now,
+and the <code>…</code> has a name for screen readers</li>
+<li><strong>Fixed (back and forward):</strong> filters with non-Latin
+letters (Cyrillic, Greek, Chinese) were not marked as selected after
+going back when the address was written with capital letters
+(<code>%D0</code> instead of <code>%d0</code>)</li>
+<li><strong>Fixed (reduced motion):</strong> for visitors who prefer
+reduced motion the plugin stopped the animations of the whole page; it
+now only stops its own</li>
+<li><strong>Fixed (block editor):</strong> the settings of the three
+blocks were in English on German sites</li>
+<li><strong>Fixed (list layout <em>theme</em>):</strong> in debug mode
+the shortcode ignored it; the attribute help on the shortcode page of
+the plugin did not list it</li>
+<li><strong>Fixed (scheduled posts):</strong> a term whose first post
+was published by schedule was missing in the filter bar until the term
+list expired (after an hour by default). Publishing, withdrawing or
+trashing a post now renews the lists at once</li>
+<li><strong>Added: <em>Load CSS and JavaScript only where
+needed</em></strong> under <em>Layout &amp; Design → Advanced</em>, off
+by default</li>
+<li><strong>Added (for developers):</strong> the filters
+<code>jpkcom_postfilter_query_cache_context</code>,
+<code>jpkcom_postfilter_post_type_is_listable</code> and
+<code>jpkcom_postfilter_load_assets</code>.
+<code>jpkcom_postfilter_build_filter_url()</code> is deprecated and
+returns what <code>jpkcom_postfilter_get_filter_url()</code>
+returns</li>
+<li><strong>Update on busy sites:</strong> requests that arrive at the
+same moment as the first one after the update wait for it, so settings,
+filter bars and filter addresses are the same for all of them. If you go
+back to 1.7.3 and update again, filter bars and lists are taken over
+once more. Old settings files are removed only if the plugin wrote them;
+files of others with the same name stay</li>
+<li><strong>Added:</strong> uninstalling removes files, cached lists and
+state options, and keeps the settings and terms. See
+<em>Uninstalling</em></li>
+<li><strong>Fixed:</strong> every JPKCom plugin looked up the address of
+the update server on every page view. That normally takes milliseconds,
+but while the name service (DNS) of the server did not answer, each
+plugin delayed every page by up to ten seconds. The lookup now only
+happens when updates are actually requested (updater 1.5.2)</li>
+<li><strong>Fixed:</strong> after a failed request to the update server,
+“View details” and a clicked update of a JPKCom plugin were refused for
+up to an hour with a message about a failed security verification, and
+<code>wp plugin update &lt;plugin&gt;</code> answered “already updated”.
+All three now ask the server again, and say that the update information
+is not available if that is the reason;
+<code>wp plugin update &lt;plugin&gt;</code> then ends with an error
+(exit code 1) instead of success. The checksum check of every package is
+unchanged</li>
+<li><strong>Added:</strong> “Check again” on the Updates screen now also
+asks for new versions of the JPKCom plugins. Until now a new release
+could take up to 30 hours to appear there</li>
+</ul>
+<h3 id="section-1">1.7.3</h3>
 <ul>
 <li>Fixed: after activating the plugin every filter URL answered 404
 until the permalinks were saved by hand: the activation flushed the
@@ -1755,7 +2063,7 @@ release package, which would have replaced the working tree. WordPress
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.2 (tested
 against 7.2-RC6), and tested with WP-CLI 3.0.1</li>
 </ul>
-<h3 id="section-1">1.7.2</h3>
+<h3 id="section-2">1.7.2</h3>
 <p>Accessibility patch. What changes on a running site after the update
 - read this first:</p>
 <ul>
@@ -1808,7 +2116,7 @@ posts found”.</li>
 posts found” (de_DE, de_DE_formal: “%s Beitrag gefunden” / “%s Beiträge
 gefunden”).</li>
 </ul>
-<h3 id="section-2">1.7.1</h3>
+<h3 id="section-3">1.7.1</h3>
 <p>What changes on a running site after the update - read this
 first:</p>
 <ul>
@@ -1991,7 +2299,7 @@ again.</li>
 <li><strong>Translations:</strong> German (de_DE and de_DE_formal) for
 every new string.</li>
 </ul>
-<h3 id="section-3">1.7.0</h3>
+<h3 id="section-4">1.7.0</h3>
 <p>What changes on a running site after the update - read this
 first:</p>
 <ul>
@@ -2046,7 +2354,7 @@ target and the filters). The server rules and the managed
 <li><strong>Translations:</strong> German (de_DE and de_DE_formal) for
 every new string.</li>
 </ul>
-<h3 id="section-4">1.6.1</h3>
+<h3 id="section-5">1.6.1</h3>
 <p>What changes on a running site after the update - read this
 first:</p>
 <ul>
@@ -2099,7 +2407,7 @@ Still plain <code>curl</code> and <code>sh</code>.</li>
 <li><strong>Translations:</strong> German (de_DE and de_DE_formal) for
 the new warning.</li>
 </ul>
-<h3 id="section-5">1.6.0</h3>
+<h3 id="section-6">1.6.0</h3>
 <p>What changes on a running site after the update - read this
 first:</p>
 <ul>
@@ -2150,12 +2458,13 @@ shown while the plugin manages the <code>.htaccess</code> block
 itself.</li>
 <li><strong>Translations:</strong> German (de_DE and de_DE_formal) for
 every new string.</li>
-<li><strong>Background:</strong> after 1.5.0 each rejected filter URL still cost a full WordPress start, which adds up under heavy crawling. A web server rule can answer them for almost
-nothing; counting terms as they appear in the URL is what lets one
-simple, tested rule match exactly what the plugin rejects, on every
-server.</li>
+<li><strong>Background:</strong> after 1.5.0 each rejected filter URL
+still cost a full WordPress start, which adds up under heavy crawling. A
+web server rule can answer them for almost nothing; counting terms as
+they appear in the URL is what lets one simple, tested rule match
+exactly what the plugin rejects, on every server.</li>
 </ul>
-<h3 id="section-6">1.5.0</h3>
+<h3 id="section-7">1.5.0</h3>
 <p>What changes on a running site after the update - read this
 first:</p>
 <ul>
@@ -2275,13 +2584,15 @@ caps and policies as <code>wp-config.php</code> constants and filters
 of one term (keyed on the sorted selection), the plugin’s options are
 autoloaded, and the rewrite-flush flag no longer costs a query per
 request.</li>
-<li><strong>Background:</strong> under heavy crawling a very large number of filter requests a day could reach WordPress, every URL unique, every one a full render. The crawlers found them by following the filter bar’s own links,
-which pointed every term at “current selection + this term” in click
-order without limit. The URL space is now finite: at 10 terms in each of
-two groups, 20 single-term pages are crawlable instead of tens of
-millions of combinations.</li>
+<li><strong>Background:</strong> under heavy crawling a very large
+number of filter requests a day could reach WordPress, every URL unique,
+every one a full render. The crawlers found them by following the filter
+bar’s own links, which pointed every term at “current selection + this
+term” in click order without limit. The URL space is now finite: at 10
+terms in each of two groups, 20 single-term pages are crawlable instead
+of tens of millions of combinations.</li>
 </ul>
-<h3 id="section-7">1.4.7</h3>
+<h3 id="section-8">1.4.7</h3>
 <ul>
 <li>Added: updates for inactive JPKCom plugins. WordPress never runs the
 code of a deactivated plugin, so its own updater never ran and it was
@@ -2304,14 +2615,14 @@ the renamed folder. Update information is fetched only for users who can
 update plugins, in WordPress’s update cron and in WP-CLI, never for
 anonymous visitors</li>
 </ul>
-<h3 id="section-8">1.4.6</h3>
+<h3 id="section-9">1.4.6</h3>
 <ul>
 <li>Added: a plugin icon. The update manifest now points WordPress to
 the JPKCom logo, so the Updates screen (Dashboard → Updates) shows it
 next to this plugin instead of the generic pattern wordpress.org
 generates from the slug</li>
 </ul>
-<h3 id="section-9">1.4.5</h3>
+<h3 id="section-10">1.4.5</h3>
 <ul>
 <li>Security: the plugin header now carries
 <code>Update URI: https://github.com/JPKCom/jpkcom-post-filter</code>.
@@ -2330,7 +2641,7 @@ GitHub release and verifies its SHA-256 before running it, instead of
 executing whatever phpdoc.org serves that day. No effect on the shipped
 plugin</li>
 </ul>
-<h3 id="section-10">1.4.4</h3>
+<h3 id="section-11">1.4.4</h3>
 <ul>
 <li><strong>Fixed:</strong> with an HTML-minifying optimisation plugin
 active, every filter click returned an empty response and the list
@@ -2361,7 +2672,7 @@ registration happens while the plugin is loading, because Autoptimize
 decides once per request and has usually decided by
 <code>wp</code>.</li>
 </ul>
-<h3 id="section-11">1.4.3</h3>
+<h3 id="section-12">1.4.3</h3>
 <ul>
 <li><strong>Fixed:</strong> the 1.4.1 release note said the German
 translation had fallen behind “for three releases”. The actual figure is
@@ -2373,7 +2684,7 @@ point of the note. The 1.4.1 entry has been corrected and marked. No
 code is affected — this release exists so the corrected note reaches the
 sites that read the published changelog.</li>
 </ul>
-<h3 id="section-12">1.4.2</h3>
+<h3 id="section-13">1.4.2</h3>
 <ul>
 <li><strong>Added:</strong> 46 German translations that were missing.
 Affected were the three block titles and their descriptions and search
@@ -2394,7 +2705,7 @@ and keywords, sixteen in total — as missing from the compiled catalogue,
 although they were present. It now reads the context the way WordPress
 stores it.</li>
 </ul>
-<h3 id="section-13">1.4.1</h3>
+<h3 id="section-14">1.4.1</h3>
 <ul>
 <li><strong>Fixed:</strong> the German translation had not kept up with
 the plugin for twelve releases. The translation catalogue was last
@@ -2411,7 +2722,7 @@ catalogue falls behind the code. Regenerating it was never an automated
 step and was not on the release checklist, which is how it went
 unnoticed for twelve releases. It is now both.</li>
 </ul>
-<h3 id="section-14">1.4.0</h3>
+<h3 id="section-15">1.4.0</h3>
 <ul>
 <li><strong>Changed:</strong> WordPress 7.0 is now the minimum. Up to
 6.9 an unexpected error inside an ability callback ended the whole
@@ -2431,7 +2742,7 @@ abilities is now written directly as an empty object instead of being
 produced by a helper. What clients receive is unchanged, and it stays an
 object rather than an empty list.</li>
 </ul>
-<h3 id="section-15">1.3.1</h3>
+<h3 id="section-16">1.3.1</h3>
 <ul>
 <li><strong>Fixed:</strong> the query ability is declared read-only, but
 reading a post’s excerpt made WordPress’ embed handler run — and with no
@@ -2472,7 +2783,7 @@ restriction lives in the query the plugin builds, and another plugin can
 change that query before it runs. The behaviour is unchanged; the
 description of it now matches.</li>
 </ul>
-<h3 id="section-16">1.3.0</h3>
+<h3 id="section-17">1.3.0</h3>
 <ul>
 <li><strong>Added:</strong> the plugin now registers two read-only
 WordPress Abilities, <code>jpkcom-post-filter/list-filters</code> and
@@ -2557,7 +2868,7 @@ to be accepted on the strength of the configuration alone and then
 answered with the complete unfiltered corpus; it now returns the
 unknown-taxonomy error naming the taxonomies that really exist.</li>
 </ul>
-<h3 id="section-17">1.2.3</h3>
+<h3 id="section-18">1.2.3</h3>
 <ul>
 <li>CI: the lint and guard workflow now also runs on pushes to
 <code>main</code>. It only covered pull requests, so a direct push with
@@ -2567,7 +2878,7 @@ repository are now English throughout, and the developer notes in
 <code>CLAUDE.md</code> were translated and trimmed. No effect on the
 shipped plugin</li>
 </ul>
-<h3 id="section-18">1.2.2</h3>
+<h3 id="section-19">1.2.2</h3>
 <ul>
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.1</li>
 <li>Changed: the bundled updater’s runtime floor now matches the
@@ -2579,7 +2890,7 @@ and <code>tested</code> now say 6.9 and 7.1. They only apply when the
 README metadata cannot be read, but a stale fallback would have
 published a minimum the plugin no longer supports</li>
 </ul>
-<h3 id="section-19">1.2.1</h3>
+<h3 id="section-20">1.2.1</h3>
 <ul>
 <li>Added: plugin banners (<code>assets/banner-1544x500.avif</code>,
 <code>assets/banner-772x250.avif</code>) — a plain <code>#3c4955</code>
@@ -2587,7 +2898,7 @@ surface with no lettering. The update manifest already advertised these
 two URLs, but nothing was published under them, so the plugin card in
 wp-admin had a broken banner</li>
 </ul>
-<h3 id="section-20">1.2.0</h3>
+<h3 id="section-21">1.2.0</h3>
 <ul>
 <li>Added: filter requests are answered with just the swappable zones
 instead of a complete page. The theme header, nav menus, sidebar widgets
@@ -2624,7 +2935,7 @@ rules would otherwise never reach the database</li>
 <li>Added: <code>tests/browser-check.mjs</code> drives a real filter
 click in headless Chromium</li>
 </ul>
-<h3 id="section-21">1.1.7</h3>
+<h3 id="section-22">1.1.7</h3>
 <ul>
 <li><strong>Fixed:</strong> the settings-directory containment check was
 a tautology — it compared <code>realpath( WP_CONTENT_DIR )</code> with
@@ -2653,7 +2964,7 @@ never by the requested slugs</li>
 regression tests for all of the above, each written to fail against the
 previous implementation. Run in CI on every pull request</li>
 </ul>
-<h3 id="section-22">1.1.6</h3>
+<h3 id="section-23">1.1.6</h3>
 <ul>
 <li>Security: update packages are now verified <em>before</em>
 installation — the verified file is handed to WordPress instead of being
@@ -2680,13 +2991,13 @@ check, YAML validation, action-pinning guard)</li>
 <li>Housekeeping: removed stray editor backups and an unused
 <code>messages.mo</code> from the release package</li>
 </ul>
-<h3 id="section-23">1.1.5</h3>
+<h3 id="section-24">1.1.5</h3>
 <ul>
 <li>Raised “Tested up to” to WordPress 7.0</li>
 <li>Normalized license fallback defaults (updater and release workflow)
 to <code>GPL-2.0-or-later</code> with the HTTPS license URI</li>
 </ul>
-<h3 id="section-24">1.1.4</h3>
+<h3 id="section-25">1.1.4</h3>
 <ul>
 <li>Security: updater prefers an exact match against the manifest
 <code>download_url</code> over the slug heuristic, so a tampered
@@ -2703,7 +3014,7 @@ completing the <code>no_update</code> transient entry
 (<code>new_version</code>, <code>package</code>, <code>tested</code>,
 <code>requires_php</code>)</li>
 </ul>
-<h3 id="section-25">1.1.3</h3>
+<h3 id="section-26">1.1.3</h3>
 <ul>
 <li><strong>Plus/Minus Icon styling</strong> — New CSS variables
 (<code>--jpkpf-pm-color</code>, <code>--jpkpf-pm-font-size</code>,
@@ -2718,7 +3029,7 @@ icons, fixing themes that force underlines on links</li>
 <li><strong>Translations</strong> — Updated de_DE and de_DE_formal
 translations for all new strings</li>
 </ul>
-<h3 id="section-26">1.1.2</h3>
+<h3 id="section-27">1.1.2</h3>
 <ul>
 <li><strong>Plugin Updater</strong> — Fixed manual ZIP upload failing
 with “invalid URL” error by adding <code>wp_http_validate_url()</code>
@@ -2727,12 +3038,12 @@ check in <code>verify_download_checksum()</code></li>
 top-level directory; WordPress now correctly recognises the update by
 using a staging directory with the plugin slug</li>
 </ul>
-<h3 id="section-27">1.1.1</h3>
+<h3 id="section-28">1.1.1</h3>
 <ul>
 <li><strong>.github/workflows/release.yml</strong> — “Build Gutenberg
 blocks” npm ci bugfix</li>
 </ul>
-<h3 id="section-28">1.1.0</h3>
+<h3 id="section-29">1.1.0</h3>
 <ul>
 <li><strong>Gutenberg Blocks</strong> — Three native blocks (Post
 Filter, Post List, Post Pagination) with live server-side preview,
@@ -2758,7 +3069,7 @@ to multiple pages</li>
 <li><strong>Auto-inject guard</strong> — Prevents duplicate pagination
 insertion in auto-inject mode during AJAX swaps</li>
 </ul>
-<h3 id="section-29">1.0.0</h3>
+<h3 id="section-30">1.0.0</h3>
 <ul>
 <li>Initial release</li>
 <li>Faceted filtering for any post type and taxonomy</li>

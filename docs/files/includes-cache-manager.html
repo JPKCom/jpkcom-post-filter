@@ -126,14 +126,14 @@
 
         
             <section class="phpdocumentor-description"><p>Multi-layer caching system for the Post Filter plugin:</p>
-<p>Layer 1 – Settings File Cache (.ht.jpkcom-post-filter-settings/*.php)
-PHP-array via require_once – no parsing overhead, extremely fast.</p>
+<p>Layer 1 (a settings file) is gone since 1.8.0, see
+includes/settings-migration.php. The others keep their numbers.</p>
 <p>Layer 2 – WordPress Object Cache (wp_cache_*)
-Filtered WP_Query results, invalidated on post/term/settings save.</p>
+Results of the list queries, invalidated on post/term/settings save.</p>
 <p>Layer 3 – Transients (DB-backed cache)
 Taxonomy term lists for filter options. Configurable TTL.</p>
 <p>Layer 4 – APCu (optional)
-When available: settings and frequent queries in shared memory.</p>
+When available: frequent queries in shared memory.</p>
 </section>
 
         
@@ -205,6 +205,34 @@ When available: settings and frequent queries in shared memory.</p>
 <dd>APCu key for a plugin cache key, scoped to this site</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_cache_generation">jpkcom_postfilter_cache_generation()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>The value every key of Layers 2 and 4 starts with; a flush changes it</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_cache_renew_generation">jpkcom_postfilter_cache_renew_generation()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Give the current site a new generation</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_cache_flush_pending">jpkcom_postfilter_cache_flush_pending()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>shutdown: carry out the flushes that were put off, on every site they belong to</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_cache_storage_key">jpkcom_postfilter_cache_storage_key()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Key an entry is stored under: the generation and the key</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_cache_get">jpkcom_postfilter_cache_get()</a>
     <span>
                                 &nbsp;: mixed    </span>
@@ -231,6 +259,20 @@ When available: settings and frequent queries in shared memory.</p>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Flush all plugin object-cache entries</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_transient_key">jpkcom_postfilter_transient_key()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Name of a plugin transient, with the generation of the last clean-up</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_transient_flush_all">jpkcom_postfilter_transient_flush_all()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Clear all plugin transients, wherever they are stored</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_transient_get">jpkcom_postfilter_transient_get()</a>
@@ -418,6 +460,201 @@ does not have this problem: it prefixes per blog itself.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_cache_generation">
+        jpkcom_postfilter_cache_generation()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_generation" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">88</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The value every key of Layers 2 and 4 starts with; a flush changes it</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_cache_generation</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Until 1.7.3 a flush relied on wp_cache_flush_group(). That function
+always exists, but several drop-ins cannot flush a group (LiteSpeed
+Cache, the Memcached ones) and answer without doing anything: a post
+set to private stayed in the lists until the TTL. APCu could only be
+flushed from a web request, not from WP-CLI or cron.</p>
+<p>An option, not a cache entry: without a persistent object cache an
+entry lives for one request, and every APCu lookup would miss.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_cache_generation_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_generation_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>'' until the first flush.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_cache_renew_generation">
+        jpkcom_postfilter_cache_renew_generation()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_renew_generation" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">113</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Give the current site a new generation</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_cache_renew_generation</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Random, not a counter: two requests that both read 5 would both write
+6, and what was cached between them would stay valid.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_cache_renew_generation_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_renew_generation_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_cache_flush_pending">
+        jpkcom_postfilter_cache_flush_pending()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_flush_pending" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">132</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">shutdown: carry out the flushes that were put off, on every site they belong to</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_cache_flush_pending</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_cache_flush_pending_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_flush_pending_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_cache_storage_key">
+        jpkcom_postfilter_cache_storage_key()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_storage_key" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">155</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Key an entry is stored under: the generation and the key</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_cache_storage_key</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$key</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Plugin cache key.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_cache_storage_key_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_cache_storage_key_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_cache_get">
         jpkcom_postfilter_cache_get()
         <a href="namespaces/default.html#function_jpkcom_postfilter_cache_get" class="headerlink"><i class="fas fa-link"></i></a>
@@ -426,7 +663,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">83</span>
+    <span class="phpdocumentor-element-found-in__line">175</span>
 
     </aside>
 
@@ -497,7 +734,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">122</span>
+    <span class="phpdocumentor-element-found-in__line">216</span>
 
     </aside>
 
@@ -577,7 +814,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">149</span>
+    <span class="phpdocumentor-element-found-in__line">245</span>
 
     </aside>
 
@@ -637,7 +874,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">272</span>
 
     </aside>
 
@@ -648,7 +885,11 @@ does not have this problem: it prefixes per blog itself.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_cache_flush_group</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Uses cache group flush when available, otherwise deletes known keys.</p>
+        <section class="phpdocumentor-description"><p>What makes them unreachable is the new generation, with every object
+cache. Deleting them as well only frees the memory earlier.</p>
+<p>One save fires save_post and set_object_terms several times: the first
+flush takes effect at once, further ones within a second are put off
+to the end of the request (or the next cache access in it).</p>
 </section>
 
     
@@ -666,6 +907,112 @@ does not have this problem: it prefixes per blog itself.</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Works without group flush support.</p>
+</section>
+
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_transient_key">
+        jpkcom_postfilter_transient_key()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_transient_key" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">333</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Name of a plugin transient, with the generation of the last clean-up</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_transient_key</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>With a persistent object cache transients are not in the options table
+and cannot be listed. Clearing them therefore changes their names; the
+old ones expire.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$key</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Transient key (without plugin prefix).</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_transient_key_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_transient_key_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_transient_flush_all">
+        jpkcom_postfilter_transient_flush_all()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_transient_flush_all" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">349</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Clear all plugin transients, wherever they are stored</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_transient_flush_all</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_transient_flush_all_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_transient_flush_all_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
                         </dl>
 
     
@@ -679,7 +1026,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">214</span>
+    <span class="phpdocumentor-element-found-in__line">372</span>
 
     </aside>
 
@@ -739,7 +1086,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">239</span>
+    <span class="phpdocumentor-element-found-in__line">397</span>
 
     </aside>
 
@@ -817,7 +1164,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">262</span>
+    <span class="phpdocumentor-element-found-in__line">420</span>
 
     </aside>
 
@@ -877,7 +1224,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">280</span>
+    <span class="phpdocumentor-element-found-in__line">438</span>
 
     </aside>
 
@@ -925,7 +1272,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">322</span>
+    <span class="phpdocumentor-element-found-in__line">485</span>
 
     </aside>
 
@@ -936,7 +1283,11 @@ does not have this problem: it prefixes per blog itself.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_query_cache_key</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query_args</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, array&lt;string|int, string&gt;&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$active_filters</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">[]</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
-    
+        <section class="phpdocumentor-description"><p>WPML and Polylang narrow a query inside WP_Query, after this key is
+built, so the arguments are the same in every language: until 1.7.3 the
+language requested first after a flush filled the entry for all of them.</p>
+</section>
+
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
@@ -973,6 +1324,12 @@ does not have this problem: it prefixes per blog itself.</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>With the current language; prefix <code class="prettyprint">list_</code> (new entry format).</p>
+</section>
+
+                                    </dd>
                         </dl>
 
             <section>
@@ -994,7 +1351,7 @@ does not have this problem: it prefixes per blog itself.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/cache-manager.php"><a href="files/includes-cache-manager.html"><abbr title="includes/cache-manager.php">cache-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">411</span>
+    <span class="phpdocumentor-element-found-in__line">615</span>
 
     </aside>
 
@@ -1067,12 +1424,18 @@ does not have this problem: it prefixes per blog itself.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_apcu_key">jpkcom_postfilter_apcu_key()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_delete">jpkcom_postfilter_cache_delete()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_flush_group">jpkcom_postfilter_cache_flush_group()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_flush_pending">jpkcom_postfilter_cache_flush_pending()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_generation">jpkcom_postfilter_cache_generation()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_get">jpkcom_postfilter_cache_get()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_renew_generation">jpkcom_postfilter_cache_renew_generation()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_set">jpkcom_postfilter_cache_set()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_stats">jpkcom_postfilter_cache_stats()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_cache_storage_key">jpkcom_postfilter_cache_storage_key()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_query_cache_key">jpkcom_postfilter_query_cache_key()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_transient_delete">jpkcom_postfilter_transient_delete()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_transient_flush_all">jpkcom_postfilter_transient_flush_all()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_transient_get">jpkcom_postfilter_transient_get()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_transient_key">jpkcom_postfilter_transient_key()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_transient_set">jpkcom_postfilter_transient_set()</a></li>
                                             </ul>
                 </li>

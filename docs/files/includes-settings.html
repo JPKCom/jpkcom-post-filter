@@ -122,23 +122,19 @@
     <article class="phpdocumentor-element -file">
         <h2 class="phpdocumentor-content__title">settings.php</h2>
 
-            <p class="phpdocumentor-summary">Settings API + File-Based Settings Cache</p>
+            <p class="phpdocumentor-summary">Settings API</p>
 
         
-            <section class="phpdocumentor-description"><p>Manages plugin settings using the WordPress Settings API with a fast
-file-based cache layer (.ht.jpkcom-post-filter-settings/).</p>
-<p>Cache read priority:</p>
-<ol>
-<li>File cache: .ht.jpkcom-post-filter-settings/{group}.php (PHP array, require_once)</li>
-<li>Fallback: wp_options (DB), then writes the cache file</li>
-</ol>
-<p>On backend save: wp_options + cache file are updated simultaneously.</p>
-<p>Security:</p>
-<ul>
-<li>Directory name starts with .ht. (Apache auto-denies direct access)</li>
-<li>.htaccess generated in settings dir (Deny from all)</li>
-<li>Path validated to prevent directory traversal</li>
-</ul>
+            <section class="phpdocumentor-description"><p>The four settings groups live in wp_options and nowhere else. They are
+autoloaded and read once per request (memoised), so a read costs no query.</p>
+<p>Until 1.7.3 a copy of every group was kept in
+wp-content/.ht.jpkcom-post-filter-settings/{group}.php and read before the
+database. Anything that changes the database without WordPress's option
+hooks - a database import, search-replace, a restored backup - left that
+copy as it was: the site kept running on the old settings, showed them in
+the forms and wrote them back into the database with the next save. The
+copy is gone; includes/settings-migration.php takes over sites where copy
+and database already differ, and removes the old files.</p>
 </section>
 
         
@@ -189,41 +185,6 @@ file-based cache layer (.ht.jpkcom-post-filter-settings/).</p>
 <dd>Check whether a path resolves inside a base directory</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_dir">jpkcom_postfilter_settings_dir()</a>
-    <span>
-                                &nbsp;: string    </span>
-</dt>
-<dd>Settings cache directory of the current site</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_ensure_settings_dir">jpkcom_postfilter_ensure_settings_dir()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Create the settings cache directory and write a protective .htaccess</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_protect_settings_dir">jpkcom_postfilter_protect_settings_dir()</a>
-    <span>
-                                &nbsp;: void    </span>
-</dt>
-<dd>Write the .htaccess and index.php that keep a cache directory private</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_cache_path">jpkcom_postfilter_settings_cache_path()</a>
-    <span>
-                                &nbsp;: string|null    </span>
-</dt>
-<dd>Build the file path for a settings cache file</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_file_cache_enabled">jpkcom_postfilter_settings_file_cache_enabled()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Whether the settings file cache is in use</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_memo_reset">jpkcom_postfilter_settings_memo_reset()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -231,60 +192,40 @@ file-based cache layer (.ht.jpkcom-post-filter-settings/).</p>
 <dd>Invalidate the per-request settings memo</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_read_file">jpkcom_postfilter_settings_read_file()</a>
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_refresh">jpkcom_postfilter_settings_refresh()</a>
     <span>
-                                &nbsp;: array&lt;string, mixed&gt;|null    </span>
+                                &nbsp;: void    </span>
 </dt>
-<dd>Read settings from the file cache</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_write_file">jpkcom_postfilter_settings_write_file()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Write settings to the file cache</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_file">jpkcom_postfilter_settings_delete_file()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Delete a settings cache file</dd>
+<dd>Have the next settings read come from the database, not from the copy
+of the options this request loaded at its start</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_get">jpkcom_postfilter_settings_get()</a>
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
-<dd>Get a settings value (file cache → wp_options fallback)</dd>
+<dd>Get a settings value</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_get_group">jpkcom_postfilter_settings_get_group()</a>
     <span>
                                 &nbsp;: array&lt;string, mixed&gt;    </span>
 </dt>
-<dd>Get all settings for a group (file cache → wp_options fallback)</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_save_refused">jpkcom_postfilter_settings_save_refused()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Has the .htaccess sync refused the current save of a settings group?</dd>
+<dd>Get all settings for a group</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_save">jpkcom_postfilter_settings_save()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
-<dd>Save settings to wp_options AND update the file cache</dd>
+<dd>Save settings to wp_options</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_cache">jpkcom_postfilter_settings_delete_cache()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>Delete the file cache for a settings group (forces DB re-read next time)</dd>
+<dd>Have the next settings read come from the database</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_default_settings">jpkcom_postfilter_default_settings()</a>
@@ -294,11 +235,32 @@ file-based cache layer (.ht.jpkcom-post-filter-settings/).</p>
 <dd>Get the default settings for all groups</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_settings_store_as_is">jpkcom_postfilter_settings_store_as_is()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Store a group exactly as given, without its form sanitizer</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_migrate_pin_per_group_cap">jpkcom_postfilter_migrate_pin_per_group_cap()</a>
     <span>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Keep existing installations at 3 terms per group</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_selectable_post_types">jpkcom_postfilter_selectable_post_types()</a>
+    <span>
+                                &nbsp;: array&lt;string, string&gt;    </span>
+</dt>
+<dd>Post types a General setting may contain</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_inline_css">jpkcom_postfilter_inline_css()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>CSS that is safe to print inside a &lt;style&gt; element</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_sanitize_general_settings">jpkcom_postfilter_sanitize_general_settings()</a>
@@ -369,7 +331,7 @@ file-based cache layer (.ht.jpkcom-post-filter-settings/).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">50</span>
+    <span class="phpdocumentor-element-found-in__line">44</span>
 
     </aside>
 
@@ -436,268 +398,6 @@ the directory itself to be missing.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_dir">
-        jpkcom_postfilter_settings_dir()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_dir" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">98</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Settings cache directory of the current site</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_dir</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
-
-        <section class="phpdocumentor-description"><p>On multisite every site gets its own subdirectory <code class="prettyprint">site-{blog_id}</code>.
-Until 1.5.0 the whole network shared one directory: whichever site last
-wrote general.php or filter_groups.php defined the URL endpoint, the
-filter groups and the caps for every other site - and since 1.5.0 the
-request guard would answer the other sites' valid filter URLs with
-301/410 on that basis. Single sites keep the directory itself.</p>
-</section>
-
-    
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_dir_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_dir_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.5.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">string</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Absolute path without trailing slash.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_ensure_settings_dir">
-        jpkcom_postfilter_ensure_settings_dir()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_ensure_settings_dir" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">117</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Create the settings cache directory and write a protective .htaccess</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_ensure_settings_dir</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-    
-    
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_ensure_settings_dir_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_ensure_settings_dir_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>True if directory exists and is writable, false otherwise.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_protect_settings_dir">
-        jpkcom_postfilter_protect_settings_dir()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_protect_settings_dir" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">166</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Write the .htaccess and index.php that keep a cache directory private</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_protect_settings_dir</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$dir</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
-
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$dir</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Existing directory.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_protect_settings_dir_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_protect_settings_dir_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.5.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-    
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_cache_path">
-        jpkcom_postfilter_settings_cache_path()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_cache_path" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">211</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Build the file path for a settings cache file</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_cache_path</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|null</span></code>
-
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug (alphanumeric + dashes only).</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_cache_path_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_cache_path_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">string|null</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Absolute path to cache file, or null if group name is invalid.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_file_cache_enabled">
-        jpkcom_postfilter_settings_file_cache_enabled()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_file_cache_enabled" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">233</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Whether the settings file cache is in use</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_file_cache_enabled</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-        <section class="phpdocumentor-description"><p>Reads the cache option directly via get_option() to avoid a circular
-dependency (jpkcom_postfilter_settings_get() reads through the cache).</p>
-</section>
-
-    
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_file_cache_enabled_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_file_cache_enabled_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.5.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_memo_reset">
         jpkcom_postfilter_settings_memo_reset()
         <a href="namespaces/default.html#function_jpkcom_postfilter_settings_memo_reset" class="headerlink"><i class="fas fa-link"></i></a>
@@ -706,7 +406,7 @@ dependency (jpkcom_postfilter_settings_get() reads through the cache).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">256</span>
+    <span class="phpdocumentor-element-found-in__line">88</span>
 
     </aside>
 
@@ -717,8 +417,8 @@ dependency (jpkcom_postfilter_settings_get() reads through the cache).</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_memo_reset</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>Called on every settings save, cache deletion and option update, so a
-long-running process (WP-CLI, cron) never reads a stale group.</p>
+        <section class="phpdocumentor-description"><p>Called on every settings save and option update, so a long-running
+process (WP-CLI, cron) never reads a stale group.</p>
 </section>
 
     
@@ -741,43 +441,37 @@ long-running process (WP-CLI, cron) never reads a stale group.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_read_file">
-        jpkcom_postfilter_settings_read_file()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_read_file" class="headerlink"><i class="fas fa-link"></i></a>
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_refresh">
+        jpkcom_postfilter_settings_refresh()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_refresh" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h4>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">271</span>
+    <span class="phpdocumentor-element-found-in__line">108</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Read settings from the file cache</p>
+        <p class="phpdocumentor-summary">Have the next settings read come from the database, not from the copy
+of the options this request loaded at its start</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_read_file</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string, mixed&gt;|null</span></code>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_refresh</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug.</p>
+        <section class="phpdocumentor-description"><p>get_option() answers from that copy, which may predate another
+request's save. Whoever writes the managed .htaccess block has to know
+what is stored now: a block built from an outdated value could reject
+URLs the plugin serves.</p>
 </section>
 
-            </dd>
-            </dl>
-
     
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_read_file_tags">
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_refresh_tags">
         Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_read_file_tags" class="headerlink"><i class="fas fa-link"></i></a>
+        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_refresh_tags" class="headerlink"><i class="fas fa-link"></i></a>
 
     </h5>
     <dl class="phpdocumentor-tag-list">
@@ -785,149 +479,12 @@ long-running process (WP-CLI, cron) never reads a stale group.</p>
                 <span class="phpdocumentor-tag__name">since</span>
             </dt>
                             <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
                                                                                                         
                                     </dd>
                         </dl>
 
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">array&lt;string, mixed&gt;|null</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Settings array, or null on cache miss.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_write_file">
-        jpkcom_postfilter_settings_write_file()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_write_file" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">314</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Write settings to the file cache</p>
-
     
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_write_file</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$settings</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug.</p>
-</section>
-
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$settings</span>
-                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings data to cache.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_write_file_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_write_file_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>True on success, false on failure.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_delete_file">
-        jpkcom_postfilter_settings_delete_file()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_file" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">377</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Delete a settings cache file</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_delete_file</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-    
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_delete_file_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_file_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>True on success.</p>
-</section>
-
-            </section>
-
 </article>
                     <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_get">
@@ -938,11 +495,11 @@ long-running process (WP-CLI, cron) never reads a stale group.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">408</span>
+    <span class="phpdocumentor-element-found-in__line">155</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Get a settings value (file cache → wp_options fallback)</p>
+        <p class="phpdocumentor-summary">Get a settings value</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
@@ -1016,11 +573,11 @@ long-running process (WP-CLI, cron) never reads a stale group.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">424</span>
+    <span class="phpdocumentor-element-found-in__line">171</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Get all settings for a group (file cache → wp_options fallback)</p>
+        <p class="phpdocumentor-summary">Get all settings for a group</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
@@ -1068,67 +625,6 @@ long-running process (WP-CLI, cron) never reads a stale group.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_save_refused">
-        jpkcom_postfilter_settings_save_refused()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_save_refused" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">478</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Has the .htaccess sync refused the current save of a settings group?</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_save_refused</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-        <section class="phpdocumentor-description"><p>A refused save hands this request's copy of the stored value through
-the sanitizer. That copy is what this request loaded - possibly before
-another request committed - so it must not be written to the settings
-cache file, which every request reads before the database (I-1).</p>
-</section>
-
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_save_refused_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_save_refused_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.7.1</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_save">
         jpkcom_postfilter_settings_save()
         <a href="namespaces/default.html#function_jpkcom_postfilter_settings_save" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1137,11 +633,11 @@ cache file, which every request reads before the database (I-1).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">495</span>
+    <span class="phpdocumentor-element-found-in__line">215</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Save settings to wp_options AND update the file cache</p>
+        <p class="phpdocumentor-summary">Save settings to wp_options</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
@@ -1206,18 +702,21 @@ cache file, which every request reads before the database (I-1).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">535</span>
+    <span class="phpdocumentor-element-found-in__line">252</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Delete the file cache for a settings group (forces DB re-read next time)</p>
+        <p class="phpdocumentor-summary">Have the next settings read come from the database</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_delete_cache</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">'*'</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-    
+        <section class="phpdocumentor-description"><p>Until 1.7.3 this deleted the settings file of a group. Kept because it
+is documented for developers.</p>
+</section>
+
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
@@ -1225,7 +724,7 @@ cache file, which every request reads before the database (I-1).</p>
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                  = <span class="phpdocumentor-argument-list__argument__default-value">'*'</span>            </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group slug, or '*' to clear all groups.</p>
+                    <section class="phpdocumentor-description"><p>Settings group slug, or '*' for all groups. Always refreshes all of them.</p>
 </section>
 
             </dd>
@@ -1245,6 +744,12 @@ cache file, which every request reads before the database (I-1).</p>
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>There is no settings file any more.</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -1258,7 +763,7 @@ cache file, which every request reads before the database (I-1).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">570</span>
+    <span class="phpdocumentor-element-found-in__line">270</span>
 
     </aside>
 
@@ -1298,6 +803,83 @@ cache file, which every request reads before the database (I-1).</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_settings_store_as_is">
+        jpkcom_postfilter_settings_store_as_is()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_store_as_is" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">340</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Store a group exactly as given, without its form sanitizer</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_settings_store_as_is</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$settings</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool&nbsp;</span><span class="phpdocumentor-signature__argument__name">$quiet</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">true</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>For writes the admin did not submit through the form: the sanitizer
+drops post types that are not registered at that moment and reads
+missing checkbox keys as &quot;none selected&quot;. Not a save the admin made
+either, so it raises no &quot;update your server rules&quot; notice
+(includes/server-rules-check.php) unless <code class="prettyprint">$quiet</code> is false. The
+.htaccess sync still runs, and may refuse the write.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$group</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Settings group slug.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$settings</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Value to store.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$quiet</span>
+                : <span class="phpdocumentor-argument-list__argument__type">bool</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">true</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Raise no notice.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_settings_store_as_is_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_settings_store_as_is_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_migrate_pin_per_group_cap">
         jpkcom_postfilter_migrate_pin_per_group_cap()
         <a href="namespaces/default.html#function_jpkcom_postfilter_migrate_pin_per_group_cap" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1306,7 +888,7 @@ cache file, which every request reads before the database (I-1).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">653</span>
+    <span class="phpdocumentor-element-found-in__line">397</span>
 
     </aside>
 
@@ -1335,7 +917,7 @@ The General sanitizer is detached for this one write: it filters
 enabled_post_types / auto_inject against the post types registered at that
 moment (a CPT of a plugin that loads later would be dropped for good) and
 reads missing checkbox keys as &quot;none selected&quot;. The add_option_* /
-update_option_* actions still run and refresh the memo and cache file.</p>
+update_option_* actions still run and refresh the memo.</p>
 </section>
 
     
@@ -1366,6 +948,132 @@ update_option_* actions still run and refresh the memo and cache file.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_selectable_post_types">
+        jpkcom_postfilter_selectable_post_types()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_selectable_post_types" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">502</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Post types a General setting may contain</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_selectable_post_types</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>Every public one, plus those the setting holds already: a post type
+whose plugin is switched off for a while, or that is only registered on
+the front end, must survive a save of an unrelated setting (until 1.7.3
+it was dropped). A new name still has to be registered.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$key</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>'enabled_post_types' or 'auto_inject'.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_selectable_post_types_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_selectable_post_types_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Post type names as keys and values.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_inline_css">
+        jpkcom_postfilter_inline_css()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_inline_css" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">526</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">CSS that is safe to print inside a &lt;style&gt; element</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_inline_css</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$css</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Only <code class="prettyprint">&lt;/style</code> ends the element, in any case, so only that is escaped -
+as <code class="prettyprint">&lt;\/style</code>, which means the same inside a CSS string.
+wp_strip_all_tags(), used until 1.7.3, took every <code class="prettyprint">&lt;</code> for the start of a
+tag and cut the CSS there: <code class="prettyprint">@media (width &lt;= 600px)</code>.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$css</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>CSS.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_inline_css_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_inline_css_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_sanitize_general_settings">
         jpkcom_postfilter_sanitize_general_settings()
         <a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_general_settings" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1374,7 +1082,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">773</span>
+    <span class="phpdocumentor-element-found-in__line">541</span>
 
     </aside>
 
@@ -1434,7 +1142,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">873</span>
+    <span class="phpdocumentor-element-found-in__line">627</span>
 
     </aside>
 
@@ -1494,7 +1202,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">951</span>
+    <span class="phpdocumentor-element-found-in__line">705</span>
 
     </aside>
 
@@ -1554,7 +1262,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">978</span>
+    <span class="phpdocumentor-element-found-in__line">729</span>
 
     </aside>
 
@@ -1614,7 +1322,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1038</span>
+    <span class="phpdocumentor-element-found-in__line">785</span>
 
     </aside>
 
@@ -1662,7 +1370,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1112</span>
+    <span class="phpdocumentor-element-found-in__line">859</span>
 
     </aside>
 
@@ -1722,7 +1430,7 @@ update_option_* actions still run and refresh the memo and cache file.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/settings.php"><a href="files/includes-settings.html"><abbr title="includes/settings.php">settings.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1186</span>
+    <span class="phpdocumentor-element-found-in__line">933</span>
 
     </aside>
 
@@ -1800,29 +1508,24 @@ For 'vars_only' mode, all defaults are included.</p>
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_default_settings">jpkcom_postfilter_default_settings()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_ensure_settings_dir">jpkcom_postfilter_ensure_settings_dir()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_color_scheme_vars">jpkcom_postfilter_get_color_scheme_vars()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_css_var_defaults">jpkcom_postfilter_get_css_var_defaults()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_merged_css_vars">jpkcom_postfilter_get_merged_css_vars()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_inline_css">jpkcom_postfilter_inline_css()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_migrate_pin_per_group_cap">jpkcom_postfilter_migrate_pin_per_group_cap()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_path_is_inside">jpkcom_postfilter_path_is_inside()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_protect_settings_dir">jpkcom_postfilter_protect_settings_dir()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_cache_settings">jpkcom_postfilter_sanitize_cache_settings()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_filter_groups_settings">jpkcom_postfilter_sanitize_filter_groups_settings()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_general_settings">jpkcom_postfilter_sanitize_general_settings()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_layout_settings">jpkcom_postfilter_sanitize_layout_settings()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_cache_path">jpkcom_postfilter_settings_cache_path()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_selectable_post_types">jpkcom_postfilter_selectable_post_types()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_cache">jpkcom_postfilter_settings_delete_cache()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_delete_file">jpkcom_postfilter_settings_delete_file()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_dir">jpkcom_postfilter_settings_dir()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_file_cache_enabled">jpkcom_postfilter_settings_file_cache_enabled()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_get">jpkcom_postfilter_settings_get()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_get_group">jpkcom_postfilter_settings_get_group()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_memo_reset">jpkcom_postfilter_settings_memo_reset()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_read_file">jpkcom_postfilter_settings_read_file()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_refresh">jpkcom_postfilter_settings_refresh()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_save">jpkcom_postfilter_settings_save()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_save_refused">jpkcom_postfilter_settings_save_refused()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_write_file">jpkcom_postfilter_settings_write_file()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_settings_store_as_is">jpkcom_postfilter_settings_store_as_is()</a></li>
                                             </ul>
                 </li>
                     </ul>

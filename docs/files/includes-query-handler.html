@@ -182,11 +182,46 @@
 <dd>Build a WP_Query tax_query array from an active filters map</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_post_type_is_listable">jpkcom_postfilter_post_type_is_listable()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether a list may show a post type to whoever reads the page</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_list_post_types">jpkcom_postfilter_list_post_types()</a>
+    <span>
+                                &nbsp;: string|array&lt;string|int, string&gt;|null    </span>
+</dt>
+<dd>What a list attribute&#039;s post type means for WP_Query</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_build_query_args">jpkcom_postfilter_build_query_args()</a>
     <span>
                                 &nbsp;: array&lt;string, mixed&gt;    </span>
 </dt>
 <dd>Build WP_Query args for a filtered post list</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_query_is_random">jpkcom_postfilter_query_is_random()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether a query is ordered at random</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_query_to_cache">jpkcom_postfilter_query_to_cache()</a>
+    <span>
+                                &nbsp;: <abbr title="array{query: \WP_Query, posts: array<int,string>}">WP_Query, posts: array<int,string>}</abbr>|null    </span>
+</dt>
+<dd>What is stored of an executed query: the query without its posts, plus their IDs</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_query_from_cache">jpkcom_postfilter_query_from_cache()</a>
+    <span>
+                                &nbsp;: <abbr title="\WP_Query">WP_Query</abbr>|null    </span>
+</dt>
+<dd>The query a cache entry stands for, with the posts as they are now</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_run_query">jpkcom_postfilter_run_query()</a>
@@ -271,6 +306,128 @@ logic (e.g., must match the category group AND the tag group).</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_post_type_is_listable">
+        jpkcom_postfilter_post_type_is_listable()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_post_type_is_listable" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">108</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether a list may show a post type to whoever reads the page</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_post_type_is_listable</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>The post type comes from a shortcode or block attribute, which every
+contributor can write. Plugins keep form submissions or logs in
+internal post types with the status &quot;publish&quot;: until 1.7.3 a list
+printed them. An internal type has to be allowed on this site, see
+includes/internal-types.php.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type slug.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_post_type_is_listable_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_post_type_is_listable_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_list_post_types">
+        jpkcom_postfilter_list_post_types()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_list_post_types" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">143</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">What a list attribute&#039;s post type means for WP_Query</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_list_post_types</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|array&lt;string|int, string&gt;|null</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type slug, or 'any'.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_list_post_types_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_list_post_types_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|array&lt;string|int, string&gt;|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The value for <code class="prettyprint">post_type</code>, null when nothing may be listed.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_build_query_args">
         jpkcom_postfilter_build_query_args()
         <a href="namespaces/default.html#function_jpkcom_postfilter_build_query_args" class="headerlink"><i class="fas fa-link"></i></a>
@@ -279,7 +436,7 @@ logic (e.g., must match the category group AND the tag group).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">107</span>
+    <span class="phpdocumentor-element-found-in__line">186</span>
 
     </aside>
 
@@ -292,7 +449,7 @@ logic (e.g., must match the category group AND the tag group).</p>
 
         <section class="phpdocumentor-description"><p>Merges caller attributes with active filters into a complete set of
 WP_Query arguments. Accepted keys in <code class="prettyprint">$atts</code>:</p>
-<p>post_type  (string)  Post type slug.              Default: 'post'
+<p>post_type  (string)  Post type slug, or an array. Default: 'post'
 limit      (int)     posts_per_page value.        Default: -1 (all)
 orderby    (string)  WP orderby value.            Default: 'date'
 order      (string)  ASC|DESC.                    Default: 'DESC'
@@ -348,6 +505,190 @@ paged      (int)     Current pagination page.     Default: auto-detected</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_query_is_random">
+        jpkcom_postfilter_query_is_random()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_is_random" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">295</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether a query is ordered at random</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_query_is_random</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query_args</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p><code class="prettyprint">rand</code>, <code class="prettyprint">RAND(5)</code>, as a string of several fields or as an array. A
+cached random order stays the same for everyone until the TTL.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query_args</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>WP_Query arguments.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_query_is_random_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_is_random_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_query_to_cache">
+        jpkcom_postfilter_query_to_cache()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_to_cache" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">318</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">What is stored of an executed query: the query without its posts, plus their IDs</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_query_to_cache</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Query">WP_Query</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><abbr title="array{query: \WP_Query, posts: array<int,string>}">WP_Query, posts: array<int,string>}</abbr>|null</span></code>
+
+        <section class="phpdocumentor-description"><p>Until 1.7.3 the whole WP_Query was stored, posts included. A hit
+printed the posts as they were when the entry was made, and with APCu
+the templates loaded meta, terms and thumbnails post by post, because
+WP_Query primes those caches only when it runs.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Query">WP_Query</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Executed query.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_query_to_cache_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_to_cache_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><abbr title="array{query: \WP_Query, posts: array<int,string>}">WP_Query, posts: array<int,string>}</abbr>|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Null when it is not worth, or not possible, to store it.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_query_from_cache">
+        jpkcom_postfilter_query_from_cache()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_from_cache" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">356</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The query a cache entry stands for, with the posts as they are now</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_query_from_cache</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$entry</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><abbr title="\WP_Query">WP_Query</abbr>|null</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$entry</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Cached value.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_query_from_cache_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_query_from_cache_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type"><abbr title="\WP_Query">WP_Query</abbr>|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Null when there is no usable entry: also when one of the posts is gone or changed its status.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_run_query">
         jpkcom_postfilter_run_query()
         <a href="namespaces/default.html#function_jpkcom_postfilter_run_query" class="headerlink"><i class="fas fa-link"></i></a>
@@ -356,7 +697,7 @@ paged      (int)     Current pagination page.     Default: auto-detected</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/query-handler.php"><a href="files/includes-query-handler.html"><abbr title="includes/query-handler.php">query-handler.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">216</span>
+    <span class="phpdocumentor-element-found-in__line">399</span>
 
     </aside>
 
@@ -368,7 +709,8 @@ paged      (int)     Current pagination page.     Default: auto-detected</p>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_run_query</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query_args</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, array&lt;string|int, string&gt;&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$active_filters</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">[]</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type"><abbr title="\WP_Query">WP_Query</abbr></span></code>
 
         <section class="phpdocumentor-description"><p>Results are stored using the cache manager. Pass <code class="prettyprint">'cache' =&gt; false</code> in
-<code class="prettyprint">$query_args</code> to bypass the cache for a specific call.</p>
+<code class="prettyprint">$query_args</code> to bypass the cache for a specific call. A random order is
+never cached.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -443,6 +785,11 @@ paged      (int)     Current pagination page.     Default: auto-detected</p>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_build_query_args">jpkcom_postfilter_build_query_args()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_build_tax_query">jpkcom_postfilter_build_tax_query()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_list_post_types">jpkcom_postfilter_list_post_types()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_post_type_is_listable">jpkcom_postfilter_post_type_is_listable()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_query_from_cache">jpkcom_postfilter_query_from_cache()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_query_is_random">jpkcom_postfilter_query_is_random()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_query_to_cache">jpkcom_postfilter_query_to_cache()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_run_query">jpkcom_postfilter_run_query()</a></li>
                                             </ul>
                 </li>

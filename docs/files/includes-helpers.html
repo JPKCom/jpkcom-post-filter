@@ -201,7 +201,7 @@
     <span>
                                 &nbsp;: mixed    </span>
 </dt>
-<dd>Get a plugin option with settings file cache support</dd>
+<dd>Get a plugin option</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_array_flatten">jpkcom_postfilter_array_flatten()</a>
@@ -225,7 +225,14 @@
 <dd>Get currently active filter slugs from query vars</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_build_filter_url">jpkcom_postfilter_build_filter_url()</a>
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_unique_id">jpkcom_postfilter_unique_id()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>An id attribute that is used once per page</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="-deprecated" href="namespaces/default.html#function_jpkcom_postfilter_build_filter_url">jpkcom_postfilter_build_filter_url()</a>
     <span>
                                 &nbsp;: string    </span>
 </dt>
@@ -514,20 +521,18 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">147</span>
+    <span class="phpdocumentor-element-found-in__line">145</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">Get a plugin option with settings file cache support</p>
+        <p class="phpdocumentor-summary">Get a plugin option</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_get_option</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$key</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$default</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
 
-        <section class="phpdocumentor-description"><p>Reads from file cache first (fast), falls back to wp_options (DB).</p>
-</section>
-
+    
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
     <dl class="phpdocumentor-argument-list">
                     <dt class="phpdocumentor-argument-list__entry">
@@ -535,7 +540,7 @@
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group (maps to cache file name).</p>
+                    <section class="phpdocumentor-description"><p>Settings group.</p>
 </section>
 
             </dd>
@@ -594,7 +599,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">168</span>
+    <span class="phpdocumentor-element-found-in__line">166</span>
 
     </aside>
 
@@ -654,7 +659,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">186</span>
+    <span class="phpdocumentor-element-found-in__line">184</span>
 
     </aside>
 
@@ -702,7 +707,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">202</span>
+    <span class="phpdocumentor-element-found-in__line">200</span>
 
     </aside>
 
@@ -744,6 +749,65 @@
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_unique_id">
+        jpkcom_postfilter_unique_id()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_unique_id" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">235</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">An id attribute that is used once per page</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_unique_id</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The first caller gets the id as it is, so custom CSS for a page with one
+filter bar keeps working; every further one gets a number appended.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Wanted id.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_unique_id_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_unique_id_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - -deprecated">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_build_filter_url">
         jpkcom_postfilter_build_filter_url()
         <a href="namespaces/default.html#function_jpkcom_postfilter_build_filter_url" class="headerlink"><i class="fas fa-link"></i></a>
@@ -752,18 +816,27 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">238</span>
+    <span class="phpdocumentor-element-found-in__line">261</span>
 
     </aside>
 
         <p class="phpdocumentor-summary">Build a SEO-friendly filter URL</p>
 
+                <div class="phpdocumentor-admonition">
+        <svg class="phpdocumentor-admonition__icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <article>
+                <p>Use jpkcom_postfilter_get_filter_url(), which this calls.</p>
+
+            </article>
+        </div>
     
-    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <code class="phpdocumentor-code phpdocumentor-signature -deprecated">
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_build_filter_url</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$base_url</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, array&lt;string|int, string&gt;&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$filters</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$page</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">0</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
-        <section class="phpdocumentor-description"><p>Constructs a URL like: /blog/filter/cat-1+cat-2/tag-1/</p>
+        <section class="phpdocumentor-description"><p>Until 1.7.3 this function wrote the groups in the order it was given
+them and no <code class="prettyprint">_</code> for a group without selection, so a term of the second
+group gave a URL that lost its filter.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -960,7 +1033,7 @@ leaves <code class="prettyprint">found_posts</code> at 0, so the page count is t
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_array_flatten">jpkcom_postfilter_array_flatten()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_build_filter_url">jpkcom_postfilter_build_filter_url()</a></li>
+                                                    <li class="-deprecated"><a href="namespaces/default.html#function_jpkcom_postfilter_build_filter_url">jpkcom_postfilter_build_filter_url()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_debug_log">jpkcom_postfilter_debug_log()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_active_filters">jpkcom_postfilter_get_active_filters()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_get_current_archive_url">jpkcom_postfilter_get_current_archive_url()</a></li>
@@ -970,6 +1043,7 @@ leaves <code class="prettyprint">found_posts</code> at 0, so the page count is t
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_results_status">jpkcom_postfilter_results_status()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_csv_ids">jpkcom_postfilter_sanitize_csv_ids()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_sanitize_csv_slugs">jpkcom_postfilter_sanitize_csv_slugs()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_unique_id">jpkcom_postfilter_unique_id()</a></li>
                                             </ul>
                 </li>
                     </ul>

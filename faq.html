@@ -27,7 +27,8 @@ and Oxygen elements.</p>
 on the same page?</strong> Yes. Each shortcode/block/widget set is
 paired by <code>post_type</code> attribute. The JS matches
 <code>[data-jpkpf-filter-bar][data-jpkpf-post-type="X"]</code> with
-<code>[data-jpkpf-results][data-jpkpf-post-type="X"]</code>.</p>
+<code>[data-jpkpf-results][data-jpkpf-post-type="X"]</code>. This
+includes several bars in the dropdown layout (since 1.8.0).</p>
 <p><strong>Do the Gutenberg blocks work in the Full Site Editor
 (FSE)?</strong> Yes. All three blocks work in FSE templates. The
 pagination block can be placed above and/or below the list block — the
@@ -41,12 +42,11 @@ auto-inject mode, shortcodes, or Gutenberg blocks.</p>
 <p><strong>How do I clear the plugin cache?</strong> Go to <strong>Post
 Filter → Cache</strong> and click one of the Clear Cache buttons. Caches
 are also invalidated automatically when posts or terms are saved or
-deleted.</p>
+deleted, with every object cache (since 1.8.0).</p>
 <p><strong>How do I change the URL segment from “filter” to something
 else?</strong> Change the <strong>URL Endpoint</strong> in <strong>Post
-Filter → General</strong>, then click <strong>Flush Rewrite
-Rules</strong> (or visit <strong>Settings → Permalinks</strong> and
-save).</p>
+Filter → General</strong>, and save. The rewrite rules follow
+automatically; old filter URLs answer with a 404.</p>
 <p><strong>How do I disable the plugin’s CSS entirely?</strong> Set
 <strong>Stylesheet Mode</strong> to “Disabled” in <strong>Post Filter →
 Layout &amp; Design → Advanced</strong>. You are then fully responsible

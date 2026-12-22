@@ -129,7 +129,7 @@
     margin-block-end: 20px;
 }
 
-.jpkpf-settings-section legend,
+.jpkpf-settings-section legend:not(.screen-reader-text),
 .jpkpf-settings-section h3 {
     font-size: 13px;
     font-weight: 600;
@@ -220,12 +220,6 @@
     background: #f6f7f7;
     color: #1d2327;
     border-color: #8c8f94;
-}
-
-/* Disabled state when color text is not a valid hex */
-.jpkpf-color-swatch:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
 }
 
 /* ==========================================================================

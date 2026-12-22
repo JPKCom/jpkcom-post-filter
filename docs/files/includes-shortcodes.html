@@ -290,7 +290,7 @@ class     (string)  Extra CSS class.                    Default: ''</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/shortcodes.php"><a href="files/includes-shortcodes.html"><abbr title="includes/shortcodes.php">shortcodes.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">178</span>
+    <span class="phpdocumentor-element-found-in__line">180</span>
 
     </aside>
 
@@ -305,8 +305,10 @@ class     (string)  Extra CSS class.                    Default: ''</p>
 stores the query for [jpkcom_postfilter_pagination], and renders the
 post list via the selected layout template.</p>
 <p>Attributes:
-post_type (string)  Post type slug.                Default: 'post'
-layout    (string)  cards | rows | minimal.        Default: backend setting
+post_type (string)  Post type slug. Internal types print nothing
+unless the site allows them, see
+jpkcom_postfilter_post_type_is_listable(). Default: 'post'
+layout    (string)  cards | rows | minimal | theme. Default: backend setting
 limit     (int)     posts_per_page. -1 = all.      Default: -1
 orderby   (string)  date | title | menu_order.     Default: 'date'
 order     (string)  ASC | DESC.                    Default: 'DESC'
@@ -361,7 +363,7 @@ class     (string)  Extra CSS class.               Default: ''</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/shortcodes.php"><a href="files/includes-shortcodes.html"><abbr title="includes/shortcodes.php">shortcodes.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">252</span>
+    <span class="phpdocumentor-element-found-in__line">262</span>
 
     </aside>
 

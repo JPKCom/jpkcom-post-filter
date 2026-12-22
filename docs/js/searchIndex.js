@@ -161,6 +161,16 @@ Search.appendIndex(
             "summary": "Register\u0020every\u0020ability\u0020this\u0020plugin\u0020provides",
             "url": "namespaces/default.html#function_jpkcom_postfilter_register_abilities"
         },                {
+            "fqsen": "\\jpkcom_postfilter_post_type_choices\u0028\u0029",
+            "name": "jpkcom_postfilter_post_type_choices",
+            "summary": "Post\u0020types\u0020for\u0020a\u0020list\u0020of\u0020checkboxes\u003A\u0020every\u0020public\u0020one,\u0020then\u0020those\u0020that\u0020are\nselected\u0020already\u0020but\u0020not\u0020public\u0020or\u0020not\u0020registered\u0020in\u0020this\u0020request",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_post_type_choices"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_missing_note\u0028\u0029",
+            "name": "jpkcom_postfilter_missing_note",
+            "summary": "Print\u0020the\u0020note\u0020next\u0020to\u0020a\u0020selected\u0020post\u0020type\u0020that\u0020is\u0020not\u0020registered",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_missing_note"
+        },                {
             "fqsen": "\\jpkcom_postfilter_field_enabled_post_types\u0028\u0029",
             "name": "jpkcom_postfilter_field_enabled_post_types",
             "summary": "Render\u003A\u0020Enabled\u0020Post\u0020Types\u0020checkboxes",
@@ -341,11 +351,6 @@ Search.appendIndex(
             "summary": "Render\u003A\u0020Transient\u0020Cache\u0020checkbox",
             "url": "namespaces/default.html#function_jpkcom_postfilter_field_transient_cache_enabled"
         },                {
-            "fqsen": "\\jpkcom_postfilter_field_settings_cache_enabled\u0028\u0029",
-            "name": "jpkcom_postfilter_field_settings_cache_enabled",
-            "summary": "Render\u003A\u0020Settings\u0020File\u0020Cache\u0020checkbox",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_field_settings_cache_enabled"
-        },                {
             "fqsen": "\\jpkcom_postfilter_field_cache_ttl\u0028\u0029",
             "name": "jpkcom_postfilter_field_cache_ttl",
             "summary": "Render\u003A\u0020Cache\u0020TTL\u0020number\u0020field",
@@ -385,6 +390,16 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_page_import_export",
             "summary": "Render\u003A\u0020Import\u0020\/\u0020Export\u0020page",
             "url": "namespaces/default.html#function_jpkcom_postfilter_page_import_export"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_page_has_filter\u0028\u0029",
+            "name": "jpkcom_postfilter_page_has_filter",
+            "summary": "Whether\u0020the\u0020requested\u0020page\u0020has\u0020a\u0020filter\u0020bar,\u0020list\u0020or\u0020pagination,\u0020as\u0020far\nas\u0020that\u0020can\u0020be\u0020told\u0020before\u0020it\u0020is\u0020rendered",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_page_has_filter"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_assets_on_demand\u0028\u0029",
+            "name": "jpkcom_postfilter_assets_on_demand",
+            "summary": "Whether\u0020script\u0020and\u0020stylesheet\u0020are\u0020only\u0020loaded\u0020where\u0020they\u0020are\u0020needed\u0020\u0028Layout\u0020setting,\u0020off\u0020by\u0020default\u0029",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_assets_on_demand"
         },                {
             "fqsen": "\\jpkcom_postfilter_prerun_list_blocks\u0028\u0029",
             "name": "jpkcom_postfilter_prerun_list_blocks",
@@ -441,6 +456,26 @@ Search.appendIndex(
             "summary": "APCu\u0020key\u0020for\u0020a\u0020plugin\u0020cache\u0020key,\u0020scoped\u0020to\u0020this\u0020site",
             "url": "namespaces/default.html#function_jpkcom_postfilter_apcu_key"
         },                {
+            "fqsen": "\\jpkcom_postfilter_cache_generation\u0028\u0029",
+            "name": "jpkcom_postfilter_cache_generation",
+            "summary": "The\u0020value\u0020every\u0020key\u0020of\u0020Layers\u00202\u0020and\u00204\u0020starts\u0020with\u003B\u0020a\u0020flush\u0020changes\u0020it",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_cache_generation"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_cache_renew_generation\u0028\u0029",
+            "name": "jpkcom_postfilter_cache_renew_generation",
+            "summary": "Give\u0020the\u0020current\u0020site\u0020a\u0020new\u0020generation",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_cache_renew_generation"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_cache_flush_pending\u0028\u0029",
+            "name": "jpkcom_postfilter_cache_flush_pending",
+            "summary": "shutdown\u003A\u0020carry\u0020out\u0020the\u0020flushes\u0020that\u0020were\u0020put\u0020off,\u0020on\u0020every\u0020site\u0020they\u0020belong\u0020to",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_cache_flush_pending"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_cache_storage_key\u0028\u0029",
+            "name": "jpkcom_postfilter_cache_storage_key",
+            "summary": "Key\u0020an\u0020entry\u0020is\u0020stored\u0020under\u003A\u0020the\u0020generation\u0020and\u0020the\u0020key",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_cache_storage_key"
+        },                {
             "fqsen": "\\jpkcom_postfilter_cache_get\u0028\u0029",
             "name": "jpkcom_postfilter_cache_get",
             "summary": "Get\u0020a\u0020value\u0020from\u0020the\u0020plugin\u0027s\u0020object\u0020cache\u0020group",
@@ -460,6 +495,16 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_cache_flush_group",
             "summary": "Flush\u0020all\u0020plugin\u0020object\u002Dcache\u0020entries",
             "url": "namespaces/default.html#function_jpkcom_postfilter_cache_flush_group"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_transient_key\u0028\u0029",
+            "name": "jpkcom_postfilter_transient_key",
+            "summary": "Name\u0020of\u0020a\u0020plugin\u0020transient,\u0020with\u0020the\u0020generation\u0020of\u0020the\u0020last\u0020clean\u002Dup",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_transient_key"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_transient_flush_all\u0028\u0029",
+            "name": "jpkcom_postfilter_transient_flush_all",
+            "summary": "Clear\u0020all\u0020plugin\u0020transients,\u0020wherever\u0020they\u0020are\u0020stored",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_transient_flush_all"
         },                {
             "fqsen": "\\jpkcom_postfilter_transient_get\u0028\u0029",
             "name": "jpkcom_postfilter_transient_get",
@@ -641,6 +686,26 @@ Search.appendIndex(
             "summary": "Fetch\u0020and\u0020decode\u0020a\u0020remote\u0020manifest\u0020file.",
             "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_get_remote_manifest"
         },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Acheck_again\u0028\u0029",
+            "name": "check_again",
+            "summary": "\u0022Check\u0020again\u0022\u0020on\u0020the\u0020Updates\u0020screen\u003A\u0020ask\u0020for\u0020every\u0020member\u0027s\u0020manifest\u0020now.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_check_again"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Ais_due\u0028\u0029",
+            "name": "is_due",
+            "summary": "Whether\u0020\u0022Check\u0020again\u0022\u0020asked\u0020for\u0020this\u0020manifest\u0020and\u0020it\u0020was\u0020not\u0020fetched\u0020since.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_is_due"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003A\u0024recheck",
+            "name": "recheck",
+            "summary": "",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#property_recheck"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Aset_recheck\u0028\u0029",
+            "name": "set_recheck",
+            "summary": "Store\u0020the\u0020state\u0020of\u0020\u0022Check\u0020again\u0022.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_set_recheck"
+        },                {
             "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Aremember_failure\u0028\u0029",
             "name": "remember_failure",
             "summary": "Back\u0020off\u0020after\u0020a\u0020failed\u0020manifest\u0020fetch.",
@@ -665,6 +730,16 @@ Search.appendIndex(
             "name": "check_update",
             "summary": "Inject\u0020update\u0020information\u0020for\u0020every\u0020family\u0020member.",
             "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_check_update"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Ais_update_requested\u0028\u0029",
+            "name": "is_update_requested",
+            "summary": "Whether\u0020this\u0020request\u0020is\u0020an\u0020update\u0020of\u0020this\u0020plugin\u0020that\u0020someone\u0020clicked,\u0020or\nnamed\u0020on\u0020the\u0020command\u0020line\u0020of\u0020WP\u002DCLI.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_is_update_requested"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Ais_named_in_cli_update\u0028\u0029",
+            "name": "is_named_in_cli_update",
+            "summary": "Whether\u0020this\u0020process\u0020is\u0020\u0060wp\u0020plugin\u0020update\u0020\u003Cplugin\u003E...\u0060\u0020and\u0020names\u0020this\u0020plugin.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#method_is_named_in_cli_update"
         },                {
             "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003Aentry\u0028\u0029",
             "name": "entry",
@@ -748,13 +823,23 @@ Search.appendIndex(
         },                {
             "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003AREAD_FETCH_BUDGET",
             "name": "READ_FETCH_BUDGET",
-            "summary": "Uncached\u0020manifest\u0020fetches\u0020allowed\u0020per\u0020request\u0020while\u0020rendering\u0020update\u0020data.",
+            "summary": "Manifest\u0020fetches\u0020allowed\u0020per\u0020request\u0020while\u0020rendering\u0020update\u0020data.",
             "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#constant_READ_FETCH_BUDGET"
         },                {
             "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003ASLOW_FETCH_SECONDS",
             "name": "SLOW_FETCH_SECONDS",
             "summary": "A\u0020successful\u0020fetch\u0020slower\u0020than\u0020this\u0020\u0028seconds\u0029\u0020also\u0020trips\u0020the\u0020host\u0020breaker.",
             "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#constant_SLOW_FETCH_SECONDS"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003ARECHECK_SECONDS",
+            "name": "RECHECK_SECONDS",
+            "summary": "\u0022Check\u0020again\u0022\u0020starts\u0020no\u0020further\u0020fetch\u0020after\u0020this\u0020many\u0020seconds.\u0020The\u0020value\u0020is\nwhat\u0020a\u0020cold\u0020read\u0020may\u0020already\u0020take\u0020before\u0020its\u0020last\u0020fetch\u003A\u0020READ_FETCH_BUDGET\u0020\u002D\u00201\nfetches\u0020just\u0020below\u0020SLOW_FETCH_SECONDS.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#constant_RECHECK_SECONDS"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003ARECHECK_KEY",
+            "name": "RECHECK_KEY",
+            "summary": "Site\u0020transient\u0020with\u0020the\u0020state\u0020of\u0020\u0022Check\u0020again\u0022\u003A\u0020\u0060at\u0060\u0020\u0028time\u0020of\u0020the\u0020click\u0029\nand\u0020\u0060due\u0060\u0020\u0028slugs\u0020whose\u0020cached\u0020manifest\u0020still\u0020has\u0020to\u0020be\u0020replaced\u0029.",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#constant_RECHECK_KEY"
         },                {
             "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003A\u0024plugin_slug",
             "name": "plugin_slug",
@@ -801,10 +886,15 @@ Search.appendIndex(
             "summary": "",
             "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#property_read_fetches"
         },                {
-            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003A\u0024validated_urls",
-            "name": "validated_urls",
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003A\u0024host_failed",
+            "name": "host_failed",
             "summary": "",
-            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#property_validated_urls"
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#property_host_failed"
+        },                {
+            "fqsen": "\\JPKComPostFilterGitUpdate\\JPKComGitPluginUpdater\u003A\u003A\u0024asked",
+            "name": "asked",
+            "summary": "",
+            "url": "classes/JPKComPostFilterGitUpdate-JPKComGitPluginUpdater.html#property_asked"
         },                {
             "fqsen": "\\DONOTCACHEPAGE",
             "name": "DONOTCACHEPAGE",
@@ -1178,7 +1268,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\jpkcom_postfilter_get_option\u0028\u0029",
             "name": "jpkcom_postfilter_get_option",
-            "summary": "Get\u0020a\u0020plugin\u0020option\u0020with\u0020settings\u0020file\u0020cache\u0020support",
+            "summary": "Get\u0020a\u0020plugin\u0020option",
             "url": "namespaces/default.html#function_jpkcom_postfilter_get_option"
         },                {
             "fqsen": "\\jpkcom_postfilter_array_flatten\u0028\u0029",
@@ -1195,6 +1285,11 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_get_active_filters",
             "summary": "Get\u0020currently\u0020active\u0020filter\u0020slugs\u0020from\u0020query\u0020vars",
             "url": "namespaces/default.html#function_jpkcom_postfilter_get_active_filters"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_unique_id\u0028\u0029",
+            "name": "jpkcom_postfilter_unique_id",
+            "summary": "An\u0020id\u0020attribute\u0020that\u0020is\u0020used\u0020once\u0020per\u0020page",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_unique_id"
         },                {
             "fqsen": "\\jpkcom_postfilter_build_filter_url\u0028\u0029",
             "name": "jpkcom_postfilter_build_filter_url",
@@ -1291,6 +1386,11 @@ Search.appendIndex(
             "summary": "Write\u0020a\u0020new\u0020managed\u0020block\u0020only\u0020if\u0020it\u0020is\u0020provably\u0020looser\u0020\u0028R161\u002D3\u0029",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_loosen_to"
         },                {
+            "fqsen": "\\jpkcom_postfilter_htaccess_dir_loads\u0028\u0029",
+            "name": "jpkcom_postfilter_htaccess_dir_loads",
+            "summary": "Which\u0020WordPress\u0020does\u0020the\u0020index.php\u0020of\u0020a\u0020directory\u0020load\u003F",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_dir_loads"
+        },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_home_file\u0028\u0029",
             "name": "jpkcom_postfilter_htaccess_home_file",
             "summary": "Path\u0020of\u0020the\u0020site\u0027s\u0020.htaccess\u0020as\u0020WordPress\u0020derives\u0020it\u003A\u0020get_home_path\u0028\u0029",
@@ -1355,11 +1455,6 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_htaccess_refused",
             "summary": "Was\u0020the\u0020last\u0020save\u0020of\u0020an\u0020option\u0020refused\u0020in\u0020this\u0020request\u003F",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_refused"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_htaccess_cache_pending\u0028\u0029",
-            "name": "jpkcom_postfilter_htaccess_cache_pending",
-            "summary": "Has\u0020an\u0020accepted\u0020step\u0020of\u0020the\u0020current\u0020save\u0020let\u0020the\u0020sanitizer\u0020rewrite\u0020the\nsettings\u0020cache\u0020file,\u0020with\u0020the\u0020commit\u0020still\u0020to\u0020come\u003F",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_cache_pending"
         },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_server_reads\u0028\u0029",
             "name": "jpkcom_postfilter_htaccess_server_reads",
@@ -1441,11 +1536,6 @@ Search.appendIndex(
             "summary": "Loosen\u0020the\u0020block\u0020for\u0020a\u0020submitted\u0020option\u0020value,\u0020before\u0020it\u0020is\u0020committed",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_prepare_save"
         },                {
-            "fqsen": "\\jpkcom_postfilter_htaccess_restore_cache\u0028\u0029",
-            "name": "jpkcom_postfilter_htaccess_restore_cache",
-            "summary": "Put\u0020an\u0020option\u0027s\u0020settings\u0020cache\u0020file\u0020back\u0020on\u0020the\u0020stored\u0020value",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_restore_cache"
-        },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_before_save\u0028\u0029",
             "name": "jpkcom_postfilter_htaccess_before_save",
             "summary": "sanitize_option_\u007Boption\u007D,\u0020priority\u00205\u003A\u0020loosen\u0020first,\u0020or\u0020refuse",
@@ -1463,7 +1553,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_after_settings_saved\u0028\u0029",
             "name": "jpkcom_postfilter_htaccess_after_settings_saved",
-            "summary": "jpkcom_postfilter_settings_saved\u003A\u0020settle\u0020the\u0020import\u0020of\u0020one\u0020option",
+            "summary": "jpkcom_postfilter_settings_saved\u003A\u0020the\u0020import\u0020of\u0020one\u0020option\u0020is\u0020done",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_after_settings_saved"
         },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_after_save\u0028\u0029",
@@ -1481,6 +1571,16 @@ Search.appendIndex(
             "summary": "delete_option_\u007Boption\u007D,\u0020priority\u002020\u003A\u0020tighten\u0020to\u0020the\u0020state\u0020after\u0020the\u0020delete",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_after_delete"
         },                {
+            "fqsen": "\\jpkcom_postfilter_htaccess_block_rejects_served\u0028\u0029",
+            "name": "jpkcom_postfilter_htaccess_block_rejects_served",
+            "summary": "Does\u0020the\u0020managed\u0020block\u0020in\u0020a\u0020file\u0020reject\u0020URLs\u0020the\u0020plugin\u0020serves\u003F",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_block_rejects_served"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_htaccess_stricter_notice\u0028\u0029",
+            "name": "jpkcom_postfilter_htaccess_stricter_notice",
+            "summary": "admin_notices\u003A\u0020a\u0020block\u0020the\u0020plugin\u0020cannot\u0020change\u0020rejects\u0020pages\u0020it\u0020serves",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_stricter_notice"
+        },                {
             "fqsen": "\\jpkcom_postfilter_htaccess_maybe_resync\u0028\u0029",
             "name": "jpkcom_postfilter_htaccess_maybe_resync",
             "summary": "admin_init\u003A\u0020sync\u0020when\u0020the\u0020file\u0027s\u0020hash\u0020is\u0020not\u0020the\u0020current\u0020one",
@@ -1495,6 +1595,151 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_htaccess_deactivate",
             "summary": "Deactivation\u003A\u0020remove\u0020the\u0020managed\u0020block\u0020and\u0020forget\u0020it\u0020was\u0020set\u0020up",
             "url": "namespaces/default.html#function_jpkcom_postfilter_htaccess_deactivate"
+        },                {
+            "fqsen": "\\JPKCOM_POSTFILTER_TECHNICAL_TYPES",
+            "name": "JPKCOM_POSTFILTER_TECHNICAL_TYPES",
+            "summary": "Internal\u0020post\u0020types\u0020of\u0020WordPress\u0020plugins\u0020that\u0020hold\u0020no\u0020editorial\u0020content\u0020but\nare\u0020registered\u0020like\u0020it.\u0020The\u0020core\u0027s\u0020own\u0020are\u0020recognised\u0020by\u0020\u0060_builtin\u0060.",
+            "url": "namespaces/default.html#constant_JPKCOM_POSTFILTER_TECHNICAL_TYPES"
+        },                {
+            "fqsen": "\\JPKCOM_POSTFILTER_TEMPLATE_TYPES",
+            "name": "JPKCOM_POSTFILTER_TEMPLATE_TYPES",
+            "summary": "Internal\u0020post\u0020types\u0020that\u0020hold\u0020parts\u0020of\u0020the\u0020site\u0027s\u0020pages\u003A\u0020synced\u0020patterns\u0020and\ntemplates\u0020of\u0020the\u0020core\u0020and\u0020of\u0020page\u0020builders.\u0020Lists\u0020live\u0020in\u0020them,\u0020and\u0020only\npeople\u0020who\u0020build\u0020the\u0020site\u0020write\u0020there.",
+            "url": "namespaces/default.html#constant_JPKCOM_POSTFILTER_TEMPLATE_TYPES"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_type_is_public\u0028\u0029",
+            "name": "jpkcom_postfilter_type_is_public",
+            "summary": "Whether\u0020a\u0020post\u0020type\u0020has\u0020public\u0020content",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_type_is_public"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_type_looks_editorial\u0028\u0029",
+            "name": "jpkcom_postfilter_type_looks_editorial",
+            "summary": "Whether\u0020an\u0020internal\u0020post\u0020type\u0020looks\u0020like\u0020content\u0020written\u0020for\u0020visitors",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_type_looks_editorial"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_clean_type_names\u0028\u0029",
+            "name": "jpkcom_postfilter_clean_type_names",
+            "summary": "A\u0020list\u0020of\u0020post\u0020type\u0020names\u0020from\u0020anywhere",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_clean_type_names"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_listable_types\u0028\u0029",
+            "name": "jpkcom_postfilter_listable_types",
+            "summary": "The\u0020internal\u0020post\u0020types\u0020lists\u0020may\u0020show\u0020on\u0020this\u0020site",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_listable_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_allow_types\u0028\u0029",
+            "name": "jpkcom_postfilter_allow_types",
+            "summary": "Add\u0020internal\u0020post\u0020types\u0020to\u0020the\u0020allowed\u0020ones",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_allow_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_internal_type_choices\u0028\u0029",
+            "name": "jpkcom_postfilter_internal_type_choices",
+            "summary": "What\u0020the\u0020General\u0020page\u0020offers\u003A\u0020allowed\u0020types,\u0020refused\u0020ones,\u0020and\u0020registered\u0020ones\u0020that\u0020look\u0020editorial",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_internal_type_choices"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_sanitize_listable_types\u0028\u0029",
+            "name": "jpkcom_postfilter_sanitize_listable_types",
+            "summary": "Sanitize\u0020the\u0020allowed\u0020internal\u0020post\u0020types",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_sanitize_listable_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_listable_types_changed\u0028\u0029",
+            "name": "jpkcom_postfilter_listable_types_changed",
+            "summary": "After\u0020every\u0020change\u0020of\u0020the\u0020setting\u003A\u0020keep\u0020the\u0020refused\u0020lists\u0020in\u0020step",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_listable_types_changed"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_refused_lists\u0028\u0029",
+            "name": "jpkcom_postfilter_refused_lists",
+            "summary": "Internal\u0020post\u0020types\u0020a\u0020list\u0020on\u0020this\u0020site\u0020asked\u0020for\u0020in\u0020vain",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_refused_lists"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_record_refused\u0028\u0029",
+            "name": "jpkcom_postfilter_record_refused",
+            "summary": "Note\u0020refused\u0020types\u0020with\u0020the\u0020places\u0020they\u0020were\u0020asked\u0020for",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_record_refused"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_place\u0028\u0029",
+            "name": "jpkcom_postfilter_list_place",
+            "summary": "Where\u0020a\u0020list\u0020is\u0020being\u0020rendered,\u0020or\u0020null\u0020where\u0020that\u0020does\u0020not\u0020count",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_place"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_refused\u0028\u0029",
+            "name": "jpkcom_postfilter_list_refused",
+            "summary": "A\u0020list\u0020may\u0020not\u0020show\u0020its\u0020post\u0020type\u003A\u0020note\u0020it,\u0020and\u0020tell\u0020an\u0020administrator\u0020on\u0020the\u0020spot",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_refused"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_internal_type_is_allowed\u0028\u0029",
+            "name": "jpkcom_postfilter_internal_type_is_allowed",
+            "summary": "Whether\u0020lists\u0020may\u0020show\u0020an\u0020internal\u0020post\u0020type\u0020on\u0020this\u0020site",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_internal_type_is_allowed"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settle_any_list\u0028\u0029",
+            "name": "jpkcom_postfilter_settle_any_list",
+            "summary": "A\u0020list\u0020with\u0020the\u0020post\u0020type\u0020\u0022any\u0022\u0020is\u0020rendered\u003A\u0020decide\u0020the\u0020internal\u0020types\u0020in\u0020it,\u0020once",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settle_any_list"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_listed_post_types\u0028\u0029",
+            "name": "jpkcom_postfilter_listed_post_types",
+            "summary": "The\u0020post\u0020types\u0020of\u0020all\u0020lists\u0020of\u0020this\u0020plugin\u0020in\u0020a\u0020text",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_listed_post_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_type_shows_content\u0028\u0029",
+            "name": "jpkcom_postfilter_type_shows_content",
+            "summary": "Whether\u0020a\u0020list\u0020in\u0020the\u0020content\u0020of\u0020this\u0020post\u0020type\u0020is\u0020one\u0020of\u0020the\u0020site\u0027s",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_type_shows_content"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_state\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_state",
+            "summary": "How\u0020far\u0020the\u0020search\u0020is",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_state"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_save\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_save",
+            "summary": "Store\u0020how\u0020far\u0020the\u0020search\u0020is",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_save"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_start\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_start",
+            "summary": "Begin\u0020the\u0020search,\u0020or\u0020note\u0020that\u0020there\u0020is\u0020nothing\u0020to\u0020search\u0020on\u0020a\u0020new\u0020installation",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_start"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_continue\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_continue",
+            "summary": "Search\u0020the\u0020next\u0020part\u0020of\u0020the\u0020site",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_continue"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_part\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_part",
+            "summary": "Search\u0020one\u0020part\u0020and\u0020move\u0020on",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_part"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_theme_template_files\u0028\u0029",
+            "name": "jpkcom_postfilter_theme_template_files",
+            "summary": "HTML\u0020templates\u0020and\u0020patterns\u0020of\u0020the\u0020active\u0020theme",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_theme_template_files"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_scan_settle\u0028\u0029",
+            "name": "jpkcom_postfilter_list_scan_settle",
+            "summary": "Decide\u0020on\u0020the\u0020types\u0020that\u0020were\u0020found\u003A\u0020allow\u0020the\u0020editorial\u0020ones,\u0020report\u0020the\u0020others",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_scan_settle"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_field_listable_types\u0028\u0029",
+            "name": "jpkcom_postfilter_field_listable_types",
+            "summary": "Render\u003A\u0020Internal\u0020Post\u0020Types\u0020in\u0020Lists",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_field_listable_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_place_html\u0028\u0029",
+            "name": "jpkcom_postfilter_list_place_html",
+            "summary": "A\u0020place\u0020of\u0020a\u0020refused\u0020list\u0020for\u0020the\u0020notice",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_place_html"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_refused_lists_notice\u0028\u0029",
+            "name": "jpkcom_postfilter_refused_lists_notice",
+            "summary": "admin_notices\u003A\u0020lists\u0020that\u0020stay\u0020empty\u0020because\u0020of\u0020their\u0020post\u0020type",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_refused_lists_notice"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_internal_type_action\u0028\u0029",
+            "name": "jpkcom_postfilter_internal_type_action",
+            "summary": "admin\u002Dpost.php\u003A\u0020a\u0020button\u0020of\u0020the\u0020notice",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_internal_type_action"
         },                {
             "fqsen": "\\JPKComPostFilter\\Oxygen\\Element_Filter",
             "name": "Element_Filter",
@@ -1666,10 +1911,35 @@ Search.appendIndex(
             "summary": "Build\u0020a\u0020WP_Query\u0020tax_query\u0020array\u0020from\u0020an\u0020active\u0020filters\u0020map",
             "url": "namespaces/default.html#function_jpkcom_postfilter_build_tax_query"
         },                {
+            "fqsen": "\\jpkcom_postfilter_post_type_is_listable\u0028\u0029",
+            "name": "jpkcom_postfilter_post_type_is_listable",
+            "summary": "Whether\u0020a\u0020list\u0020may\u0020show\u0020a\u0020post\u0020type\u0020to\u0020whoever\u0020reads\u0020the\u0020page",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_post_type_is_listable"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_list_post_types\u0028\u0029",
+            "name": "jpkcom_postfilter_list_post_types",
+            "summary": "What\u0020a\u0020list\u0020attribute\u0027s\u0020post\u0020type\u0020means\u0020for\u0020WP_Query",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_list_post_types"
+        },                {
             "fqsen": "\\jpkcom_postfilter_build_query_args\u0028\u0029",
             "name": "jpkcom_postfilter_build_query_args",
             "summary": "Build\u0020WP_Query\u0020args\u0020for\u0020a\u0020filtered\u0020post\u0020list",
             "url": "namespaces/default.html#function_jpkcom_postfilter_build_query_args"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_query_is_random\u0028\u0029",
+            "name": "jpkcom_postfilter_query_is_random",
+            "summary": "Whether\u0020a\u0020query\u0020is\u0020ordered\u0020at\u0020random",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_query_is_random"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_query_to_cache\u0028\u0029",
+            "name": "jpkcom_postfilter_query_to_cache",
+            "summary": "What\u0020is\u0020stored\u0020of\u0020an\u0020executed\u0020query\u003A\u0020the\u0020query\u0020without\u0020its\u0020posts,\u0020plus\u0020their\u0020IDs",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_query_to_cache"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_query_from_cache\u0028\u0029",
+            "name": "jpkcom_postfilter_query_from_cache",
+            "summary": "The\u0020query\u0020a\u0020cache\u0020entry\u0020stands\u0020for,\u0020with\u0020the\u0020posts\u0020as\u0020they\u0020are\u0020now",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_query_from_cache"
         },                {
             "fqsen": "\\jpkcom_postfilter_run_query\u0028\u0029",
             "name": "jpkcom_postfilter_run_query",
@@ -1685,6 +1955,21 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_clear_rewrite_flush",
             "summary": "Reset\u0020the\u0020flush\u0020flag\u0020once\u0020the\u0020rules\u0020are\u0020written",
             "url": "namespaces/default.html#function_jpkcom_postfilter_clear_rewrite_flush"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_routes_signature\u0028\u0029",
+            "name": "jpkcom_postfilter_routes_signature",
+            "summary": "Fingerprint\u0020of\u0020the\u0020routes\u0020this\u0020request\u0020registered",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_routes_signature"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_apply_rewrite_flush\u0028\u0029",
+            "name": "jpkcom_postfilter_apply_rewrite_flush",
+            "summary": "init,\u0020priority\u0020999\u003A\u0020rebuild\u0020the\u0020rewrite\u0020rules\u0020when\u0020that\u0020is\u0020due",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_apply_rewrite_flush"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_posts_page_moved\u0028\u0029",
+            "name": "jpkcom_postfilter_posts_page_moved",
+            "summary": "post_updated\u003A\u0020the\u0020posts\u0020page,\u0020or\u0020a\u0020page\u0020above\u0020it,\u0020has\u0020another\u0020address\u0020now",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_posts_page_moved"
         },                {
             "fqsen": "\\jpkcom_postfilter_note_own_taxonomy\u0028\u0029",
             "name": "jpkcom_postfilter_note_own_taxonomy",
@@ -2106,79 +2391,149 @@ Search.appendIndex(
             "summary": "The\u0020two\u0020patterns\u0020a\u0020server\u0020may\u0020reject\u0020a\u0020filter\u0020URL\u0020on",
             "url": "namespaces/default.html#function_jpkcom_postfilter_server_reject_patterns"
         },                {
+            "fqsen": "\\JPKCOM_POSTFILTER_SETTINGS_GROUPS",
+            "name": "JPKCOM_POSTFILTER_SETTINGS_GROUPS",
+            "summary": "Settings\u0020groups\u0020that\u0020had\u0020a\u0020file.",
+            "url": "namespaces/default.html#constant_JPKCOM_POSTFILTER_SETTINGS_GROUPS"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_db_lock\u0028\u0029",
+            "name": "jpkcom_postfilter_db_lock",
+            "summary": "Take\u0020a\u0020named\u0020database\u0020lock\u0020for\u0020the\u0020current\u0020site",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_db_lock"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_db_unlock\u0028\u0029",
+            "name": "jpkcom_postfilter_db_unlock",
+            "summary": "Release\u0020a\u0020lock\u0020of\u0020jpkcom_postfilter_db_lock\u0028\u0029",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_db_unlock"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_catch_up\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_catch_up",
+            "summary": "Read\u0020the\u0020settings\u0020again\u0020when\u0020another\u0020request\u0020has\u0020changed\u0020them\u0020since\u0020this\u0020one\u0020began",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_catch_up"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_update_step_due\u0028\u0029",
+            "name": "jpkcom_postfilter_update_step_due",
+            "summary": "Whether\u0020the\u0020steps\u0020for\u0020sites\u0020from\u0020before\u00201.8.0\u0020have\u0020to\u0020run",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_update_step_due"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_was_installed_before\u0028\u0029",
+            "name": "jpkcom_postfilter_was_installed_before",
+            "summary": "Whether\u0020the\u0020plugin\u0020has\u0020run\u0020on\u0020this\u0020site\u0020before\u0020this\u0020request",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_was_installed_before"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_run_update_steps\u0028\u0029",
+            "name": "jpkcom_postfilter_run_update_steps",
+            "summary": "init,\u0020priority\u002098\u003A\u0020everything\u0020a\u0020site\u0020from\u0020before\u00201.8.0\u0020needs\u0020once",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_run_update_steps"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_dir\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_dir",
+            "summary": "Directory\u0020the\u0020current\u0020site\u0027s\u0020settings\u0020files\u0020were\u0020in",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_dir"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_read_file\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_read_file",
+            "summary": "Read\u0020a\u0020settings\u0020file\u0020of\u00201.7.3\u0020or\u0020older,\u0020under\u0020the\u0020conditions\u0020it\u0020was\u0020read\u0020then",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_read_file"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_remove_files\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_remove_files",
+            "summary": "Delete\u0020the\u0020current\u0020site\u0027s\u0020settings\u0020files,\u0020and\u0020the\u0020directory\u0020when\u0020nothing\u0020else\u0020is\u0020in\u0020it",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_remove_files"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_comparable\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_comparable",
+            "summary": "A\u0020settings\u0020array\u0020without\u0020what\u0020does\u0020not\u0020matter\u0020for\u0020a\u0020comparison",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_comparable"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_moved_here\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_moved_here",
+            "summary": "Are\u0020these\u0020the\u0020same\u0020settings,\u0020with\u0020the\u0020URLs\u0020of\u0020another\u0020site\u0020replaced\u0020by\u0020this\u0020one\u0027s\u003F",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_moved_here"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_legacy\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_legacy",
+            "summary": "The\u0020settings\u0020file\u0027s\u0020values,\u0020where\u0020the\u0020site\u0020still\u0020runs\u0020on\u0020them\u0020and\u0020they\u0020differ\u0020from\u0020the\u0020database",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_legacy"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_migrate_files\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_migrate_files",
+            "summary": "Make\u0020the\u0020database\u0020the\u0020only\u0020place,\u0020once\u0020per\u0020site",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_migrate_files"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_auto_inject_as_before\u0028\u0029",
+            "name": "jpkcom_postfilter_auto_inject_as_before",
+            "summary": "General\u0020settings\u0020of\u00201.7.3\u0020or\u0020older\u0020with\u0020Auto\u002DInject\u0020ticked\u0020wherever\u0020it\u0020was\u0020in\u0020effect",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_auto_inject_as_before"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_migrate_auto_inject\u0028\u0029",
+            "name": "jpkcom_postfilter_migrate_auto_inject",
+            "summary": "After\u0020the\u0020takeover\u0020of\u0020the\u0020files\u003A\u0020keep\u0020the\u0020filter\u0020bar\u0020where\u0020it\u0020is\u0020shown\u0020today",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_migrate_auto_inject"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict",
+            "summary": "The\u0020settings\u0020the\u0020database\u0020held\u0020where\u0020the\u0020settings\u0020file\u0020won",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict_settled\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict_settled",
+            "summary": "Forget\u0020one\u0020group\u0027s\u0020conflict",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict_settled"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict_differences\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict_differences",
+            "summary": "The\u0020keys\u0020in\u0020which\u0020two\u0020states\u0020of\u0020a\u0020group\u0020differ,\u0020with\u0020short\u0020values",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict_differences"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict_notice\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict_notice",
+            "summary": "admin_notices\u003A\u0020file\u0020and\u0020database\u0020differed\u0020\u002D\u0020which\u0020settings\u0020are\u0020right\u003F",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict_notice"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict_resolve\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict_resolve",
+            "summary": "Apply\u0020the\u0020decision\u0020of\u0020the\u0020notice",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict_resolve"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_settings_conflict_action\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_conflict_action",
+            "summary": "admin\u002Dpost.php\u003A\u0020a\u0020button\u0020of\u0020the\u0020notice",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_conflict_action"
+        },                {
             "fqsen": "\\jpkcom_postfilter_path_is_inside\u0028\u0029",
             "name": "jpkcom_postfilter_path_is_inside",
             "summary": "Check\u0020whether\u0020a\u0020path\u0020resolves\u0020inside\u0020a\u0020base\u0020directory",
             "url": "namespaces/default.html#function_jpkcom_postfilter_path_is_inside"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_dir\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_dir",
-            "summary": "Settings\u0020cache\u0020directory\u0020of\u0020the\u0020current\u0020site",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_dir"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_ensure_settings_dir\u0028\u0029",
-            "name": "jpkcom_postfilter_ensure_settings_dir",
-            "summary": "Create\u0020the\u0020settings\u0020cache\u0020directory\u0020and\u0020write\u0020a\u0020protective\u0020.htaccess",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_ensure_settings_dir"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_protect_settings_dir\u0028\u0029",
-            "name": "jpkcom_postfilter_protect_settings_dir",
-            "summary": "Write\u0020the\u0020.htaccess\u0020and\u0020index.php\u0020that\u0020keep\u0020a\u0020cache\u0020directory\u0020private",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_protect_settings_dir"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_cache_path\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_cache_path",
-            "summary": "Build\u0020the\u0020file\u0020path\u0020for\u0020a\u0020settings\u0020cache\u0020file",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_cache_path"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_file_cache_enabled\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_file_cache_enabled",
-            "summary": "Whether\u0020the\u0020settings\u0020file\u0020cache\u0020is\u0020in\u0020use",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_file_cache_enabled"
         },                {
             "fqsen": "\\jpkcom_postfilter_settings_memo_reset\u0028\u0029",
             "name": "jpkcom_postfilter_settings_memo_reset",
             "summary": "Invalidate\u0020the\u0020per\u002Drequest\u0020settings\u0020memo",
             "url": "namespaces/default.html#function_jpkcom_postfilter_settings_memo_reset"
         },                {
-            "fqsen": "\\jpkcom_postfilter_settings_read_file\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_read_file",
-            "summary": "Read\u0020settings\u0020from\u0020the\u0020file\u0020cache",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_read_file"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_write_file\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_write_file",
-            "summary": "Write\u0020settings\u0020to\u0020the\u0020file\u0020cache",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_write_file"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_delete_file\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_delete_file",
-            "summary": "Delete\u0020a\u0020settings\u0020cache\u0020file",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_delete_file"
+            "fqsen": "\\jpkcom_postfilter_settings_refresh\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_refresh",
+            "summary": "Have\u0020the\u0020next\u0020settings\u0020read\u0020come\u0020from\u0020the\u0020database,\u0020not\u0020from\u0020the\u0020copy\nof\u0020the\u0020options\u0020this\u0020request\u0020loaded\u0020at\u0020its\u0020start",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_refresh"
         },                {
             "fqsen": "\\jpkcom_postfilter_settings_get\u0028\u0029",
             "name": "jpkcom_postfilter_settings_get",
-            "summary": "Get\u0020a\u0020settings\u0020value\u0020\u0028file\u0020cache\u0020\u2192\u0020wp_options\u0020fallback\u0029",
+            "summary": "Get\u0020a\u0020settings\u0020value",
             "url": "namespaces/default.html#function_jpkcom_postfilter_settings_get"
         },                {
             "fqsen": "\\jpkcom_postfilter_settings_get_group\u0028\u0029",
             "name": "jpkcom_postfilter_settings_get_group",
-            "summary": "Get\u0020all\u0020settings\u0020for\u0020a\u0020group\u0020\u0028file\u0020cache\u0020\u2192\u0020wp_options\u0020fallback\u0029",
+            "summary": "Get\u0020all\u0020settings\u0020for\u0020a\u0020group",
             "url": "namespaces/default.html#function_jpkcom_postfilter_settings_get_group"
-        },                {
-            "fqsen": "\\jpkcom_postfilter_settings_save_refused\u0028\u0029",
-            "name": "jpkcom_postfilter_settings_save_refused",
-            "summary": "Has\u0020the\u0020.htaccess\u0020sync\u0020refused\u0020the\u0020current\u0020save\u0020of\u0020a\u0020settings\u0020group\u003F",
-            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_save_refused"
         },                {
             "fqsen": "\\jpkcom_postfilter_settings_save\u0028\u0029",
             "name": "jpkcom_postfilter_settings_save",
-            "summary": "Save\u0020settings\u0020to\u0020wp_options\u0020AND\u0020update\u0020the\u0020file\u0020cache",
+            "summary": "Save\u0020settings\u0020to\u0020wp_options",
             "url": "namespaces/default.html#function_jpkcom_postfilter_settings_save"
         },                {
             "fqsen": "\\jpkcom_postfilter_settings_delete_cache\u0028\u0029",
             "name": "jpkcom_postfilter_settings_delete_cache",
-            "summary": "Delete\u0020the\u0020file\u0020cache\u0020for\u0020a\u0020settings\u0020group\u0020\u0028forces\u0020DB\u0020re\u002Dread\u0020next\u0020time\u0029",
+            "summary": "Have\u0020the\u0020next\u0020settings\u0020read\u0020come\u0020from\u0020the\u0020database",
             "url": "namespaces/default.html#function_jpkcom_postfilter_settings_delete_cache"
         },                {
             "fqsen": "\\jpkcom_postfilter_default_settings\u0028\u0029",
@@ -2186,10 +2541,25 @@ Search.appendIndex(
             "summary": "Get\u0020the\u0020default\u0020settings\u0020for\u0020all\u0020groups",
             "url": "namespaces/default.html#function_jpkcom_postfilter_default_settings"
         },                {
+            "fqsen": "\\jpkcom_postfilter_settings_store_as_is\u0028\u0029",
+            "name": "jpkcom_postfilter_settings_store_as_is",
+            "summary": "Store\u0020a\u0020group\u0020exactly\u0020as\u0020given,\u0020without\u0020its\u0020form\u0020sanitizer",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_settings_store_as_is"
+        },                {
             "fqsen": "\\jpkcom_postfilter_migrate_pin_per_group_cap\u0028\u0029",
             "name": "jpkcom_postfilter_migrate_pin_per_group_cap",
             "summary": "Keep\u0020existing\u0020installations\u0020at\u00203\u0020terms\u0020per\u0020group",
             "url": "namespaces/default.html#function_jpkcom_postfilter_migrate_pin_per_group_cap"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_selectable_post_types\u0028\u0029",
+            "name": "jpkcom_postfilter_selectable_post_types",
+            "summary": "Post\u0020types\u0020a\u0020General\u0020setting\u0020may\u0020contain",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_selectable_post_types"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_inline_css\u0028\u0029",
+            "name": "jpkcom_postfilter_inline_css",
+            "summary": "CSS\u0020that\u0020is\u0020safe\u0020to\u0020print\u0020inside\u0020a\u0020\u003Cstyle\u003E\u0020element",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_inline_css"
         },                {
             "fqsen": "\\jpkcom_postfilter_sanitize_general_settings\u0028\u0029",
             "name": "jpkcom_postfilter_sanitize_general_settings",
@@ -2390,6 +2760,11 @@ Search.appendIndex(
             "name": "jpkcom_postfilter_archive_base_regex",
             "summary": "Get\u0020the\u0020URL\u0020path\u0020regex\u0020prefix\u0020for\u0020a\u0020post\u0020type\u0020archive\u0020\u0028used\u0020in\u0020rewrite\u0020rules\u0029",
             "url": "namespaces/default.html#function_jpkcom_postfilter_archive_base_regex"
+        },                {
+            "fqsen": "\\jpkcom_postfilter_posts_page_ids\u0028\u0029",
+            "name": "jpkcom_postfilter_posts_page_ids",
+            "summary": "The\u0020posts\u0020page\u0020in\u0020every\u0020language",
+            "url": "namespaces/default.html#function_jpkcom_postfilter_posts_page_ids"
         },                {
             "fqsen": "\\jpkcom_postfilter_archive_query_string\u0028\u0029",
             "name": "jpkcom_postfilter_archive_query_string",

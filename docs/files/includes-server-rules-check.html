@@ -966,7 +966,7 @@ is running.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_server_check_capture_before</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
 
-        <section class="phpdocumentor-description"><p>Before the settings sanitizer (10) rewrites the cache file. A capture
+        <section class="phpdocumentor-description"><p>Before the settings sanitizer (10) and the commit. A capture
 that is still pending (the second sanitize of add_option(), or a save
 that changed nothing) is kept: the state it describes is still the one
 before the next commit. Only for General and Filter Groups, and not

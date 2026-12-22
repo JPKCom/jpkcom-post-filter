@@ -89,7 +89,7 @@
             var isCustom = !! ( toggle && toggle.checked );
             var i18n     = ( typeof jpkcomFilterGroupsI18n !== 'undefined' ) ? jpkcomFilterGroupsI18n : {};
             var msg      = isCustom
-                ? ( i18n.confirmRemoveCustom || 'Warning: This group uses a Custom Taxonomy.\n\nAll term assignments on posts will be permanently lost.\n\nAre you sure?' )
+                ? ( i18n.confirmRemoveCustom || 'This group uses a custom taxonomy registered by this plugin.\n\nAre you sure?' )
                 : ( i18n.confirmRemove || 'Are you sure you want to remove this filter group?' );
             if ( ! window.confirm( msg ) ) {
                 return;

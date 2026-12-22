@@ -312,6 +312,13 @@ managed block stays as it was.</li>
 <dd>Write a new managed block only if it is provably looser (R161-3)</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_dir_loads">jpkcom_postfilter_htaccess_dir_loads()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Which WordPress does the index.php of a directory load?</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_home_file">jpkcom_postfilter_htaccess_home_file()</a>
     <span>
                                 &nbsp;: string    </span>
@@ -1456,6 +1463,71 @@ new block is not provably looser or the write fails.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_dir_loads">
+        jpkcom_postfilter_htaccess_dir_loads()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_dir_loads" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">774</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Which WordPress does the index.php of a directory load?</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_dir_loads</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$dir</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>A copy of a site in a subdirectory of the live one (<code class="prettyprint">/staging/</code>) sees
+the live .htaccess in its parent directory, exactly where a WordPress
+in its own subdirectory (<code class="prettyprint">/wp/</code>, home one level up) has its own. The
+index.php tells them apart: it names the wp-blog-header.php it loads.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$dir</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Directory.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_dir_loads_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_dir_loads_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p><code class="prettyprint">this</code> installation, an<code class="prettyprint">other</code> one, or <code class="prettyprint">unknown</code> (no index.php, or one that does not say).</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_home_file">
         jpkcom_postfilter_htaccess_home_file()
         <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_home_file" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1464,7 +1536,7 @@ new block is not provably looser or the write fails.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">778</span>
+    <span class="phpdocumentor-element-found-in__line">824</span>
 
     </aside>
 
@@ -1483,7 +1555,8 @@ and from there the home path came out as '/' and the file as
 get_home_path() expects to find it below (WP-CLI's own rewrite command
 does the same); on an admin request the result is unchanged. When even
 that yields no home path (home and siteurl on different hosts), the
-WordPress directory is taken - never the file system root.</p>
+WordPress directory is taken - never the file system root, and never
+the directory of another WordPress installation (1.8.0).</p>
 </section>
 
     
@@ -1518,7 +1591,7 @@ WordPress directory is taken - never the file system root.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">828</span>
+    <span class="phpdocumentor-element-found-in__line">877</span>
 
     </aside>
 
@@ -1536,10 +1609,13 @@ the request looks like. Otherwise (not set up, the legacy value '1', or
 the site moved and the stored file is gone)
 jpkcom_postfilter_htaccess_home_file().</p>
 <p>The stored path is only trusted when its directory is one of the site's
-own: the WordPress directory, its parent (WordPress in a subdirectory)
-or the derived home path. A tampered option must not point the writes
-at another .htaccess on the host, and a subdirectory such as
-wp-content/uploads is never the right file either.</p>
+own: the WordPress directory, the derived home path, or the parent
+directory when its index.php loads this installation (WordPress in a
+subdirectory). A tampered option must not point the writes at another
+.htaccess on the host, a subdirectory such as wp-content/uploads is
+never the right file, and a copy of the site in a subdirectory of the
+live one brings the live path along in its database: until 1.7.3 it
+wrote its own rules into the live .htaccess, or removed the block there.</p>
 </section>
 
     
@@ -1574,7 +1650,7 @@ wp-content/uploads is never the right file either.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">867</span>
+    <span class="phpdocumentor-element-found-in__line">913</span>
 
     </aside>
 
@@ -1627,7 +1703,7 @@ the query for the managed flag, which is not autoloaded (T9-b).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">900</span>
+    <span class="phpdocumentor-element-found-in__line">946</span>
 
     </aside>
 
@@ -1690,7 +1766,7 @@ the caller has already read (T9-a: one read per admin page).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-manager.php"><a href="files/includes-htaccess-manager.html"><abbr title="includes/htaccess-manager.php">htaccess-manager.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">943</span>
+    <span class="phpdocumentor-element-found-in__line">989</span>
 
     </aside>
 
@@ -1767,6 +1843,7 @@ nonce checks belong to the admin action.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_available">jpkcom_postfilter_htaccess_available()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block">jpkcom_postfilter_htaccess_block()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block_lines">jpkcom_postfilter_htaccess_block_lines()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_dir_loads">jpkcom_postfilter_htaccess_dir_loads()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_file">jpkcom_postfilter_htaccess_file()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_file_reason">jpkcom_postfilter_htaccess_file_reason()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_home_file">jpkcom_postfilter_htaccess_home_file()</a></li>

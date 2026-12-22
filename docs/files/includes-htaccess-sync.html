@@ -136,8 +136,7 @@ only then lets WordPress commit the option. After the commit the block is
 brought to the new state, which tightens it where the save tightened.</li>
 <li>When the block cannot be loosened (file not writable, markers damaged,
 .htaccess management no longer available) the save is refused: an error
-for the admin, and option, settings cache file and .htaccess all stay as
-they were.</li>
+for the admin, and option and .htaccess both stay as they were.</li>
 <li>One save at a time (1.7.1, T9-d): a lock is held from the loosen step to
 the tighten step. A second save of General, Filter Groups or an import
 that starts meanwhile is refused - loosening from values the first save
@@ -148,21 +147,17 @@ permalink_structure) sync after the commit; constants and filters change
 the effective values without any option event, so admin_init compares
 the hash in the file with the current one.</li>
 </ul>
-<h2>WHY sanitize_option_* ON PRIORITY 5</h2>
-<p>update_option() runs sanitize_option() first, and the plugin's settings
-sanitizer (priority 10) writes the settings cache file as a side effect -
-the plugin reads that file before the database, so from that moment on it
-runs with the new values. <code class="prettyprint">pre_update_option_*</code> comes too late. Priority 5
-loosens the block before the cache file is written.</p>
+<h2>WHY sanitize_option_*</h2>
+<p>It is the first filter of update_option(), and the only one add_option()
+has at all: a first save goes update_option() -&gt; add_option(). Priority 5 is
+ahead of the settings sanitizer (10), which works on what is handed on here.</p>
 <p>Refusing works through the same filter: it hands on the stored value
 instead of the submitted one, and a last filter on PHP_INT_MAX hands on
-exactly the value update_option() compares against (get_option()) and puts
-the cache file back on the stored value - the sanitizer at 10 has just
-rewritten it from that value, which is not necessarily byte-identical to
-what is stored (a partially stored array gains keys). update_option() then
-sees no change and returns false without a hook (wp-includes/option.php
-7.1.3:923-925). A first save goes update_option() -&gt; add_option(), which
-sanitizes a second time (:1113); a refused first save never gets there.</p>
+exactly the value update_option() compares against (get_option()) - the
+sanitizer at 10 may have added keys to a partially stored array.
+update_option() then sees no change and returns false without a hook
+(wp-includes/option.php 7.1.3:923-925). add_option() sanitizes a second time
+(:1113); a refused first save never gets there.</p>
 </section>
 
         
@@ -260,14 +255,6 @@ sanitizes a second time (:1113); a refused first save never gets there.</p>
                                 &nbsp;: bool    </span>
 </dt>
 <dd>Was the last save of an option refused in this request?</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_cache_pending">jpkcom_postfilter_htaccess_cache_pending()</a>
-    <span>
-                                &nbsp;: bool    </span>
-</dt>
-<dd>Has an accepted step of the current save let the sanitizer rewrite the
-settings cache file, with the commit still to come?</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_server_reads">jpkcom_postfilter_htaccess_server_reads()</a>
@@ -382,13 +369,6 @@ settings cache file, with the commit still to come?</dd>
 <dd>Loosen the block for a submitted option value, before it is committed</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_restore_cache">jpkcom_postfilter_htaccess_restore_cache()</a>
-    <span>
-                                &nbsp;: void    </span>
-</dt>
-<dd>Put an option&#039;s settings cache file back on the stored value</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_before_save">jpkcom_postfilter_htaccess_before_save()</a>
     <span>
                                 &nbsp;: mixed    </span>
@@ -414,7 +394,7 @@ settings cache file, with the commit still to come?</dd>
     <span>
                                 &nbsp;: void    </span>
 </dt>
-<dd>jpkcom_postfilter_settings_saved: settle the import of one option</dd>
+<dd>jpkcom_postfilter_settings_saved: the import of one option is done</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_after_save">jpkcom_postfilter_htaccess_after_save()</a>
@@ -436,6 +416,20 @@ settings cache file, with the commit still to come?</dd>
                                 &nbsp;: void    </span>
 </dt>
 <dd>delete_option_{option}, priority 20: tighten to the state after the delete</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block_rejects_served">jpkcom_postfilter_htaccess_block_rejects_served()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Does the managed block in a file reject URLs the plugin serves?</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_stricter_notice">jpkcom_postfilter_htaccess_stricter_notice()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>admin_notices: a block the plugin cannot change rejects pages it serves</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_postfilter_htaccess_maybe_resync">jpkcom_postfilter_htaccess_maybe_resync()</a>
@@ -478,7 +472,7 @@ settings cache file, with the commit still to come?</dd>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">70</span>
+    <span class="phpdocumentor-element-found-in__line">65</span>
 
     </aside>
 
@@ -527,7 +521,7 @@ Never autoloaded.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">95</span>
+    <span class="phpdocumentor-element-found-in__line">90</span>
 
     </aside>
 
@@ -603,7 +597,7 @@ paths of the other.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">163</span>
+    <span class="phpdocumentor-element-found-in__line">158</span>
 
     </aside>
 
@@ -673,7 +667,7 @@ default, and when unclear, the looser reading is the safe one.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">215</span>
+    <span class="phpdocumentor-element-found-in__line">209</span>
 
     </aside>
 
@@ -685,8 +679,7 @@ default, and when unclear, the looser reading is the safe one.</p>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_server_inputs_from_raw</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$raw</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$sanitized</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string, mixed&gt;</span></code>
 
         <section class="phpdocumentor-description"><p>Starts from the current inputs and replaces what the option decides.
-Never calls the settings sanitizers (they write the settings cache
-file); it reads the raw value the way they and the getters will:</p>
+Reads the raw value the way the settings sanitizers and the getters will:</p>
 <ul>
 <li>General: strict URLs, N and reject status as
 jpkcom_postfilter_server_policy_from_raw() resolves them, the endpoint
@@ -768,7 +761,7 @@ the option is turned into inputs, too.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">307</span>
+    <span class="phpdocumentor-element-found-in__line">301</span>
 
     </aside>
 
@@ -842,7 +835,7 @@ either way, so the block comes back when there is a reject part again.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">341</span>
+    <span class="phpdocumentor-element-found-in__line">335</span>
 
     </aside>
 
@@ -854,9 +847,9 @@ either way, so the block comes back when there is a reject part again.</p>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_sync</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$inputs</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
 
         <section class="phpdocumentor-description"><p>Only when the admin set the block up and the plugin may manage the
-.htaccess on this site. Reads the current inputs after
-jpkcom_postfilter_settings_memo_reset(), so a value saved earlier in the
-same request is seen.</p>
+.htaccess on this site. The current inputs are read from the database
+(jpkcom_postfilter_settings_refresh()): this request may have loaded its
+options before another request saved.</p>
 <p>Nothing is written while another request holds the save lock (M-1):
 that request is between its loosen and its tighten, the block is its
 union, and this request may still read the values from before that
@@ -919,7 +912,7 @@ syncs as before (its tighten goes through here).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">376</span>
+    <span class="phpdocumentor-element-found-in__line">375</span>
 
     </aside>
 
@@ -986,7 +979,7 @@ sync and the admin_init hash comparison try again afterwards.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">403</span>
+    <span class="phpdocumentor-element-found-in__line">402</span>
 
     </aside>
 
@@ -1043,81 +1036,6 @@ sync and the admin_init hash comparison try again afterwards.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_cache_pending">
-        jpkcom_postfilter_htaccess_cache_pending()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_cache_pending" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">435</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Has an accepted step of the current save let the sanitizer rewrite the
-settings cache file, with the commit still to come?</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_cache_pending</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">bool|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$set</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
-
-        <section class="phpdocumentor-description"><p>Only then does a refusal have a cache file to put back: a refused step
-writes nothing (the sanitizers and jpkcom_postfilter_settings_save()
-skip the file, I-1). It happens when add_option() sanitizes a second
-time and that step is refused, or when the import's own sanitizer call
-went through and its update_option() is refused. Set by
-jpkcom_postfilter_htaccess_prepare_save() when it lets a save of a
-guarded block go on; cleared after the commit and when a refusal has
-been settled.</p>
-</section>
-
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$option</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Option name, '*' with <code class="prettyprint">$set</code> false to clear every option.</p>
-</section>
-
-            </dd>
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$set</span>
-                : <span class="phpdocumentor-argument-list__argument__type">bool|null</span>
-                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>New state, or null to read.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_cache_pending_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_cache_pending_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.7.1</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">bool</span>
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_server_reads">
         jpkcom_postfilter_htaccess_server_reads()
         <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_server_reads" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1126,7 +1044,7 @@ been settled.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">469</span>
+    <span class="phpdocumentor-element-found-in__line">429</span>
 
     </aside>
 
@@ -1177,7 +1095,7 @@ in doubt a block has to count as active.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">498</span>
+    <span class="phpdocumentor-element-found-in__line">458</span>
 
     </aside>
 
@@ -1247,7 +1165,7 @@ cannot be stricter. A block below WordPress's never counts.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">530</span>
+    <span class="phpdocumentor-element-found-in__line">490</span>
 
     </aside>
 
@@ -1323,7 +1241,7 @@ are the same.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">588</span>
+    <span class="phpdocumentor-element-found-in__line">548</span>
 
     </aside>
 
@@ -1425,7 +1343,7 @@ not made stricter than the plugin by this save).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">659</span>
+    <span class="phpdocumentor-element-found-in__line">619</span>
 
     </aside>
 
@@ -1485,7 +1403,7 @@ deleted, a read-only file is made writable, an unreadable one readable.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">710</span>
+    <span class="phpdocumentor-element-found-in__line">670</span>
 
     </aside>
 
@@ -1533,7 +1451,7 @@ deleted, a read-only file is made writable, an unreadable one readable.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">733</span>
+    <span class="phpdocumentor-element-found-in__line">693</span>
 
     </aside>
 
@@ -1584,7 +1502,7 @@ cached &quot;no such option&quot; from earlier in this request would hide it.</p
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">765</span>
+    <span class="phpdocumentor-element-found-in__line">725</span>
 
     </aside>
 
@@ -1643,7 +1561,7 @@ every option event of a request that never took it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">814</span>
+    <span class="phpdocumentor-element-found-in__line">774</span>
 
     </aside>
 
@@ -1716,7 +1634,7 @@ request holds it, <code class="prettyprint">db-error</code> when a statement fai
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">895</span>
+    <span class="phpdocumentor-element-found-in__line">855</span>
 
     </aside>
 
@@ -1773,7 +1691,7 @@ shutdown function - releases it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">942</span>
+    <span class="phpdocumentor-element-found-in__line">902</span>
 
     </aside>
 
@@ -1822,7 +1740,7 @@ about to loosen.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">967</span>
+    <span class="phpdocumentor-element-found-in__line">927</span>
 
     </aside>
 
@@ -1874,7 +1792,7 @@ nothing guards).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">991</span>
+    <span class="phpdocumentor-element-found-in__line">951</span>
 
     </aside>
 
@@ -1934,7 +1852,7 @@ jpkcom_postfilter_htaccess_import_end() releases it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1026</span>
+    <span class="phpdocumentor-element-found-in__line">986</span>
 
     </aside>
 
@@ -2013,7 +1931,7 @@ to guard - is true without a query.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1056</span>
+    <span class="phpdocumentor-element-found-in__line">1016</span>
 
     </aside>
 
@@ -2053,7 +1971,7 @@ to guard - is true without a query.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1086</span>
+    <span class="phpdocumentor-element-found-in__line">1046</span>
 
     </aside>
 
@@ -2134,62 +2052,6 @@ and nothing is written (T9-d).</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_restore_cache">
-        jpkcom_postfilter_htaccess_restore_cache()
-        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_restore_cache" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">1158</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Put an option&#039;s settings cache file back on the stored value</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_restore_cache</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
-
-        <section class="phpdocumentor-description"><p>What jpkcom_postfilter_settings_get_group() would build from the
-database: the stored array, or no file when nothing (or an empty array)
-is stored.</p>
-</section>
-
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$option</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p><code class="prettyprint">jpkcom_postfilter_{group}</code>.</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_restore_cache_tags">
-        Tags
-        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_restore_cache_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.6.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-    
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_before_save">
         jpkcom_postfilter_htaccess_before_save()
         <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_before_save" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2198,7 +2060,7 @@ is stored.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1187</span>
+    <span class="phpdocumentor-element-found-in__line">1118</span>
 
     </aside>
 
@@ -2263,7 +2125,7 @@ PHP_INT_MAX finishes the refusal.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1226</span>
+    <span class="phpdocumentor-element-found-in__line">1148</span>
 
     </aside>
 
@@ -2279,13 +2141,6 @@ a default, i.e. the registered default for an option not stored yet), so
 nothing is written and no update_option_* / add_option_* fires, and
 releases the save lock (only if this request holds it - a <code class="prettyprint">busy</code>
 refusal never took it).</p>
-<p>The settings cache file is put back on the stored value only when an
-accepted earlier step of this save rewrote it
-(jpkcom_postfilter_htaccess_cache_pending()); the refused step itself
-wrote nothing. Rewriting it regardless (up to 1.7.1-dev) wrote this
-request's copy of the option, which may predate another request's
-commit: a <code class="prettyprint">busy</code> save loaded before A committed N2 put N5 back into the
-file, and A's tighten then built an N5 block (I-1).</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -2324,12 +2179,6 @@ file, and A's tighten then built an N5 block (I-1).</p>
                                             <span class="phpdocumentor-tag-link">1.6.0</span>
                                                                                                         
                                     </dd>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.7.1</span>
-                                                                                                            <section class="phpdocumentor-description"><p>Puts the cache file back only after an accepted step wrote it.</p>
-</section>
-
-                                    </dd>
                         </dl>
 
     
@@ -2343,7 +2192,7 @@ file, and A's tighten then built an N5 block (I-1).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1263</span>
+    <span class="phpdocumentor-element-found-in__line">1181</span>
 
     </aside>
 
@@ -2431,38 +2280,22 @@ end anyway (jpkcom_postfilter_htaccess_save_unlock() leaves it).</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1291</span>
+    <span class="phpdocumentor-element-found-in__line">1202</span>
 
     </aside>
 
-        <p class="phpdocumentor-summary">jpkcom_postfilter_settings_saved: settle the import of one option</p>
+        <p class="phpdocumentor-summary">jpkcom_postfilter_settings_saved: the import of one option is done</p>
 
     
     <code class="phpdocumentor-code phpdocumentor-signature ">
     <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_after_settings_saved</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$group</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_after_settings_saved</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>jpkcom_postfilter_settings_save() (the import) skips its own cache
-write after a refused save (I-1). The import's direct sanitizer call
-may have rewritten the file before update_option() was refused; then
-it is put back on the stored value (jpkcom_postfilter_htaccess_cache_pending()).
-The import of this option is done then, so the save lock goes, too -
-also when nothing changed and no update_option_* hook released it.</p>
+        <section class="phpdocumentor-description"><p>The save lock goes - also when nothing changed and no update_option_*
+hook released it.</p>
 </section>
 
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$group</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Settings group.</p>
-</section>
-
-            </dd>
-            </dl>
-
+    
     
     <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_after_settings_saved_tags">
         Tags
@@ -2477,12 +2310,6 @@ also when nothing changed and no update_option_* hook released it.</p>
                                             <span class="phpdocumentor-tag-link">1.6.0</span>
                                                                                                         
                                     </dd>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.7.1</span>
-                                                                                                            <section class="phpdocumentor-description"><p>Puts the cache file back only when this save rewrote it.</p>
-</section>
-
-                                    </dd>
                         </dl>
 
     
@@ -2496,7 +2323,7 @@ also when nothing changed and no update_option_* hook released it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1316</span>
+    <span class="phpdocumentor-element-found-in__line">1220</span>
 
     </aside>
 
@@ -2540,7 +2367,7 @@ holds it). Hooked with 0 arguments.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1356</span>
+    <span class="phpdocumentor-element-found-in__line">1254</span>
 
     </aside>
 
@@ -2552,21 +2379,17 @@ holds it). Hooked with 0 arguments.</p>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_before_delete</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
         <section class="phpdocumentor-description"><p>Deleting <code class="prettyprint">jpkcom_postfilter_general</code> or <code class="prettyprint">jpkcom_postfilter_filter_groups</code>
-deletes the group's settings cache file too (T2-b), and from then on the
-plugin runs with what it falls back to - the defaults, or no groups at
-all. That can be looser than the block (stored N1, default N2), so the
-block is first brought to union( current, state after the delete ),
+leaves the plugin with what it falls back to - the defaults, or no
+groups at all. That can be looser than the block (stored N1, default
+N2), so the block is first brought to union( current, state after the
+delete ),
 under the save lock, like a save.</p>
 <p>When the block cannot be loosened (or another request holds the save
 lock, or the lock statement fails), the delete is refused before core
 deletes the row: the lock is released, then WP_CLI::error() ends
 <code class="prettyprint">wp option delete</code> with exit code 1, and anywhere else wp_die() answers
-409 with the reason. Option, cache file and .htaccess stay as they were,
-like a refused save (user decision, 1.7.1 re-review). Keeping the cache
-file instead (1.7.1-dev) left the stricter values in a store the plugin
-treats as disposable: with the settings file cache switched off it is
-never read, and &quot;Clear Settings File Cache&quot; deletes it - either way the
-plugin fell back to the defaults while the block stayed strict.</p>
+409 with the reason. Option and .htaccess stay as they were, like a
+refused save (user decision, 1.7.1 re-review).</p>
 <p>core's delete_option() offers no filter to stop it; this action runs
 before its DELETE, so ending the request here is the only way.</p>
 </section>
@@ -2611,7 +2434,7 @@ before its DELETE, so ending the request here is the only way.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1423</span>
+    <span class="phpdocumentor-element-found-in__line">1321</span>
 
     </aside>
 
@@ -2622,8 +2445,8 @@ before its DELETE, so ending the request here is the only way.</p>
     <span class="phpdocumentor-signature__visibility"></span>
                     <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_after_delete</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$option</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
 
-        <section class="phpdocumentor-description"><p>After settings.php has deleted the cache file (priority 10), the block
-is brought to what the plugin now runs with, and the save lock goes. A
+        <section class="phpdocumentor-description"><p>The block is brought to what the plugin now runs with, and the save lock
+goes. A
 delete that could not loosen the block never gets here
 (jpkcom_postfilter_htaccess_before_delete() refuses it).</p>
 </section>
@@ -2660,6 +2483,131 @@ delete that could not loosen the block never gets here
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_block_rejects_served">
+        jpkcom_postfilter_htaccess_block_rejects_served()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block_rejects_served" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1345</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Does the managed block in a file reject URLs the plugin serves?</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_block_rejects_served</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$file</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$inputs</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>For a block the plugin did not write from settings it knows: it came
+with a copied .htaccess, or the database was replaced under it. The
+block's own patterns are run against the fullest URLs the current
+settings allow, in the form Apache matches them (THE_REQUEST): every
+group with as many terms as it may have, all groups together and each
+one alone, with page and fragment suffix. A pattern that lets those
+through lets every smaller selection through as well.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$file</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Path of the .htaccess.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$inputs</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Current rule inputs.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_block_rejects_served_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block_rejects_served_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_stricter_notice">
+        jpkcom_postfilter_htaccess_stricter_notice()
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_stricter_notice" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">1406</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">admin_notices: a block the plugin cannot change rejects pages it serves</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_postfilter_htaccess_stricter_notice</span><span>(</span><span class="phpdocumentor-signature__argument"><span>[</span><span class="phpdocumentor-signature__argument__type">string|null&nbsp;</span><span class="phpdocumentor-signature__argument__name">$file</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$file</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string|null</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Set by jpkcom_postfilter_htaccess_maybe_resync(); null prints the notice.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_postfilter_htaccess_stricter_notice_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_stricter_notice_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_postfilter_htaccess_maybe_resync">
         jpkcom_postfilter_htaccess_maybe_resync()
         <a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_maybe_resync" class="headerlink"><i class="fas fa-link"></i></a>
@@ -2668,7 +2616,7 @@ delete that could not loosen the block never gets here
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1458</span>
+    <span class="phpdocumentor-element-found-in__line">1471</span>
 
     </aside>
 
@@ -2697,6 +2645,20 @@ block would run it twice more. Returning on an equal hash is safe
 because a <code class="prettyprint"># rule</code> line is only written with a non-empty block, and
 the same hash means the same rule - as long as a renderer change bumps
 jpkcom_postfilter_server_renderer_version().</p>
+<p>After a transfer (1.8.0) database and .htaccess can come from different
+sites. Two more cases, both only ever loosening:</p>
+<ul>
+<li>The file has a managed block, the database knows nothing of it (the
+database was replaced): nothing keeps it in step, so it is removed
+unless it matches the current settings.</li>
+<li>The block is managed but the plugin may not manage the file here
+(DISALLOW_FILE_MODS, multisite, LiteSpeed, a manual block next to
+it): if it rejects URLs the plugin serves, it is loosened or removed.</li>
+</ul>
+<p>When the file cannot be written and the block rejects served URLs, an
+admin notice says so. Costs one read of the .htaccess per admin page on
+servers that may read it, no query where the plugin may not manage it
+and the file holds no block.</p>
 </section>
 
     
@@ -2720,6 +2682,12 @@ jpkcom_postfilter_server_renderer_version().</p>
 </section>
 
                                     </dd>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.8.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>Handles blocks that do not belong to this database.</p>
+</section>
+
+                                    </dd>
                         </dl>
 
     
@@ -2733,7 +2701,7 @@ jpkcom_postfilter_server_renderer_version().</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1535</span>
+    <span class="phpdocumentor-element-found-in__line">1587</span>
 
     </aside>
 
@@ -2798,7 +2766,7 @@ positively ignores .htaccess.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/htaccess-sync.php"><a href="files/includes-htaccess-sync.html"><abbr title="includes/htaccess-sync.php">htaccess-sync.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1571</span>
+    <span class="phpdocumentor-element-found-in__line">1623</span>
 
     </aside>
 
@@ -2865,7 +2833,7 @@ stays, so the block is still guarded after a reactivation.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_as_strict_as">jpkcom_postfilter_htaccess_as_strict_as()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_before_delete">jpkcom_postfilter_htaccess_before_delete()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_before_save">jpkcom_postfilter_htaccess_before_save()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_cache_pending">jpkcom_postfilter_htaccess_cache_pending()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_block_rejects_served">jpkcom_postfilter_htaccess_block_rejects_served()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_deactivate">jpkcom_postfilter_htaccess_deactivate()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_guarded">jpkcom_postfilter_htaccess_guarded()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_hash_rejects_as">jpkcom_postfilter_htaccess_hash_rejects_as()</a></li>
@@ -2879,7 +2847,6 @@ stays, so the block is still guarded after a reactivation.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_refusal_message">jpkcom_postfilter_htaccess_refusal_message()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_refused">jpkcom_postfilter_htaccess_refused()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_request_id">jpkcom_postfilter_htaccess_request_id()</a></li>
-                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_restore_cache">jpkcom_postfilter_htaccess_restore_cache()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_save_lock">jpkcom_postfilter_htaccess_save_lock()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_save_lock_held">jpkcom_postfilter_htaccess_save_lock_held()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_save_lock_row">jpkcom_postfilter_htaccess_save_lock_row()</a></li>
@@ -2888,6 +2855,7 @@ stays, so the block is still guarded after a reactivation.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_save_unlock">jpkcom_postfilter_htaccess_save_unlock()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_server_reads">jpkcom_postfilter_htaccess_server_reads()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_settle_refusal">jpkcom_postfilter_htaccess_settle_refusal()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_stricter_notice">jpkcom_postfilter_htaccess_stricter_notice()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_sync">jpkcom_postfilter_htaccess_sync()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_unchanged_save">jpkcom_postfilter_htaccess_unchanged_save()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_postfilter_htaccess_without_refusal">jpkcom_postfilter_htaccess_without_refusal()</a></li>

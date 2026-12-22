@@ -126,7 +126,7 @@
 			btn.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
 				if ( cfg.plusMinusMode ) {
-					handlePlusMinusClick( e, btn, filterBar, resultZone, liveRegion, baseUrl );
+					handlePlusMinusClick( btn, false, filterBar, resultZone, liveRegion, baseUrl );
 				} else {
 					toggleFilter( btn, filterBar, resultZone, liveRegion, baseUrl );
 				}
@@ -148,7 +148,7 @@
 			trigger.addEventListener( 'click', function () {
 				const expanded = trigger.getAttribute( 'aria-expanded' ) === 'true';
 				trigger.setAttribute( 'aria-expanded', expanded ? 'false' : 'true' );
-				const panel = document.getElementById( trigger.getAttribute( 'aria-controls' ) );
+				const panel = dropdownPanel( trigger );
 				if ( panel ) {
 					panel.classList.toggle( 'is-open', ! expanded );
 				}
@@ -158,7 +158,7 @@
 		// Close dropdowns on outside click
 		document.addEventListener( 'click', function ( e ) {
 			dropdownTriggers.forEach( function ( trigger ) {
-				const panel = document.getElementById( trigger.getAttribute( 'aria-controls' ) );
+				const panel = dropdownPanel( trigger );
 				if ( panel && ! trigger.contains( e.target ) && ! panel.contains( e.target ) ) {
 					trigger.setAttribute( 'aria-expanded', 'false' );
 					panel.classList.remove( 'is-open' );
@@ -204,9 +204,6 @@
 						liveRegion.textContent = '';
 					}
 					syncButtonsToUrl( filterBar, baseUrl );
-					if ( cfg.plusMinusMode ) {
-						updatePlusMinusIcons( filterBar );
-					}
 				}
 				return;
 			}
@@ -215,9 +212,9 @@
 			fetchResults( url, resultZone, liveRegion, false, filterBar, baseUrl );
 		} );
 
-		// Feature: +/- mode — inject icons after all listeners are set
+		// Feature: +/- mode — add the toggles after all listeners are set
 		if ( cfg.plusMinusMode ) {
-			initPlusMinus( filterBar );
+			initPlusMinus( filterBar, resultZone, liveRegion, baseUrl );
 		}
 
 		// Feature: show-more threshold
@@ -227,6 +224,23 @@
 
 		// Apply initial group limits (e.g. when filters are pre-selected server-side)
 		enforceLimits( filterBar );
+	}
+
+	/**
+	 * The panel a dropdown trigger opens.
+	 *
+	 * Looked up in the trigger's own group: two filter bars with a shared
+	 * taxonomy had the same panel id until 1.7.3 (theme overrides of the
+	 * template still do), and getElementById() finds the first one only.
+	 *
+	 * @param {HTMLElement} trigger
+	 * @return {HTMLElement|null}
+	 */
+	function dropdownPanel( trigger ) {
+		const group = trigger.closest( '.jpkpf-filter-dropdown-group' );
+
+		return ( group && group.querySelector( '.jpkpf-filter-dropdown-panel' ) )
+			|| document.getElementById( trigger.getAttribute( 'aria-controls' ) );
 	}
 
 	/**
@@ -258,37 +272,25 @@
 	 *
 	 * Used on back/forward: the results zone is re-fetched from the URL, and the
 	 * buttons have to follow, or the bar claims a selection the list no longer
-	 * shows. Reads the positional filter path the same way the PHP side does —
-	 * segments in filter-group order, '_' meaning "no selection in this group".
+	 * shows.
 	 *
 	 * @param {HTMLElement} filterBar
 	 * @param {string}      baseUrl
 	 */
 	function syncButtonsToUrl( filterBar, baseUrl ) {
-		const endpoint = cfg.endpoint || 'filter';
-		const groups   = ( cfg.filterGroupOrder && cfg.filterGroupOrder.length ) ? cfg.filterGroupOrder : [];
-
-		let path = location.pathname;
+		let basePath = '/';
 		try {
-			path = location.pathname.replace( new URL( baseUrl, location.origin ).pathname, '/' );
+			basePath = new URL( baseUrl, location.origin ).pathname;
 		} catch ( err ) {
-			// baseUrl unparseable — fall back to the raw pathname.
+			// baseUrl unparseable — take the pathname as it is.
 		}
 
-		const parts = path.split( '/' ).filter( Boolean );
-		const active = {};
-
-		if ( parts[ 0 ] === endpoint ) {
-			parts.slice( 1 ).forEach( function ( segment, index ) {
-				if ( segment === '_' || ! groups[ index ] ) { return; }
-				active[ groups[ index ] ] = segment.split( '+' );
-			} );
-		}
+		const active = activeFiltersFromPath( location.pathname, basePath, cfg );
 
 		filterBar.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ).forEach( function ( btn ) {
 			const tax  = btn.getAttribute( 'data-filter-taxonomy' );
 			const term = btn.getAttribute( 'data-filter-term' );
-			const on   = !! ( active[ tax ] && active[ tax ].indexOf( term ) !== -1 );
+			const on   = !! ( active[ tax ] && active[ tax ].indexOf( decodeSlug( term ) ) !== -1 );
 
 			setTermActive( btn, on );
 		} );
@@ -296,6 +298,63 @@
 		enforceLimits( filterBar );
 		updateResetButton( filterBar );
 		updateDropdownTriggers( filterBar );
+		refreshShowMore( filterBar );
+	}
+
+	/**
+	 * A slug or path segment without percent-encoding, for comparing.
+	 *
+	 * WordPress stores non-Latin slugs percent-encoded in lower case; an address
+	 * typed or copied from elsewhere may have them in upper case, and the
+	 * server accepts both.
+	 *
+	 * @param {string} text
+	 * @return {string}
+	 */
+	function decodeSlug( text ) {
+		try {
+			return decodeURIComponent( text );
+		} catch ( err ) {
+			return String( text ).toLowerCase();
+		}
+	}
+
+	/**
+	 * Read the selection out of a filter URL's path, the same way the PHP side
+	 * does: segments in filter-group order, '_' meaning "no selection in this
+	 * group".
+	 *
+	 * Kept free of the DOM so it can be lifted out and tested.
+	 *
+	 * @param {string} pathname The path of the page.
+	 * @param {string} basePath The path of the archive the filter belongs to.
+	 * @param {Object} config   The localised config (endpoint, filterGroupOrder).
+	 * @return {Object<string, string[]>} Taxonomy => decoded term slugs.
+	 */
+	function activeFiltersFromPath( pathname, basePath, config ) {
+		const segments = function ( path ) {
+			return path.split( '/' ).filter( Boolean ).map( decodeSlug );
+		};
+		const groups = config.filterGroupOrder || [];
+		const base   = segments( basePath );
+		let parts    = segments( pathname );
+		const active = {};
+
+		if ( base.every( function ( segment, index ) { return parts[ index ] === segment; } ) ) {
+			parts = parts.slice( base.length );
+		}
+
+		if ( parts[ 0 ] !== decodeSlug( config.endpoint || 'filter' ) ) {
+			return active;
+		}
+
+		parts.slice( 1 ).forEach( function ( segment, index ) {
+			if ( segment !== '_' && groups[ index ] ) {
+				active[ groups[ index ] ] = segment.split( '+' );
+			}
+		} );
+
+		return active;
 	}
 
 	/**
@@ -348,6 +407,7 @@
 		enforceLimits( filterBar );
 		updateResetButton( filterBar );
 		updateDropdownTriggers( filterBar );
+		refreshShowMore( filterBar );
 
 		fetchResults( baseUrl, resultZone, liveRegion, true, filterBar, baseUrl );
 	}
@@ -709,9 +769,6 @@
 				if ( ( error && error.rejected ) || status === 429 || status >= 500 ) {
 					if ( filterBar ) {
 						syncButtonsToUrl( filterBar, baseUrl );
-						if ( cfg.plusMinusMode ) {
-							updatePlusMinusIcons( filterBar );
-						}
 					}
 					showFetchError(
 						resultZone,
@@ -818,79 +875,116 @@
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Inject +/– icon spans into every filter button and mark the nav.
-	 * Called once per filter bar when plusMinusMode is active.
+	 * Put a +/– button next to every filter term and mark the nav.
 	 *
-	 * @param {HTMLElement} filterBar
+	 * A button of its own, next to the term and not inside it: the term is a
+	 * link or button itself, and until 1.7.3 the icon was a part of it that
+	 * only a pointer could hit, so nobody using a keyboard or a screen reader
+	 * could add a second term.
+	 *
+	 * @param {HTMLElement}      filterBar
+	 * @param {HTMLElement}      resultZone
+	 * @param {HTMLElement|null} liveRegion
+	 * @param {string}           baseUrl
 	 */
-	function initPlusMinus( filterBar ) {
+	function initPlusMinus( filterBar, resultZone, liveRegion, baseUrl ) {
 		filterBar.classList.add( 'jpkpf-pm-mode' );
 		filterBar.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ).forEach( function ( btn ) {
+			const item = document.createElement( 'span' );
+			item.className = 'jpkpf-pm-item';
+			btn.parentNode.insertBefore( item, btn );
+			item.appendChild( btn );
+
+			// No data-filter-term: the toggle is not a term.
+			const toggle = document.createElement( 'button' );
+			toggle.type = 'button';
+			toggle.className = 'jpkpf-filter-btn jpkpf-pm-toggle';
+
 			const icon = document.createElement( 'span' );
 			icon.className = 'jpkpf-pm-icon';
 			icon.setAttribute( 'aria-hidden', 'true' );
-			icon.textContent = isTermActive( btn ) ? '\u2212' : '+';
-			btn.appendChild( icon );
+			toggle.appendChild( icon );
+			item.appendChild( toggle );
+
+			toggle.addEventListener( 'click', function () {
+				handlePlusMinusClick( btn, true, filterBar, resultZone, liveRegion, baseUrl );
+			} );
 		} );
 	}
 
 	/**
-	 * Refresh +/– icons to match current term states.
+	 * Bring the +/– buttons in line with their terms: icon, name, colours and
+	 * whether they can be used. Does nothing outside plus/minus mode.
 	 *
 	 * @param {HTMLElement} filterBar
 	 */
-	function updatePlusMinusIcons( filterBar ) {
-		filterBar.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ).forEach( function ( btn ) {
-			const icon = btn.querySelector( '.jpkpf-pm-icon' );
-			if ( icon ) {
-				icon.textContent = isTermActive( btn ) ? '\u2212' : '+';
+	function updatePlusMinus( filterBar ) {
+		const i18n = cfg.i18n || {};
+
+		filterBar.querySelectorAll( '.jpkpf-pm-item' ).forEach( function ( item ) {
+			const btn    = item.querySelector( '[data-filter-term]' );
+			const toggle = item.querySelector( '.jpkpf-pm-toggle' );
+			if ( ! btn || ! toggle ) { return; }
+
+			const active = isTermActive( btn );
+			const name   = active
+				? ( i18n.removeTerm || 'Remove %s from the selection' )
+				: ( i18n.addTerm || 'Add %s to the selection' );
+
+			toggle.querySelector( '.jpkpf-pm-icon' ).textContent = active ? '\u2212' : '+';
+			toggle.classList.toggle( 'is-active', active );
+			toggle.setAttribute( 'aria-label', name.replace( '%s', function () { return termName( btn ); } ) );
+
+			if ( btn.getAttribute( 'aria-disabled' ) === 'true' ) {
+				toggle.setAttribute( 'aria-disabled', 'true' );
+			} else {
+				toggle.removeAttribute( 'aria-disabled' );
 			}
 		} );
+	}
+
+	/**
+	 * The name of a term as shown, without the count for screen readers.
+	 *
+	 * @param {HTMLElement} btn
+	 * @return {string}
+	 */
+	function termName( btn ) {
+		const copy = btn.cloneNode( true );
+		copy.querySelectorAll( '.jpkpf-sr-only' ).forEach( function ( el ) { el.remove(); } );
+
+		return copy.textContent.replace( /\s+/g, ' ' ).trim();
 	}
 
 	/**
 	 * Click handler used in Plus/Minus Mode.
 	 *
 	 * Rules:
-	 *   – Active button (label OR icon)  → remove this filter.
-	 *   – Inactive button's + icon       → additive: keep others, add this.
-	 *   – Inactive button's label, no active filters → activate (same as additive).
-	 *   – Inactive button's label, other filters active → exclusive: reset all, activate only this.
+	 *   – Active term (label or − button)  → remove this filter.
+	 *   – + button of an inactive term     → additive: keep others, add this.
+	 *   – Label of an inactive term        → exclusive: this one only.
 	 *
-	 * @param {MouseEvent}       e
-	 * @param {HTMLElement}      btn
+	 * @param {HTMLElement}      btn      The term.
+	 * @param {boolean}          additive Whether its +/– button was used.
 	 * @param {HTMLElement}      filterBar
 	 * @param {HTMLElement}      resultZone
 	 * @param {HTMLElement|null} liveRegion
 	 * @param {string}           baseUrl
 	 */
-	function handlePlusMinusClick( e, btn, filterBar, resultZone, liveRegion, baseUrl ) {
-		const isActive = isTermActive( btn );
-		const onIcon   = !! e.target.closest( '.jpkpf-pm-icon' );
-
+	function handlePlusMinusClick( btn, additive, filterBar, resultZone, liveRegion, baseUrl ) {
 		// Group limit guard: disabled buttons may not be activated
 		if ( btn.getAttribute( 'aria-disabled' ) === 'true' ) { return; }
 
-		if ( isActive ) {
-			// Deactivate (label click or − icon click)
-			setTermActive( btn, false );
-		} else if ( onIcon ) {
-			// + icon → additive
-			setTermActive( btn, true );
-		} else {
-			// Label click on inactive button
-			const hasActive = !! filterBar.querySelector( '.jpkpf-filter-btn.is-active[data-filter-term]' );
-			if ( hasActive ) {
-				// Exclusive: clear all others first
-				filterBar.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ).forEach( function ( b ) {
-					setTermActive( b, false );
-				} );
-			}
-			setTermActive( btn, true );
+		const isActive = isTermActive( btn );
+
+		if ( ! isActive && ! additive ) {
+			filterBar.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ).forEach( function ( b ) {
+				setTermActive( b, false );
+			} );
 		}
+		setTermActive( btn, ! isActive );
 
 		enforceLimits( filterBar );
-		updatePlusMinusIcons( filterBar );
 		updateResetButton( filterBar );
 		updateDropdownTriggers( filterBar );
 
@@ -919,6 +1013,7 @@
 		enforceGroupLimits( filterBar );
 		enforceComboLimit( filterBar );
 		enforceTotalLimit( filterBar );
+		updatePlusMinus( filterBar );
 	}
 
 	/**
@@ -1050,7 +1145,7 @@
 
 	/**
 	 * Apply show-more threshold to each filter group.
-	 * Hides buttons beyond the threshold and inserts a toggle "…" button.
+	 * Hides terms beyond the threshold and inserts a toggle "…" button.
 	 * Not applied to Dropdown layout.
 	 *
 	 * @param {HTMLElement} filterBar
@@ -1061,20 +1156,19 @@
 			return;
 		}
 
-		const threshold  = parseInt( String( cfg.showMore.threshold ), 10 ) || 10;
-		const labelMore  = ( cfg.i18n && cfg.i18n.showMore ) ? cfg.i18n.showMore : '\u2026';
-		const labelLess  = ( cfg.i18n && cfg.i18n.showLess ) ? cfg.i18n.showLess : '\u00ab';
+		const threshold = parseInt( String( cfg.showMore.threshold ), 10 ) || 10;
 
 		filterBar.querySelectorAll( '.jpkpf-filter-group, .jpkpf-filter-columns-group' ).forEach( function ( group ) {
-			const btns = Array.from( group.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ) );
-			if ( btns.length <= threshold ) {
+			// In plus/minus mode a term and its +/– button are one item.
+			const items = Array.from( group.querySelectorAll( '.jpkpf-filter-btn[data-filter-term]' ) ).map( function ( btn ) {
+				return btn.closest( '.jpkpf-pm-item' ) || btn;
+			} );
+			if ( items.length <= threshold ) {
 				return;
 			}
 
-			// Hide overflow buttons
-			btns.slice( threshold ).forEach( function ( btn ) {
-				btn.classList.add( 'jpkpf-overflow-item' );
-				btn.hidden = true;
+			items.slice( threshold ).forEach( function ( item ) {
+				item.classList.add( 'jpkpf-overflow-item' );
 			} );
 
 			// Create toggle button and insert after the last visible button
@@ -1082,18 +1176,47 @@
 			moreBtn.type = 'button';
 			moreBtn.className = 'jpkpf-filter-btn jpkpf-show-more-btn';
 			moreBtn.setAttribute( 'aria-expanded', 'false' );
-			moreBtn.textContent = labelMore;
-			btns[ threshold - 1 ].insertAdjacentElement( 'afterend', moreBtn );
+			items[ threshold - 1 ].insertAdjacentElement( 'afterend', moreBtn );
 
 			moreBtn.addEventListener( 'click', function () {
-				const expanded     = moreBtn.getAttribute( 'aria-expanded' ) === 'true';
-				const overflowBtns = group.querySelectorAll( '.jpkpf-overflow-item' );
-				overflowBtns.forEach( function ( item ) {
-					item.hidden = expanded;
-				} );
-				moreBtn.setAttribute( 'aria-expanded', expanded ? 'false' : 'true' );
-				moreBtn.textContent = expanded ? labelMore : labelLess;
+				moreBtn.setAttribute( 'aria-expanded', moreBtn.getAttribute( 'aria-expanded' ) === 'true' ? 'false' : 'true' );
+				refreshShowMore( filterBar );
 			} );
+		} );
+
+		refreshShowMore( filterBar );
+	}
+
+	/**
+	 * Show or hide the terms beyond the threshold.
+	 *
+	 * A selected term always stays visible, or the bar would not show what the
+	 * list is filtered by. Not called after a click on a term: one that was
+	 * just switched off must not disappear under the pointer or the focus.
+	 *
+	 * @param {HTMLElement} filterBar
+	 */
+	function refreshShowMore( filterBar ) {
+		const i18n = cfg.i18n || {};
+
+		filterBar.querySelectorAll( '.jpkpf-show-more-btn' ).forEach( function ( moreBtn ) {
+			const group    = moreBtn.closest( '.jpkpf-filter-group, .jpkpf-filter-columns-group' );
+			const expanded = moreBtn.getAttribute( 'aria-expanded' ) === 'true';
+			let hidden     = 0;
+
+			group.querySelectorAll( '.jpkpf-overflow-item' ).forEach( function ( item ) {
+				const btn = item.matches( '[data-filter-term]' ) ? item : item.querySelector( '[data-filter-term]' );
+				item.hidden = ! expanded && ! isTermActive( btn );
+				hidden += item.hidden ? 1 : 0;
+			} );
+
+			const label = group.querySelector( '.jpkpf-filter-group-label, .jpkpf-filter-columns-label' );
+			const of    = label ? label.textContent.trim() : ( group.getAttribute( 'data-filter-taxonomy' ) || '' );
+			const name  = expanded ? ( i18n.showLessOf || 'Show fewer: %s' ) : ( i18n.showMoreOf || 'Show more: %s' );
+
+			moreBtn.textContent = expanded ? ( i18n.showLess || '\u00ab' ) : ( i18n.showMore || '\u2026' );
+			moreBtn.setAttribute( 'aria-label', name.replace( '%s', function () { return of; } ) );
+			moreBtn.hidden = ! expanded && hidden === 0;
 		} );
 	}
 
@@ -1170,19 +1293,6 @@
 			}
 		}
 		return true;
-	}
-
-	/**
-	 * Add a query parameter to a URL.
-	 *
-	 * @param {string} url
-	 * @param {string} key
-	 * @param {string} value
-	 * @returns {string}
-	 */
-	function addQueryParam( url, key, value ) {
-		const separator = url.includes( '?' ) ? '&' : '?';
-		return url + separator + encodeURIComponent( key ) + '=' + encodeURIComponent( value );
 	}
 
 	/**
