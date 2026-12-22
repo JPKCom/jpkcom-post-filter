@@ -58,7 +58,14 @@ function update_option( $k, $v, $autoload = null ) {
 function has_action( $tag, $cb = false ) { return in_array( $cb, $GLOBALS['__actions'][ $tag ] ?? [], true ) ? 1 : false; }
 function wp_is_post_revision( $id ) { return false; }
 function wp_is_post_autosave( $id ) { return false; }
-function delete_transient( $k ) { return true; }
+function delete_transient( $k ) { $GLOBALS['__deleted'][] = $k; return true; }
+function get_object_taxonomies( $type ) { return $type === 'post' ? [ 'category', 'post_tag' ] : []; }
+function current_user_can( $c ) { return false; }
+function did_action( $tag ) { return 1; }
+function is_preview() { return false; }
+function is_singular() { return false; }
+function wp_doing_cron() { return false; }
+function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function is_multisite() { return false; }
 function is_admin() { return $GLOBALS['__admin'] ?? false; }
 function get_terms( $args ) { return []; }
@@ -307,6 +314,24 @@ foreach ( [ 'date', 'title', 'brand', 'meta_value_num', [ 'brand_clause' => 'ASC
 	jpkcom_postfilter_run_query( $args );
 	chk( 'another order is: ' . json_encode( $orderby ), entries() === 1 );
 }
+
+// ---------------------------------------------------------------------------------------------
+section( 'A term appears in the filter bar with its first published post' );
+$dropped = static function ( string $new, string $old, string $type = 'post' ): array {
+	$GLOBALS['__deleted'] = [];
+	if ( isset( $GLOBALS['__actions']['transition_post_status'] ) ) {
+		hook( 'transition_post_status', $new, $old, new WP_Post( 1, 'x', $type, $new ) );
+	}
+	return array_values( array_filter( $GLOBALS['__deleted'], static fn( $k ) => str_contains( $k, 'terms_' ) ) );
+};
+$both = static fn( array $keys ): bool => str_contains( implode( ' ', $keys ), 'category' ) && str_contains( implode( ' ', $keys ), 'post_tag' );
+chk( 'a scheduled post is published: the term lists of its taxonomies are read again', $both( $dropped( 'publish', 'future' ) ), json_encode( $dropped( 'publish', 'future' ) ) );
+foreach ( [ [ 'publish', 'draft' ], [ 'draft', 'publish' ], [ 'trash', 'publish' ], [ 'private', 'publish' ] ] as [ $new, $old ] ) {
+	chk( "{$old} -> {$new}: too", $both( $dropped( $new, $old ) ) );
+}
+chk( 'an edit of a published post, or of a draft, leaves them', $dropped( 'publish', 'publish' ) === [] && $dropped( 'pending', 'draft' ) === [] );
+$priority = array_key_first( $GLOBALS['__priorities']['transition_post_status'] ?? [ 0 => 0 ] );
+chk( 'after core has counted the terms (priority 10)', $priority > 10, (string) $priority );
 
 // ---------------------------------------------------------------------------------------------
 section( 'Filter pages of the blog: no sticky posts on top' );

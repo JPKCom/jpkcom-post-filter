@@ -587,6 +587,18 @@ add_action( 'set_object_terms', static function ( int $object_id, array $terms, 
     $_jpkpf_flush_taxonomy_transients( $taxonomy );
 }, 10, 4 );
 
+// And when a post appears or disappears: with "hide empty", a term is in the
+// filter bar from its first published post on. A scheduled post is published
+// without any of the term hooks above (1.8.0). After core has counted, which
+// happens on the same hook at 10.
+add_action( 'transition_post_status', static function ( string $new_status, string $old_status, object $post ) use ( $_jpkpf_flush_taxonomy_transients ): void {
+    if ( ( $new_status === 'publish' ) !== ( $old_status === 'publish' ) ) {
+        foreach ( get_object_taxonomies( $post->post_type ) as $taxonomy ) {
+            $_jpkpf_flush_taxonomy_transients( $taxonomy );
+        }
+    }
+}, 20, 3 );
+
 
 // ---------------------------------------------------------------------------
 // Cache stats

@@ -28,6 +28,8 @@ function sanitize_text_field( $s ) { return is_string( $s ) ? trim( strip_tags( 
 function absint( $v ) { return abs( (int) $v ); }
 function taxonomy_exists( $t ) { return in_array( $t, $GLOBALS['__taxonomies'], true ); }
 function get_option( $k, $d = false ) { return $GLOBALS['__options'][ $k ] ?? $d; }
+// Every option counts as autoloaded; a suite with an option cache has its own.
+function wp_load_alloptions( $force = false ) { return $GLOBALS['__options']; }
 function get_query_var( $k, $d = '' ) { return $GLOBALS['__query_vars'][ $k ] ?? $d; }
 // A suite that needs a filter to run registers it in $GLOBALS['__run_filters'][ $tag ].
 function apply_filters( $tag, $val, ...$args ) {
@@ -35,7 +37,7 @@ function apply_filters( $tag, $val, ...$args ) {
 	return $cb === null ? $val : $cb( $val, ...$args );
 }
 function add_filter( $tag, $cb, $p = 10, $a = 1 ) { $GLOBALS['__filters'][ $tag ][] = $cb; }
-function add_action( $tag, $cb, $p = 10, $a = 1 ) { $GLOBALS['__actions'][ $tag ][] = $cb; }
+function add_action( $tag, $cb, $p = 10, $a = 1 ) { $GLOBALS['__actions'][ $tag ][] = $cb; $GLOBALS['__priorities'][ $tag ][ $p ][] = $cb; }
 function remove_action( $tag, $cb, $p = 10 ) {}
 function is_wp_error( $t ) { return false; }
 function jpkcom_postfilter_debug_log( $msg, $ctx = [] ) {}
