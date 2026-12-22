@@ -26,6 +26,7 @@ define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/jpkpf-canonical-' . getmypid() 
 define( 'JPKCOM_POSTFILTER_SETTINGS_DIR', WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings' );
 
 @mkdir( WP_CONTENT_DIR, 0755, true );
+remove_at_the_end( WP_CONTENT_DIR );
 
 // --- WordPress stand-ins this suite needs beyond bootstrap.php ---------------
 

@@ -27,6 +27,7 @@ define( 'JPKCOM_POSTFILTER_CANONICAL_SINGLE', 'filter' );
 define( 'JPKCOM_POSTFILTER_CANONICAL_MULTI', 'filter' );
 
 @mkdir( WP_CONTENT_DIR, 0755, true );
+remove_at_the_end( WP_CONTENT_DIR );
 
 // --- WordPress stand-ins this suite needs beyond bootstrap.php ---------------
 
@@ -395,14 +396,5 @@ if ( $node === '' ) {
 		}
 	}
 }
-
-// Clean up.
-foreach ( glob( JPKCOM_POSTFILTER_SETTINGS_DIR . '/{,.}*', GLOB_BRACE ) ?: [] as $f ) {
-	if ( is_file( $f ) ) {
-		@unlink( $f );
-	}
-}
-@rmdir( JPKCOM_POSTFILTER_SETTINGS_DIR );
-@rmdir( WP_CONTENT_DIR );
 
 exit( summary() );

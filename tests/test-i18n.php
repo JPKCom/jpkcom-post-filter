@@ -349,6 +349,48 @@ foreach ( glob( $root . '/languages/*-*.po' ) as $po_path ) {
 	}
 }
 
+// --- The block editor (1.8.0) -------------------------------------------------
+//
+// Scripts read neither the .mo nor the .l10n.php: until 1.7.3 the settings
+// panels of the three blocks were English in every language, although all their
+// texts were translated. The files are made by tools/make-js-translations.php.
+
+$blocks_src = (string) file_get_contents( $root . '/includes/blocks.php' );
+i18n_chk(
+	'the block scripts are told where their translations are',
+	str_contains( $blocks_src, 'wp_set_script_translations(' ),
+	'WordPress only looks for translations of a script after wp_set_script_translations().'
+);
+
+foreach ( glob( $root . '/languages/*-*.l10n.php' ) as $php_path ) {
+	$locale   = substr( basename( $php_path, '.l10n.php' ), strlen( $slug ) + 1 );
+	$messages = ( include $php_path )['messages'];
+	$wrong    = [];
+	$texts    = 0;
+
+	foreach ( glob( $root . '/blocks/*/edit.js' ) as $script ) {
+		$name = json_decode( (string) file_get_contents( dirname( $script ) . '/block.json' ), true )['name'];
+		// The name load_script_textdomain() looks for: domain, locale, handle.
+		$file = "{$root}/languages/{$slug}-{$locale}-" . str_replace( '/', '-', $name ) . '-editor-script.json';
+		$data = is_file( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null;
+		$got  = $data['locale_data']['messages'] ?? [];
+
+		preg_match_all( "/__\(\s*'((?:[^'\\\\]|\\\\.)*)'\s*,\s*'" . preg_quote( $domain, '/' ) . "'/", (string) file_get_contents( $script ), $m );
+		foreach ( array_unique( array_map( 'stripslashes', $m[1] ) ) as $text ) {
+			$texts++;
+			if ( ( $got[ $text ][0] ?? '' ) === '' || $got[ $text ][0] !== ( $messages[ $text ] ?? null ) ) {
+				$wrong[] = basename( dirname( $script ) ) . ': ' . $text;
+			}
+		}
+	}
+
+	i18n_chk(
+		$locale . ': every text of the block editor is translated, as in the .l10n.php',
+		$texts > 20 && $wrong === [],
+		count( $wrong ) . ' text(s) missing or old. Run `php tools/make-js-translations.php`. ' . implode( ' | ', array_slice( $wrong, 0, 5 ) )
+	);
+}
+
 printf( "\n  %d passed, %d failed\n", $pass, $fail );
 
 exit( $fail > 0 ? 1 : 0 );

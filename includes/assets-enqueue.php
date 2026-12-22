@@ -17,8 +17,73 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_postfilter_page_has_filter' ) ) {
+    /**
+     * Whether the requested page has a filter bar, list or pagination, as far
+     * as that can be told before it is rendered
+     *
+     * @since 1.8.0
+     *
+     * @return bool
+     */
+    function jpkcom_postfilter_page_has_filter(): bool {
+        $query = $GLOBALS['wp_query'] ?? null;
+
+        if ( $query instanceof \WP_Query && jpkcom_postfilter_should_auto_inject( $query ) ) {
+            return true;
+        }
+
+        $post = is_singular() ? get_queried_object() : null;
+        if ( ! $post instanceof \WP_Post ) {
+            return false;
+        }
+
+        foreach ( [ 'filter', 'list', 'pagination' ] as $part ) {
+            if ( has_shortcode( $post->post_content, 'jpkcom_postfilter_' . $part )
+                || has_block( 'jpkcom/post-' . $part, $post ) ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_assets_on_demand' ) ) {
+    /**
+     * Whether script and stylesheet are only loaded where they are needed (Layout setting, off by default)
+     *
+     * @since 1.8.0
+     *
+     * @return bool
+     */
+    function jpkcom_postfilter_assets_on_demand(): bool {
+        return (bool) jpkcom_postfilter_settings_get( 'layout', 'assets_on_demand', false );
+    }
+}
+
+
 /**
- * Enqueue frontend scripts and styles
+ * A template part of the plugin is rendered: the page needs the files
+ *
+ * For what jpkcom_postfilter_page_has_filter() cannot see: widgets, theme
+ * templates, page builders. In a block theme this runs before
+ * wp_enqueue_scripts; WordPress remembers the handles until they are
+ * registered.
+ *
+ * @since 1.8.0
+ */
+add_action( 'jpkcom_postfilter_before_template_part', static function (): void {
+    if ( jpkcom_postfilter_assets_on_demand() && ! is_admin() ) {
+        wp_enqueue_style( 'jpkcom-post-filter' );
+        wp_enqueue_script( 'jpkcom-post-filter' );
+    }
+}, 10, 0 );
+
+
+/**
+ * Register the frontend script and stylesheet, and enqueue them
  *
  * @since 1.0.0
  */
@@ -31,7 +96,7 @@ add_action( 'wp_enqueue_scripts', static function (): void {
     // ----- Stylesheet enqueue based on mode -----
 
     if ( $stylesheet_mode === 'full' ) {
-        wp_enqueue_style(
+        wp_register_style(
             'jpkcom-post-filter',
             JPKCOM_POSTFILTER_PLUGIN_URL . 'assets/css/post-filter.css',
             [],
@@ -47,7 +112,6 @@ add_action( 'wp_enqueue_scripts', static function (): void {
 
         // Register a dummy stylesheet handle so we can attach inline styles
         wp_register_style( 'jpkcom-post-filter', false, [], null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters
-        wp_enqueue_style( 'jpkcom-post-filter' );
     } else {
         // 'disabled' – no CSS at all; skip inline vars too
         $merged_vars = [];
@@ -78,9 +142,9 @@ add_action( 'wp_enqueue_scripts', static function (): void {
         wp_add_inline_style( 'jpkcom-post-filter', $inline_css );
     }
 
-    // ----- Enqueue main frontend JavaScript -----
+    // ----- Main frontend JavaScript -----
 
-    wp_enqueue_script(
+    wp_register_script(
         'jpkcom-post-filter',
         JPKCOM_POSTFILTER_PLUGIN_URL . 'assets/js/post-filter.js',
         [],
@@ -120,11 +184,40 @@ add_action( 'wp_enqueue_scripts', static function (): void {
                 'resetFilters' => __( 'Reset all filters', 'jpkcom-post-filter' ),
                 'showMore'     => __( '…', 'jpkcom-post-filter' ),
                 'showLess'     => __( '«', 'jpkcom-post-filter' ),
+                /* translators: %s: filter group label. Read by screen readers. */
+                'showMoreOf'   => __( 'Show more: %s', 'jpkcom-post-filter' ),
+                /* translators: %s: filter group label. Read by screen readers. */
+                'showLessOf'   => __( 'Show fewer: %s', 'jpkcom-post-filter' ),
+                /* translators: %s: term name. Read by screen readers. */
+                'addTerm'      => __( 'Add %s to the selection', 'jpkcom-post-filter' ),
+                /* translators: %s: term name. Read by screen readers. */
+                'removeTerm'   => __( 'Remove %s from the selection', 'jpkcom-post-filter' ),
                 'tryAgain'     => __( 'The filter could not be applied. Please try again.', 'jpkcom-post-filter' ),
                 'notAvailable' => __( 'This filter combination is not available.', 'jpkcom-post-filter' ),
             ],
         ]
     );
+
+    // ----- Load them on this page? -----
+
+    /**
+     * Filter whether script and stylesheet are loaded on the requested page.
+     *
+     * With "Load CSS and JavaScript only where needed" switched on, return
+     * true for pages that get a filter later: in a popup, or through content
+     * another script loads.
+     *
+     * @since 1.8.0
+     *
+     * @param bool $load Default: true, or with the setting on, whether the
+     *                   page has a filter bar, list or pagination.
+     */
+    if ( (bool) apply_filters( 'jpkcom_postfilter_load_assets', ! jpkcom_postfilter_assets_on_demand() || jpkcom_postfilter_page_has_filter() ) ) {
+        if ( $stylesheet_mode !== 'disabled' ) {
+            wp_enqueue_style( 'jpkcom-post-filter' );
+        }
+        wp_enqueue_script( 'jpkcom-post-filter' );
+    }
 
 }, 20 );
 

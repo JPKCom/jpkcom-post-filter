@@ -294,6 +294,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_default_settings' ) ) {
                 'pagination_position' => 'below',
                 'color_scheme'        => 'default',
                 'stylesheet_mode'     => 'full',
+                'assets_on_demand'    => false,
                 'custom_css'          => '',
                 'css_vars'            => [],
             ],
@@ -658,6 +659,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_layout_settings' )
             'stylesheet_mode' => in_array( $input['stylesheet_mode'] ?? '', $valid_stylesheet_modes, true )
                 ? $input['stylesheet_mode']
                 : $defaults['stylesheet_mode'],
+
+            'assets_on_demand' => ! empty( $input['assets_on_demand'] ),
 
             'custom_css' => trim( jpkcom_postfilter_inline_css( (string) ( $input['custom_css'] ?? '' ) ) ),
 

@@ -128,7 +128,9 @@ add_action( 'admin_init', static function (): void {
     check_admin_referer( 'jpkcom_postfilter_export' );
 
     $defaults    = jpkcom_postfilter_default_settings();
-    $export_data = [];
+    // Auto-Inject counts per post type (1.8.0). The import has to know:
+    // in older files one ticked type stood for all of them.
+    $export_data = [ 'auto_inject_per_type' => true ];
     foreach ( [ 'general', 'layout', 'cache', 'filter_groups' ] as $group ) {
         $saved = jpkcom_postfilter_settings_get_group( $group );
         // Keys of 1.7.3 and older that nothing reads any more.
@@ -381,13 +383,16 @@ function jpkcom_postfilter_field_enabled_post_types(): void {
  */
 function jpkcom_postfilter_field_auto_inject(): void {
     $settings   = jpkcom_postfilter_settings_get_group( 'general' );
-    $enabled    = $settings['enabled_post_types'] ?? [ 'post' ];
     $auto_inject = $settings['auto_inject'] ?? [ 'post' ];
+    $auto_inject = is_array( $auto_inject ) ? $auto_inject : ( $auto_inject ? jpkcom_postfilter_routable_post_types() : [] );
+
+    // Enabled post types, and those only a filter group names.
+    $offered = jpkcom_postfilter_routable_post_types();
     ?>
     <fieldset>
         <legend class="screen-reader-text"><?php esc_html_e( 'Auto-inject filter into archive pages', 'jpkcom-post-filter' ); ?></legend>
-        <?php foreach ( jpkcom_postfilter_post_type_choices( $auto_inject ) as $name => $choice ) : ?>
-            <?php if ( ! in_array( $name, $enabled, true ) ) continue; ?>
+        <?php foreach ( jpkcom_postfilter_post_type_choices( $offered ) as $name => $choice ) : ?>
+            <?php if ( ! in_array( $name, $offered, true ) ) continue; ?>
             <label style="display: block; margin-bottom: 4px;">
                 <input
                     type="checkbox"
@@ -400,6 +405,7 @@ function jpkcom_postfilter_field_auto_inject(): void {
             </label>
         <?php endforeach; ?>
         <p class="description"><?php esc_html_e( 'Automatically inject the filter bar into archive/blog pages for selected post types (no shortcode needed).', 'jpkcom-post-filter' ); ?></p>
+        <p class="description"><?php esc_html_e( 'The list shows the enabled post types and those a filter group names. A post type you have just enabled appears after saving.', 'jpkcom-post-filter' ); ?></p>
     </fieldset>
     <?php
 }
@@ -1516,6 +1522,21 @@ function jpkcom_postfilter_layout_tab_advanced( array $settings ): void {
                 </label>
             <?php endforeach; ?>
         </fieldset>
+
+        <hr style="margin:16px 0;">
+
+        <label style="display:block;margin-bottom:8px;">
+            <input
+                type="checkbox"
+                name="jpkcom_postfilter_layout[assets_on_demand]"
+                value="1"
+                <?php checked( ! empty( $settings['assets_on_demand'] ) ); ?>
+            >
+            <strong><?php esc_html_e( 'Load CSS and JavaScript only where needed', 'jpkcom-post-filter' ); ?></strong>
+        </label>
+        <p class="description">
+            <?php esc_html_e( 'Loads the files only on pages with a filter bar, post list or pagination of this plugin. Leave this off if a filter is loaded later, for example in a popup.', 'jpkcom-post-filter' ); ?>
+        </p>
     </div>
 
     <div class="jpkpf-settings-section">
@@ -2495,6 +2516,7 @@ function jpkcom_postfilter_page_shortcodes(): void {
                             <option value="rows"><?php esc_html_e( 'Rows', 'jpkcom-post-filter' ); ?></option>
                             <option value="minimal"><?php esc_html_e( 'Minimal', 'jpkcom-post-filter' ); ?></option>
                             <option value="theme"><?php esc_html_e( 'Theme Default', 'jpkcom-post-filter' ); ?></option>
+                            <option value="theme"><?php esc_html_e( 'Theme Default', 'jpkcom-post-filter' ); ?></option>
                         </select>
                     </td>
                 </tr>
@@ -2561,7 +2583,7 @@ function jpkcom_postfilter_page_shortcodes(): void {
         <p><?php esc_html_e( 'Displays the post list.', 'jpkcom-post-filter' ); ?></p>
         <ul>
             <li><code>post_type</code> – <?php esc_html_e( 'Post type (default: post)', 'jpkcom-post-filter' ); ?></li>
-            <li><code>layout</code> – cards / rows / minimal</li>
+            <li><code>layout</code> – cards / rows / minimal / theme</li>
             <li><code>limit</code> – <?php esc_html_e( 'Number of posts (-1 = all)', 'jpkcom-post-filter' ); ?></li>
             <li><code>orderby</code> – date / title / menu_order</li>
             <li><code>order</code> – ASC / DESC</li>
@@ -2717,6 +2739,18 @@ function jpkcom_postfilter_page_import_export(): void {
             if ( json_last_error() === JSON_ERROR_NONE && is_array( $data ) ) {
                 $valid_groups = [ 'general', 'layout', 'cache', 'filter_groups' ];
                 $imported     = 0;
+
+                if ( isset( $data['general'] ) && is_array( $data['general'] ) ) {
+                    if ( empty( $data['auto_inject_per_type'] ) ) {
+                        $data['general'] = jpkcom_postfilter_auto_inject_as_before(
+                            $data['general'],
+                            $data['filter_groups'] ?? jpkcom_postfilter_settings_get_group( 'filter_groups' )
+                        );
+                    }
+                    // The exporting site ran on the default of a key it never
+                    // stored. The sanitizer reads a missing list as "none".
+                    $data['general'] += jpkcom_postfilter_default_settings()['general'];
+                }
 
                 // Map each group to its sanitize callback so imported data is
                 // validated the same way as data submitted via the admin forms.

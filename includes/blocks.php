@@ -69,6 +69,12 @@ add_action( 'init', static function (): void {
         'render_callback' => 'jpkcom_postfilter_block_render_pagination',
     ] );
 
+    // The editor texts are in JavaScript, which does not read the .mo or
+    // .l10n.php files (1.8.0). Made by tools/make-js-translations.php.
+    foreach ( [ 'filter', 'list', 'pagination' ] as $part ) {
+        wp_set_script_translations( 'jpkcom-post-' . $part . '-editor-script', 'jpkcom-post-filter', JPKCOM_POSTFILTER_PLUGIN_PATH . 'languages' );
+    }
+
 }, 20 );
 
 
@@ -147,8 +153,11 @@ if ( ! function_exists( 'jpkcom_postfilter_prerun_list_blocks' ) ) {
                 $attrs     = $block['attrs'] ?? [];
                 $post_type = sanitize_key( (string) ( $attrs['postType'] ?? 'post' ) );
 
+                // Null: a post type the list block will not show either.
+                $query_types = jpkcom_postfilter_list_post_types( $post_type );
+
                 // Only pre-run once per post type
-                if ( ! isset( $GLOBALS['jpkpf_shortcode_queries'][ $post_type ] ) ) {
+                if ( $query_types !== null && ! isset( $GLOBALS['jpkpf_shortcode_queries'][ $post_type ] ) ) {
 
                     $limit   = (int) ( $attrs['limit'] ?? 5 );
                     $orderby = sanitize_key( (string) ( $attrs['orderby'] ?? 'date' ) );
@@ -157,7 +166,7 @@ if ( ! function_exists( 'jpkcom_postfilter_prerun_list_blocks' ) ) {
 
                     $active_filters = jpkcom_postfilter_get_active_filters();
                     $query_args     = jpkcom_postfilter_build_query_args( [
-                        'post_type' => $post_type,
+                        'post_type' => $query_types,
                         'limit'     => $limit,
                         'orderby'   => $orderby,
                         'order'     => $order,
@@ -224,8 +233,8 @@ if ( ! function_exists( 'jpkcom_postfilter_block_render_filter' ) ) {
 
         // In the editor: apply JS-driven features server-side
         if ( jpkcom_postfilter_is_block_editor_request() ) {
-            $html = jpkcom_postfilter_block_apply_show_more( $html );
             $html = jpkcom_postfilter_block_apply_plus_minus( $html );
+            $html = jpkcom_postfilter_block_apply_show_more( $html );
         }
 
         return $html;
@@ -389,10 +398,17 @@ if ( ! function_exists( 'jpkcom_postfilter_block_apply_show_more' ) ) {
                 continue;
             }
 
-            // Hide buttons beyond threshold
+            // In plus/minus mode a term and its +/− button are one item.
+            $item_of = static fn( ?\DOMNode $btn ): ?\DOMNode => $btn?->parentNode instanceof \DOMElement
+                && str_contains( $btn->parentNode->getAttribute( 'class' ), 'jpkpf-pm-item' ) ? $btn->parentNode : $btn;
+
+            // Hide buttons beyond threshold, but no selected ones
             $hidden_count = 0;
             for ( $i = $threshold; $i < $buttons->length; $i++ ) {
-                $btn = $buttons->item( $i );
+                if ( str_contains( $buttons->item( $i )->getAttribute( 'class' ), 'is-active' ) ) {
+                    continue;
+                }
+                $btn = $item_of( $buttons->item( $i ) );
                 if ( $btn instanceof \DOMElement ) {
                     $btn->setAttribute( 'hidden', 'hidden' );
                     $btn->setAttribute( 'style', 'display:none' );
@@ -402,7 +418,7 @@ if ( ! function_exists( 'jpkcom_postfilter_block_apply_show_more' ) ) {
 
             if ( $hidden_count > 0 ) {
                 // Insert a "…" button after the last visible button
-                $last_visible = $buttons->item( $threshold - 1 );
+                $last_visible = $item_of( $buttons->item( $threshold - 1 ) );
                 if ( $last_visible instanceof \DOMElement ) {
                     $more_btn = $doc->createElement( 'button', $more_label );
                     $more_btn->setAttribute( 'type', 'button' );
@@ -439,14 +455,14 @@ if ( ! function_exists( 'jpkcom_postfilter_block_apply_plus_minus' ) ) {
     /**
      * Apply plus/minus mode to filter HTML (server-side)
      *
-     * Adds a jpkpf-pm-mode class to the filter nav and inserts
-     * +/− icon spans into each filter button – replicating the
-     * JS plus/minus feature for the editor preview.
+     * Adds a jpkpf-pm-mode class to the filter nav and puts a +/− button
+     * next to each filter term – replicating the JS plus/minus feature for
+     * the editor preview.
      *
      * @since 1.0.0
      *
      * @param string $html Filter HTML.
-     * @return string Modified HTML with plus/minus icons.
+     * @return string Modified HTML with plus/minus buttons.
      */
     function jpkcom_postfilter_block_apply_plus_minus( string $html ): string {
         $layout = jpkcom_postfilter_settings_get_group( 'layout' );
@@ -480,7 +496,7 @@ if ( ! function_exists( 'jpkcom_postfilter_block_apply_plus_minus' ) ) {
             }
         }
 
-        // Add +/− icon span to each filter button
+        // Put a +/− button next to each filter term
         $buttons = $xpath->query( '//*[contains(@class,"jpkpf-filter-btn") and @data-filter-term]' );
         if ( $buttons !== false ) {
             foreach ( $buttons as $btn ) {
@@ -493,7 +509,18 @@ if ( ! function_exists( 'jpkcom_postfilter_block_apply_plus_minus' ) ) {
                 $icon_span = $doc->createElement( 'span', $is_active ? "\u{2212}" : '+' );
                 $icon_span->setAttribute( 'class', 'jpkpf-pm-icon' );
                 $icon_span->setAttribute( 'aria-hidden', 'true' );
-                $btn->appendChild( $icon_span );
+
+                $toggle = $doc->createElement( 'button' );
+                $toggle->setAttribute( 'type', 'button' );
+                $toggle->setAttribute( 'class', 'jpkpf-filter-btn jpkpf-pm-toggle' . ( $is_active ? ' is-active' : '' ) );
+                $toggle->setAttribute( 'disabled', 'disabled' );
+                $toggle->appendChild( $icon_span );
+
+                $item = $doc->createElement( 'span' );
+                $item->setAttribute( 'class', 'jpkpf-pm-item' );
+                $btn->parentNode->replaceChild( $item, $btn );
+                $item->appendChild( $btn );
+                $item->appendChild( $toggle );
             }
         }
 

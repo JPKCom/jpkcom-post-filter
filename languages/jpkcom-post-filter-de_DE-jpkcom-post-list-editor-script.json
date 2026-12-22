@@ -1,0 +1,63 @@
+{
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "de_DE",
+                "plural-forms": "nplurals=2; plural=n != 1;"
+            },
+            "-1 = show all posts": [
+                "-1 = alle Beiträge anzeigen"
+            ],
+            "Ascending": [
+                "Aufsteigend"
+            ],
+            "Cards (grid)": [
+                "Karten (Raster)"
+            ],
+            "Date": [
+                "Datum"
+            ],
+            "Default (Backend Setting)": [
+                "Standard (Backend-Einstellung)"
+            ],
+            "Descending": [
+                "Absteigend"
+            ],
+            "Layout": [
+                "Layout"
+            ],
+            "List Settings": [
+                "Listen-Einstellungen"
+            ],
+            "Menu Order": [
+                "Menü-Reihenfolge"
+            ],
+            "Minimal": [
+                "Minimal"
+            ],
+            "Order": [
+                "Reihenfolge"
+            ],
+            "Order By": [
+                "Sortieren nach"
+            ],
+            "Post Type": [
+                "Beitragstyp"
+            ],
+            "Posts per Page": [
+                "Beiträge pro Seite"
+            ],
+            "Rows (list)": [
+                "Zeilen (Liste)"
+            ],
+            "Theme Default": [
+                "Theme-Standard"
+            ],
+            "Title": [
+                "Titel"
+            ]
+        }
+    }
+}

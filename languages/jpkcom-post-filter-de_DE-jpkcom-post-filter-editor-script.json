@@ -1,0 +1,45 @@
+{
+    "domain": "messages",
+    "locale_data": {
+        "messages": {
+            "": {
+                "domain": "messages",
+                "lang": "de_DE",
+                "plural-forms": "nplurals=2; plural=n != 1;"
+            },
+            "Bar": [
+                "Leiste"
+            ],
+            "Columns": [
+                "Spalten"
+            ],
+            "Comma-separated group slugs. Leave empty for all.": [
+                "Gruppen-Slugs, durch Komma getrennt. Für alle Gruppen leer lassen."
+            ],
+            "Default (Backend Setting)": [
+                "Standard (Backend-Einstellung)"
+            ],
+            "Dropdown": [
+                "Dropdown"
+            ],
+            "Filter Groups": [
+                "Filtergruppen"
+            ],
+            "Filter Settings": [
+                "Filter-Einstellungen"
+            ],
+            "Layout": [
+                "Layout"
+            ],
+            "Post Type": [
+                "Beitragstyp"
+            ],
+            "Show Reset Button": [
+                "Zurücksetzen-Schaltfläche anzeigen"
+            ],
+            "Sidebar": [
+                "Seitenleiste"
+            ]
+        }
+    }
+}

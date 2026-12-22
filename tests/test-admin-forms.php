@@ -59,7 +59,9 @@ function update_option( $k, $v, $a = null ) { $GLOBALS['__options'][ $k ] = $v; 
 function wp_enqueue_style( ...$a ) {}
 function wp_register_style( ...$a ) {}
 function wp_enqueue_script( ...$a ) {}
+function wp_register_script( ...$a ) {}
 function wp_localize_script( ...$a ) {}
+function add_rewrite_rule( ...$a ) {}
 function wp_create_nonce( $a ) { return 'n'; }
 function admin_url( $p = '' ) { return '/wp-admin/' . $p; }
 function wp_add_inline_style( $h, $css ) { $GLOBALS['__inline'] = $css; }
@@ -70,7 +72,7 @@ function jpkcom_postfilter_fragment_segment(): string { return 'jpkpf-fragment';
 $GLOBALS['__pts'] = [ 'post' => [ 'Post', true ], 'page' => [ 'Page', true ], 'internal' => [ 'Internal', false ] ];
 $GLOBALS['__tax'] = [ 'category' => [ 'Category', true ], 'post_tag' => [ 'Tag', true ], 'hidden_tax' => [ 'Hidden', false ] ];
 function as_object( string $name, array $row ): object {
-	return (object) [ 'name' => $name, 'public' => $row[1], 'labels' => (object) [ 'singular_name' => $row[0] ] ];
+	return (object) [ 'name' => $name, 'public' => $row[1], 'has_archive' => false, 'labels' => (object) [ 'singular_name' => $row[0] ] ];
 }
 function get_post_types( $args = [], $output = 'names' ) {
 	$out = [];
@@ -95,7 +97,7 @@ function get_taxonomy( $n ) { return isset( $GLOBALS['__tax'][ $n ] ) ? as_objec
 function register_taxonomy( $t, $pts, $args ) { $GLOBALS['__registered'][ $t ] = $args; }
 function register_taxonomy_for_object_type( ...$a ) {}
 
-foreach ( [ 'settings.php', 'url-policy.php', 'taxonomies.php', 'rewrite-lifecycle.php', 'admin-pages.php', 'assets-enqueue.php' ] as $f ) {
+foreach ( [ 'settings.php', 'url-policy.php', 'taxonomies.php', 'url-routing.php', 'rewrite-lifecycle.php', 'admin-pages.php', 'assets-enqueue.php' ] as $f ) {
 	require_once __DIR__ . '/../includes/' . $f;
 }
 
