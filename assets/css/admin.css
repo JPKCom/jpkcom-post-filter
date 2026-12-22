@@ -129,7 +129,7 @@
     margin-block-end: 20px;
 }
 
-.jpkpf-settings-section legend,
+.jpkpf-settings-section legend:not(.screen-reader-text),
 .jpkpf-settings-section h3 {
     font-size: 13px;
     font-weight: 600;

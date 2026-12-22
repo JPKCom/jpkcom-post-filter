@@ -182,7 +182,7 @@
 .wp-block-jpkcom-post-filter .jpkpf-pm-item > .jpkpf-filter-btn[data-filter-term] {
     flex: 1 1 auto;
     width: auto;
-    padding-inline-end: 0.5rem;
+    padding-inline-end: calc(0.5rem + 0.25em);
     border-inline-end: 0;
     border-start-end-radius: 0;
     border-end-end-radius: 0;

@@ -192,8 +192,12 @@ try {
 			`two terms: canonical to the archive base, or none on a noindex page (${ markup.canonicals }, ${ markup.canonical })`
 		);
 
-		if ( sameTax.length >= 3 ) {
-			const c = sameTax.slice().sort()[ 2 ];
+		// The server answers a third term with 410 while "Max. Filters per Group" is 2, the default.
+		const perGroup = await page.evaluate( () => window.jpkcomPostFilter.maxFiltersPerGroup );
+		if ( perGroup !== 0 && perGroup < 3 ) {
+			console.log( `  SKIP  three selected terms: the site allows ${ perGroup } per group` );
+		} else if ( sameTax.length >= 3 ) {
+			const c = sameTax.find( ( t ) => t !== a && t !== b );
 			await page.goto( SITE + 'filter/' + [ a, b, c ].sort().join( '+' ) + '/', { waitUntil: 'networkidle2' } );
 			const tag = await page.evaluate( ( t ) => document.querySelector( `.jpkpf-filter-btn[data-filter-term="${ t }"]` ).tagName, a );
 			chk( tag === 'BUTTON', `with three selected, an active term is a <button> (${ tag })` );
