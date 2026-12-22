@@ -119,7 +119,7 @@ jpkcom-post-filter/
 │   └── build/                      ← Compiled block assets (npm run build)
 ├── templates/                      ← Production templates
 │   ├── partials/filter/            ← filter-bar.php, filter-sidebar.php, filter-dropdown.php, filter-columns.php
-│   ├── partials/list/              ← list-cards.php, list-rows.php, list-minimal.php
+│   ├── partials/list/              ← list-cards.php, list-rows.php, list-minimal.php, list-theme.php
 │   ├── partials/pagination/        ← pagination.php
 │   └── shortcodes/                 ← filter.php, posts-list.php, pagination.php
 ├── debug-templates/                ← Debug templates (identical structure, used when JPKCOM_POSTFILTER_DEBUG=true)
@@ -134,7 +134,8 @@ jpkcom-post-filter/
 └── languages/
     ├── jpkcom-post-filter.pot
     ├── jpkcom-post-filter-de_DE.{po,mo,l10n.php}
-    └── jpkcom-post-filter-de_DE_formal.{po,mo,l10n.php}
+    ├── jpkcom-post-filter-de_DE_formal.{po,mo,l10n.php}
+    └── jpkcom-post-filter-de_DE*-{handle}.json   ← Block editor strings, from tools/make-js-translations.php (1.8.0)
 ```
 
 ---
@@ -178,7 +179,7 @@ A post type or taxonomy can be missing from one request: its plugin is switched 
 
 ### Uninstall
 
-`uninstall.php` removes the old files, `jpkpf_` transients and state options on every site and keeps the settings, `jpkcom_postfilter_rewrite_version` (else the pin of 1.6.0 would hit a reinstallation) and the terms. A new option that is pure state belongs into its list.
+`uninstall.php` removes the old files, `jpkpf_` transients and state options on every site and keeps the settings, `jpkcom_postfilter_rewrite_version` (else the pin of 1.6.0 would hit a reinstallation), `jpkcom_postfilter_auto_inject_migrated` (else it would widen Auto-Inject again) and the terms. A new option that is pure state belongs into its list.
 
 ### Key functions
 ```php
@@ -226,6 +227,17 @@ jpkcom_postfilter_query_cache_key( $query_args, $filters )  // MD5 key
 - `save_post` / `deleted_post` → flush Layer 2+4
 - `created_term` / `edited_term` / `delete_term` → flush Layer 3 + 2+4
 
+### Query cache (1.8.0): what an entry is, and when it is valid
+- **The flush renews a generation token,** `jpkcom_postfilter_query_generation` (autoloaded option, random, part of every key: `jpkcom_postfilter_cache_storage_key()`). `wp_cache_flush_group()` is optional for object caches; one without it returns `false`, and up to 1.7.3 the entries then lived until their TTL. It still runs where `wp_cache_supports( 'flush_group' )` says yes, only to free memory. Random instead of a counter: a restored database must not bring an old number back.
+- **Several flushes in one request write the option once per second at most** (an import saves thousands of posts). The first is immediate, later ones wait for the next cache access or `shutdown` (`jpkcom_postfilter_cache_flush_pending()`).
+- **An entry holds the query and a map id → type and status, not the posts** (`jpkcom_postfilter_query_to_cache()` / `_query_from_cache()`). The posts come from core's own cache or one query. A post that is gone or has another type or status makes the entry a miss.
+- **Never stored:** random order (`jpkcom_postfilter_query_is_random()`), an empty page beyond the first (every number would be an entry), results with `fields`, without real IDs or with duplicates.
+- **The key holds the language.** WPML and Polylang narrow inside `WP_Query`, the arguments are the same in every language. Everything else of that kind goes through `jpkcom_postfilter_query_cache_context`.
+- **Sticky posts:** filter requests of the main query set `ignore_sticky_posts`. Core puts every sticky post on top of page 1 of the blog query without looking at the tax query.
+
+### Post types a list may show (1.8.0)
+`jpkcom_postfilter_post_type_is_listable()`: `public` or viewable. The shortcode takes any name from anyone who can write a post, so without this check a contributor lists contact forms, orders or `revision`. It is checked in the list, the pagination and the block pre-scan, and prints nothing instead of a message. The filter of the same name is the way out for a site that lists an internal type on purpose.
+
 ---
 
 ## Template System
@@ -257,7 +269,7 @@ jpkcom_postfilter_debug_log( 'msg', $context )           // Debug logging
 jpkcom_postfilter_sanitize_csv_slugs( 'cat-1,cat-2' )   // → ['cat-1', 'cat-2']
 jpkcom_postfilter_sanitize_csv_ids( '1,2,3' )            // → [1, 2, 3]
 jpkcom_postfilter_get_active_filters()                    // From query vars
-jpkcom_postfilter_build_filter_url( $base, $filters )    // Build SEO URL
+jpkcom_postfilter_unique_id( 'jpkpf-panel-x' )           // id for markup: unchanged the first time, then -2, -3 … (1.8.0)
 jpkcom_postfilter_get_current_archive_url()              // Current archive base
 jpkcom_postfilter_is_filter_request()                    // Is filtered page?
 ```
@@ -345,6 +357,21 @@ File: `assets/js/post-filter.js`
 - `shownUrls` (WeakMap zone → URL whose results it shows): popstate that only changes the `#hash` of the page the zone already shows does nothing - before 1.5.0 such a step re-fetched, and when the fetch failed, the fallback `location.href = url` was another hash navigation and another popstate: an endless loop (~60 requests/s, pre-existing since 1.2). Every fallback load goes through `loadUrl()`, which reloads instead of assigning a same-document URL.
 - Errors (1.5.0): after a **click**, a 404/410 carrying `X-Jpkpf-Reject` (the request guard's answer) and a 429/5xx both keep the current results, re-sync the buttons to the address bar (`syncButtonsToUrl()` - they were switched before the request and would otherwise claim a selection the list does not show) and show `.jpkpf-fetch-error` - unless the click superseded a back/forward request whose swap never happened (the zone does not show the address bar's URL), which loads the address bar's URL. After **back/forward** (`pushState === false`) the address bar has already moved, so any failure loads the popped URL instead - keeping the old list would contradict address bar and buttons. A network error, an unmarked 404 or a response without results zone always reloads. Before 1.5.0 every non-2xx reloaded - onto the error page, and as a second, heavier request against an overloaded server
 - `buildFilterUrlFromMap()` sorts and de-duplicates slugs exactly like PHP; `tests/test-url-policy.php` runs it through node over `tests/filter-url-cases.json` and compares with `jpkcom_postfilter_get_filter_url()`
+
+- **Two bars on a page (1.8.0):** panel ids of the dropdown layout come from `jpkcom_postfilter_unique_id()`, and `dropdownPanel()` looks inside the trigger's own group first, because a theme override of the template may still print the same id twice.
+- **Plus/minus mode (1.8.0):** the script wraps each term in `.jpkpf-pm-item` and puts a real `<button class="jpkpf-filter-btn jpkpf-pm-toggle">` next to it. Never an interactive icon inside the link again: it has no focus of its own (WCAG 2.1.1). `updatePlusMinus()` runs at the end of `enforceLimits()`, so every path that changes the selection also updates signs and labels. `blocks.php` prints the same markup for the editor preview.
+- **Show more (1.8.0):** `refreshShowMore()` keeps selected terms visible; the PHP preview follows the same rule.
+- **Addresses from outside (1.8.0):** `decodeSlug()` compares terms independent of upper or lower case percent encoding. The server accepts both spellings and does not redirect one to the other - servers and proxies change the case on their own, that would be a loop.
+- **`prefers-reduced-motion`** only names elements of the plugin. A `*` rule stopped the animations of the theme.
+
+### Loading on demand (1.8.0, off by default)
+`assets_on_demand` (Layout, tab Advanced) loads CSS and script only when `jpkcom_postfilter_page_has_filter()` finds a bar, list or pagination in the posts of the page, or when a template part is rendered (`jpkcom_postfilter_before_template_part`) - then the stylesheet can land in the footer. It stays opt-in: nothing on the server can see a filter that another script loads into a popup later, and a site that updates itself must not lose its styles. The filter `jpkcom_postfilter_load_assets` decides per page.
+
+---
+
+## Auto-inject per post type (1.8.0)
+
+`jpkcom_postfilter_should_auto_inject()` asks for the post type of the request. Up to 1.7.3 any ticked type switched it on for all enabled types and for those named in a filter group. `jpkcom_postfilter_migrate_auto_inject()` (init 98, once, marker `jpkcom_postfilter_auto_inject_migrated`) writes the types that had a bar (`jpkcom_postfilter_auto_inject_as_before()`), so an update changes no page. The marker survives an uninstallation, else a reinstallation would widen the setting again. Exports carry `auto_inject_per_type: true`; an import without it is widened the same way.
 
 ---
 
@@ -1181,9 +1208,13 @@ Head: the server detected from `SERVER_SOFTWARE` (its tab preselected, all tabs 
 | `tests/test-htaccess-sync.php` | Union (fuzzed against the real guard), loosen-before / tighten-after, refusal leaves option and `.htaccess` on the old state, transfers and copies in a subdirectory (1.8.0), R22 (WP-CLI, unknown servers, path with home ≠ siteurl), reason-specific refusal texts, R18, lifecycle, deactivation; 1.7.1: `write-unrestored`, `not-readable` (save, deactivation), the save lock (save B - Filter Groups, General, import - inside save A, between A's loosen and commit and between commit and tighten; takeover after 60 s; release points), R161-3 under WP-CLI and IIS, the resync's site check before the option read and its early return on an equal hash; from the final review: a refused save with an outdated option copy (per-request snapshots, I-1), `delete_option()` (I-2), other writers under the lock (M-1), the 1.6.0 hash (M-4), the import lock (M-5), `db-error` and the takeover in `save_unlock()` (M-6), and the docs on the WP-CLI repair (M-2, M-9). Read-only checks report SKIP, never PASS, where file modes do not hold (root) |
 | `tests/test-server-rules-check.php` | Probe URLs, classification incl. R19/unreachable and the at-cap 3xx without the plugin's `X-Redirect-By` (1.7.1), `is_looser` (R20), notice capture and suppression |
 | `tests/test-server-rules-admin.php` | Server detection, tabs, warnings (incl. the per-reason levers of `patterns-dropped`), messages, `.htaccess` actions (incl. `htaccess-unrestored` and the option kept for an unreadable file), render output |
-| `tests/test-i18n.php` | The catalogue carries every string of the page |
+| `tests/test-i18n.php` | The catalogue carries every string of the page; since 1.8.0 also the block editor's JSON files |
 | `tests/test-settings-source.php` | 1.8.0: the database decides, takeover of the old files with every case of the table under **Settings**, the notice, removal, `uninstall.php` |
 | `tests/test-admin-forms.php` | 1.8.0: rendered forms submitted like a browser change nothing, unregistered types, labels, swatches, custom CSS, taxonomy labels |
+| `tests/test-query-cache.php` | 1.8.0: flush with and without group support, language, current posts, random order, empty pages, sticky posts, internal post types |
+| `tests/test-auto-inject.php` | 1.8.0: per post type, the one-time migration, form, export and import |
+| `tests/test-filter-bar.php` + `filter-bar.mjs` | 1.8.0: the real script on the real markup in jsdom (from `node_modules`; prints SKIP without it): dropdowns, plus/minus, show more, addresses, reduced motion |
+| `tests/test-assets.php` | 1.8.0: what is loaded where, with and without on demand |
 
 Each new test was shown red against the state before its change. Container runs are local (see the matrix). **Log volume under a flood (1.7.1 lab, per 1000 answers):** nginx writes no error-log line for a reject (410 via `return`) and one `[error]` line of ~212 bytes per `limit_req` 429 (access log ~112 bytes each) - left as it is: `limit_req_log_level warn` only relabels the line at the official image's `notice` level, and at Debian's/ISPConfig's `error` level it would also silence the dry-run lines the calibration instruction relies on (measured: 0 lines). ModSecurity: ~390 bytes of error log per 429, and with `modsecurity.conf-recommended` (`RelevantOnly`, status `^(?:5|4(?!04))`) ~1.7 KB of audit log per 429 before 1.7.1's `ctl:auditEngine=Off`, 0 after; Debian's default without `modsecurity.conf` writes no audit log but CRS's 911100 line (~690 bytes) for every filter request. With that recommended config every server reject (410 from mod_rewrite) wrote a ~1 KB audit entry too (~1 MB per 1000; the entry holds no rule match - phase 2 never runs for a reject, and a reject carrying an XSS query added no CRS line); since rule 4710014 (1.7.1) 0 bytes per 1000 rejects, with and without OWASP CRS and with a global `SecRuleEngine On`, while PHP's own 410/403 on filter and other URLs, and CRS detections elsewhere, keep their audit entries unchanged. `reject_status` 404 is outside the default relevant-status pattern anyway. The 301 spellings near the cap boundary (`_/x+y/`, `A+B/`, `+a+b/`, `a++b/`, `a+b+/`) reach PHP on nginx, Apache (VirtualHost and `.htaccess`), OpenLiteSpeed, Caddy and Ferron 3 (container cases).
 
@@ -1292,6 +1323,11 @@ for po in languages/*-*.po; do msgfmt -o "${po%.po}.mo" "$po"; done
 ddev wp i18n make-php <plugin-dir>/languages
 #    WP-CLI 3 leaves out strings that only occur in JavaScript (two, from blocks/);
 #    test-i18n.php then fails. Add them from the .mo, or use WP-CLI 2.12.
+
+#    The block editor reads JSON files, one per language and script (1.8.0).
+#    Not wp i18n make-json: it names them after a file WordPress does not load
+#    and takes the JavaScript strings out of the .po files.
+php tools/make-js-translations.php          # --check only compares
 
 # 4. Prove nothing was lost, rather than assuming it. Compare the translated
 #    msgid SET before and after - msgfmt's own counts include plural forms and

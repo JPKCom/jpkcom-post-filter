@@ -30,7 +30,7 @@ Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and shortcod
 
 - **SEO-friendly URL schema** — Filter state encoded in the URL path: `/blog/filter/category1+category2/tag1/`
 - **Four filter layouts** — Horizontal bar, columns, sidebar, or dropdown with active-count badge
-- **Three list layouts** — Cards (grid), rows (list), or minimal (compact)
+- **Four list layouts** — Cards (grid), rows (list), minimal (compact), or theme (the content templates of your theme)
 - **Hybrid rendering** — Server-side on first load; AJAX + `history.pushState` when JS is available; full page reload fallback when JS is disabled
 - **Auto-inject mode** — Automatically wraps theme archive loops with filter UI (no shortcode needed)
 - **Shortcode mode** — Place filter, list, and pagination on archive pages via shortcodes
@@ -38,7 +38,7 @@ Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and shortcod
 - **Elementor Widgets** — Three widgets (Post Filter, Post List, Post Pagination) in a dedicated widget category, loaded only when Elementor is active
 - **Oxygen Builder Elements** — Three elements (Post Filter, Post List, Post Pagination) in a custom toolbar section, loaded only when Oxygen Builder Classic is active
 - **Custom taxonomy creation** — Register new WordPress taxonomies directly from the Filter Groups admin page
-- **Plus/Minus interaction mode** — Additive (`+` icon) or exclusive (label click) filter selection
+- **Plus/Minus interaction mode** — Additive (`+` button) or exclusive (label click) filter selection, with mouse and keyboard
 - **Show More button** — Collapse long filter lists behind a configurable threshold
 - **Four color schemes** — Default, Dark, Contrast, Monochrome (all overridable)
 - **Three stylesheet modes** — Full plugin CSS, CSS variables only, or fully disabled
@@ -68,7 +68,7 @@ The rewrite rules are updated automatically.
 | Option | Description |
 |--------|-------------|
 | Enabled Post Types | Which post types to activate filtering for |
-| Auto-Inject Filter | Automatically add filter UI to archive/blog pages per post type |
+| Auto-Inject Filter | Automatically add filter UI to the archive/blog pages of each ticked post type. The list shows the enabled post types and those named in a filter group; a post type you have just enabled appears after saving. See *Auto-Inject Mode* |
 | URL Endpoint | URL path segment for filter URLs (default: `filter`) |
 | Bare Endpoint Behaviour | What happens when `/filter/` is accessed without filter terms: 404, redirect to blog homepage, or custom URL |
 | Max Filter Combinations | Maximum simultaneous active filter groups (affects URL and JS) |
@@ -133,7 +133,7 @@ Configure groups at **Post Filter → Filter Groups**. Each group has:
 
 **Post Filter → Layout & Design** contains six tabs:
 
-**Tab: Global** — Default filter layout (bar / columns / sidebar / dropdown), default list layout (cards / rows / minimal), and global spacing/typography variables.
+**Tab: Global** — Default filter layout (bar / columns / sidebar / dropdown), default list layout (cards / rows / minimal / theme), and global spacing/typography variables.
 
 **Tab: Filter** — Colors and dimensions for filter buttons (default, hover, active state), the reset button, and dropdown panel styling.
 
@@ -155,9 +155,10 @@ Configure groups at **Post Filter → Filter Groups**. Each group has:
 | Setting | Options | Description |
 |---------|---------|-------------|
 | Stylesheet Mode | Full / Variables only / Disabled | Full loads the complete plugin CSS; Variables only outputs only the `:root` block as inline style; Disabled loads nothing |
+| Load CSS and JavaScript only where needed | on/off (default: off) | Loads the plugin's files only on pages with a filter bar, a post list or a pagination of this plugin (since 1.8.0). Leave it off if a filter is loaded into the page later, for example in a popup; the filter `jpkcom_postfilter_load_assets` decides for single pages |
 | Reset Button Visibility | Always / On selection / Never | Controls when the "Reset filters" link is shown |
-| Plus/Minus Mode | on/off | Adds +/– icons; clicking the label selects a filter exclusively, clicking `+` adds it to the current selection |
-| Show More Button | on/off + threshold | Hides filters beyond the threshold behind a `…` toggle (not available in Dropdown layout) |
+| Plus/Minus Mode | on/off | Adds +/– icons; clicking the label selects a filter exclusively, the `+` / `–` button next to it adds the filter to the current selection or removes it. Both can be reached with the Tab key |
+| Show More Button | on/off + threshold | Hides filters beyond the threshold behind a `…` toggle; selected filters stay visible (not available in Dropdown layout) |
 | Pagination Position | Below / Above / Both | Auto-inject only; shortcode pagination is placed manually |
 | Custom CSS | textarea | Additional rules appended after the plugin stylesheet |
 
@@ -167,12 +168,14 @@ Enable or disable individual cache layers, set the transient TTL, and clear cach
 
 | Layer | Description |
 |-------|-------------|
-| Object Cache | `wp_cache_*` for query results; invalidated on `save_post` / `deleted_post` |
+| Object Cache | `wp_cache_*` for the results of the post lists, and APCu where it is installed; invalidated when a post or term is saved or deleted |
 | Transient Cache | `get/set_transient` for taxonomy term lists; invalidated on term changes |
 
 The settings are read from the database (one autoloaded option per page of the menu). Up to 1.7.3 a file in `wp-content/.ht.jpkcom-post-filter-settings/` was read first; see *Moving a site*.
 
 Cache TTL applies to transients. Object cache respects the TTL of the active object cache backend.
+
+Since 1.8.0 a saved or deleted post is visible in the lists at once with every object cache, also with one that cannot empty a single group: each entry carries a mark from the option `jpkcom_postfilter_query_generation`, and a change of the content renews the mark. An entry holds the order of the posts, not the posts themselves, so titles, images and prices are always the current ones. Lists in random order and empty pages beyond the last one are not cached. With WPML and Polylang every language has its own entries; whatever else a site filters its lists by (user role, region) can be added with the filter `jpkcom_postfilter_query_cache_context`.
 
 ### Import / Export
 
@@ -193,7 +196,8 @@ Deactivating removes the filter routes and the managed `.htaccess` block. Deleti
 ```bash
 wp option delete jpkcom_postfilter_general jpkcom_postfilter_filter_groups jpkcom_postfilter_layout \
   jpkcom_postfilter_cache jpkcom_postfilter_server_rules jpkcom_postfilter_rewrite_version \
-  jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict
+  jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict \
+  jpkcom_postfilter_auto_inject_migrated
 ```
 
 ### Server Rules
@@ -257,11 +261,13 @@ Renders the filtered post list.
 | Attribute | Values | Default |
 |-----------|--------|---------|
 | `post_type` | any registered post type | `post` |
-| `layout` | `cards` / `rows` / `minimal` | backend setting |
+| `layout` | `cards` / `rows` / `minimal` / `theme` | backend setting |
 | `limit` | integer | `-1` (all) |
-| `orderby` | `date` / `title` / `menu_order` | `date` |
+| `orderby` | `date` / `title` / `menu_order` / `modified` / `rand` | `date` |
 | `order` | `ASC` / `DESC` | `DESC` |
 | `class` | string | — |
+
+Only post types with public content are listed (since 1.8.0): a list of an internal post type, for example `wpcf7_contact_form`, stays empty. The post type counts as public if it is `public` or its posts have an address of their own; the filter `jpkcom_postfilter_post_type_is_listable` allows another one.
 
 ### `[jpkcom_postfilter_pagination]`
 
@@ -425,6 +431,8 @@ When **Auto-Inject Filter** is enabled for a post type in General Settings, the 
 
 The pagination position for auto-inject mode is configurable (Below / Above / Both) in **Layout & Design → Advanced**.
 
+Since 1.8.0 each post type decides for itself. Up to 1.7.3 one ticked post type was enough to show the bar on the archives of all enabled post types and of those named in a filter group. The update ticks exactly the post types that had a bar until then, so nothing disappears; untick the ones you do not want. A post type you enable later has no bar until it is ticked. Settings exported from 1.7.3 or older are converted the same way when they are imported.
+
 Auto-inject works by hooking into `loop_start` and `loop_end` on archive/blog pages. It does not run on singular posts, search results, or pages.
 
 In block themes (since 1.7.1) the same markup is placed around the post template of the query block that inherits the main query, the theme's query pagination is replaced by the plugin's, and with zero results the bar and the message take the place of the query's no-results block. Templates without such a query block get the zero-results bar in the footer as before. A PHP archive template in a block theme runs its loop in the page body and gets the classic markup. The filter `jpkcom_postfilter_inject_via_blocks` (default: true while `wp_head` has not run, i.e. inside a block template) switches between the two ways.
@@ -455,6 +463,7 @@ partials/filter/filter-dropdown.php  ← Dropdown layout
 partials/list/list-cards.php         ← Cards (grid) layout
 partials/list/list-rows.php          ← Rows layout
 partials/list/list-minimal.php       ← Minimal (ul/li) layout
+partials/list/list-theme.php         ← Theme layout (the theme's own content templates)
 partials/pagination/pagination.php   ← Pagination
 shortcodes/filter.php                ← Shortcode wrapper → delegates to partials/filter/
 shortcodes/posts-list.php            ← Shortcode wrapper → delegates to partials/list/
@@ -487,6 +496,15 @@ All styles use CSS custom properties prefixed `--jpkpf-`. Override them in your 
     --jpkpf-card-radius:         4px;
     --jpkpf-transition:          0.2s ease;
 }
+```
+
+In plus/minus mode (markup since 1.8.0) a filter is a pair of controls in one wrapper; the icon is a button of its own next to the label, not inside it any more:
+
+```html
+<span class="jpkpf-pm-item">
+    <a class="jpkpf-filter-btn" …>Label</a>
+    <button type="button" class="jpkpf-filter-btn jpkpf-pm-toggle" aria-label="Add Label to the selection">…</button>
+</span>
 ```
 
 ---
@@ -640,7 +658,6 @@ jpkcom_postfilter_get_template_html( 'partials/list/list-cards', '', $args )
 jpkcom_postfilter_get_filter_url( $base_url, $active_filters )
 jpkcom_postfilter_get_archive_base_url( $post_type )
 jpkcom_postfilter_get_active_filters()
-jpkcom_postfilter_build_filter_url( $base, $filters )
 jpkcom_postfilter_is_filter_request()
 
 // Filter groups
@@ -653,6 +670,9 @@ jpkcom_postfilter_get_terms_for_group( $group, $active_filters )
 - `jpkcom_postfilter_ability_meta( array $meta, string $ability_name )` — adjust the meta of an ability before registration. Set `show_in_rest` to `false` to hide it from the REST API, or `mcp.public` to `false` to hide it from MCP clients.
 - `jpkcom_postfilter_ability_capability( string $capability, string $ability_name )` — the capability required to run an ability. Defaults to `read`, which covers every logged-in user. Raise it to `edit_posts` to restrict bulk machine-readable access to published content.
 - `jpkcom_postfilter_canonical( string $url, string $kind, array $filters )` — the canonical of a filter page; `$kind` is `archive` (term archive), `home` (archive base) or `self`. Not called when the page has no canonical. Since 1.7.0 it receives term archive and archive base URLs as well, not only the filter page's own URL; since 1.7.1 `self` carries the page from page 2 on, and returning an empty string means no canonical - the page then keeps the noindex of its term count.
+- `jpkcom_postfilter_query_cache_context( array $context, array $query_args, array $active_filters )` — what a cached list depends on besides its query and the filters (since 1.8.0). Holds the language; add a value for everything else that changes which posts `WP_Query` returns, for example the user role.
+- `jpkcom_postfilter_post_type_is_listable( bool $listable, string $post_type )` — whether the list and the pagination may show posts of this type (since 1.8.0). Default: the type is public or its posts have an address of their own.
+- `jpkcom_postfilter_load_assets( bool $load )` — whether the requested page gets the plugin's CSS and JavaScript (since 1.8.0). Default true; with *Load CSS and JavaScript only where needed* switched on, whether the page has a filter bar, a list or a pagination.
 - `jpkcom_postfilter_inject_via_blocks( bool $via_blocks )` — whether auto-injection wraps the inherited query block instead of printing from the loop hooks; default true while `wp_head` has not run (since 1.7.1).
 - `jpkcom_postfilter_canonical_archive_indexable( bool $indexable, WP_Term $term, string $post_type )` — whether a term archive may be the canonical target (since 1.7.0). Use it for SEO plugins other than Rank Math and Yoast, or for a theme that changes what a term archive lists.
 - `jpkcom_postfilter_canonical_base_indexable( bool $indexable, string $post_type )` — the same for the archive base (since 1.7.0).
@@ -677,7 +697,7 @@ Single-term filter pages are indexable; by default (since 1.7.0) their canonical
 No — shortcodes must be placed on the archive page for the configured post type (via a page builder/FSE template, or by using a WordPress page as the "Posts Page"). On an arbitrary custom page the filter links will navigate away to the archive URL. See the **Shortcodes** section above for details. The same applies to Gutenberg blocks, Elementor widgets, and Oxygen elements.
 
 **Can I use multiple filter instances for different post types on the same page?**
-Yes. Each shortcode/block/widget set is paired by `post_type` attribute. The JS matches `[data-jpkpf-filter-bar][data-jpkpf-post-type="X"]` with `[data-jpkpf-results][data-jpkpf-post-type="X"]`.
+Yes. Each shortcode/block/widget set is paired by `post_type` attribute. The JS matches `[data-jpkpf-filter-bar][data-jpkpf-post-type="X"]` with `[data-jpkpf-results][data-jpkpf-post-type="X"]`. This includes several bars in the dropdown layout (since 1.8.0).
 
 **Do the Gutenberg blocks work in the Full Site Editor (FSE)?**
 Yes. All three blocks work in FSE templates. The pagination block can be placed above and/or below the list block — the plugin pre-scans the template block tree to ensure correct query availability regardless of block order.
@@ -686,7 +706,7 @@ Yes. All three blocks work in FSE templates. The pagination block can be placed 
 No. Page builder support is optional. Elementor widgets are only loaded when Elementor is active, and Oxygen elements are only loaded when Oxygen Builder is active. The plugin works independently with auto-inject mode, shortcodes, or Gutenberg blocks.
 
 **How do I clear the plugin cache?**
-Go to **Post Filter → Cache** and click one of the Clear Cache buttons. Caches are also invalidated automatically when posts or terms are saved or deleted.
+Go to **Post Filter → Cache** and click one of the Clear Cache buttons. Caches are also invalidated automatically when posts or terms are saved or deleted, with every object cache (since 1.8.0).
 
 **How do I change the URL segment from "filter" to something else?**
 Change the **URL Endpoint** in **Post Filter → General**, and save. The rewrite rules follow automatically; old filter URLs answer with a 404.
@@ -699,6 +719,17 @@ Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → A
 ## Changelog
 
 ### 1.8.0 (unreleased)
+
+What changes on a running site after the update - read this first:
+
+* **Changed: the settings come from the database only,** no longer from a file in `wp-content` (first entry below)
+* **Changed: sticky posts.** On filter pages a sticky post was always on top, also when it did not match the filter. Now a filter page shows matching posts only, and a sticky one that matches stands at its date. The unfiltered blog page keeps its sticky posts on top
+* **Changed: lists of internal post types are empty.** `[jpkcom_postfilter_list post_type="…"]` printed entries of post types that are not public, such as contact forms, to anyone - and every author can place a shortcode. See *Shortcodes*, there is a filter for exceptions
+* **Changed: Auto-Inject counts for each ticked post type.** Up to now one tick switched the bar on for all of them. The update ticks the post types that show a bar today, so your pages stay as they are. See *Auto-Inject Mode*
+* **Changed (plus/minus mode, custom CSS):** the `+` / `–` is a button of its own next to the label. CSS for `.jpkpf-pm-icon` inside `.jpkpf-filter-btn` may need an adjustment, see *CSS Customisation*
+
+All changes:
+
 * **Changed: the database is the only place for the settings.** Until 1.7.3 a file per settings page was read before the database, so after a database import, search-replace or a restored backup the site kept its old settings, showed them in the forms and wrote them back with the next save. On sites where file and database already differ nothing changes by itself: they keep the values they run with, and an admin notice offers the other state. The *Settings File Cache* option and its button are gone, the old files are removed. See *Moving a site*
 * **Fixed (managed `.htaccess` block after a transfer):** a block left by another database stayed in the file and rejected filter pages the site offers; it is now removed or updated on the next admin page. A copy of the site in a subdirectory changed the `.htaccess` of the live site above it; it now keeps to its own
 * **Fixed: 404 on filter pages after saving the settings.** Changing the URL endpoint, the post types or a taxonomy slug needed a manual visit to *Settings → Permalinks*. The rewrite rules are now rebuilt automatically, also when the posts page changes or is renamed. With WPML or Polylang the filter routes cover the posts page of every language, not only the one that was active when the rules were built
@@ -708,6 +739,16 @@ Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → A
 * **Fixed (custom taxonomies):** the plugin appended an "s" to the label to form the plural ("Themas"). There is an optional *Plural Label* now; without it the label itself is used. The texts around it ("All …", "Edit …") are translatable. The *Admin Column* and *REST API* rows of a new group appear as soon as *Custom Taxonomy* is ticked
 * **Fixed (wrong warning):** removing a filter group with a custom taxonomy does not delete terms or assignments; the warning said they were lost for good
 * **Accessibility (Layout & Design):** every field has a label for screen readers and can be focused by clicking it, the color reset buttons say which color they reset, and the color picker also opens for colors that are still at their default
+* **Fixed (cache): outdated lists with some object caches.** With an object cache that cannot empty a single group, a changed or withdrawn post stayed in the lists until the entry expired. With WPML and Polylang one language could get the list of another. A list in random order had the same order for everyone, and empty pages far beyond the last one filled the cache. Cached lists now also load the thumbnails of all posts at once. See *Cache & Performance*
+* **Fixed (dropdown layout):** with two filter bars on a page no dropdown opened, neither in the first nor in the second bar
+* **Fixed (plus/minus mode):** the `+` / `–` could not be reached with the keyboard, and it showed the wrong sign after *Reset filters* and after the browser's back button. In the sidebar and dropdown layouts the buttons were wider than their column
+* **Fixed (show more):** a selected filter beyond the threshold was hidden behind the `…`. It stays visible now, and the `…` has a name for screen readers
+* **Fixed (back and forward):** filters with non-Latin letters (Cyrillic, Greek, Chinese) were not marked as selected after going back when the address was written with capital letters (`%D0` instead of `%d0`)
+* **Fixed (reduced motion):** for visitors who prefer reduced motion the plugin stopped the animations of the whole page; it now only stops its own
+* **Fixed (block editor):** the settings of the three blocks were in English on German sites
+* **Fixed (list layout *theme*):** in debug mode the shortcode ignored it; the shortcode page of the plugin did not offer it
+* **Added: *Load CSS and JavaScript only where needed*** under *Layout & Design → Advanced*, off by default
+* **Added (for developers):** the filters `jpkcom_postfilter_query_cache_context`, `jpkcom_postfilter_post_type_is_listable` and `jpkcom_postfilter_load_assets`. `jpkcom_postfilter_build_filter_url()` is deprecated and returns what `jpkcom_postfilter_get_filter_url()` returns
 * **Added:** uninstalling removes files, cached lists and state options, and keeps the settings and terms. See *Uninstalling*
 
 ### 1.7.3
