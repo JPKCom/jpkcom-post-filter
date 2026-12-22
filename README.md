@@ -68,6 +68,7 @@ The rewrite rules are updated automatically.
 | Option | Description |
 |--------|-------------|
 | Enabled Post Types | Which post types to activate filtering for |
+| Internal Post Types in Lists | Post types without public pages, such as testimonials or team members, that lists may show (since 1.8.0). See *Internal post types in lists* |
 | Auto-Inject Filter | Automatically add filter UI to the archive/blog pages of each ticked post type. The list shows the enabled post types and those named in a filter group; a post type you have just enabled appears after saving. See *Auto-Inject Mode* |
 | URL Endpoint | URL path segment for filter URLs (default: `filter`) |
 | Bare Endpoint Behaviour | What happens when `/filter/` is accessed without filter terms: 404, redirect to blog homepage, or custom URL |
@@ -179,7 +180,7 @@ Since 1.8.0 a saved or deleted post is visible in the lists at once with every o
 
 ### Import / Export
 
-All plugin settings (general, layout, cache, filter\_groups) can be exported as a JSON file and re-imported at **Post Filter → Import / Export**. Useful for migrating settings between environments.
+All plugin settings (general, layout, cache, filter\_groups, internal post types in lists) can be exported as a JSON file and re-imported at **Post Filter → Import / Export**. Useful for migrating settings between environments.
 
 ### Moving a site
 
@@ -197,7 +198,7 @@ Deactivating removes the filter routes and the managed `.htaccess` block. Deleti
 wp option delete jpkcom_postfilter_general jpkcom_postfilter_filter_groups jpkcom_postfilter_layout \
   jpkcom_postfilter_cache jpkcom_postfilter_server_rules jpkcom_postfilter_rewrite_version \
   jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict \
-  jpkcom_postfilter_auto_inject_migrated
+  jpkcom_postfilter_auto_inject_migrated jpkcom_postfilter_listable_types jpkcom_postfilter_list_scan
 ```
 
 ### Server Rules
@@ -267,7 +268,15 @@ Renders the filtered post list.
 | `order` | `ASC` / `DESC` | `DESC` |
 | `class` | string | — |
 
-Only post types with public content are listed (since 1.8.0): a list of an internal post type, for example `wpcf7_contact_form`, stays empty. The post type counts as public if it is `public` or its posts have an address of their own; the filter `jpkcom_postfilter_post_type_is_listable` allows another one.
+#### Internal post types in lists
+
+*Since 1.8.0* a list shows post types with public content, and internal ones only if an administrator has allowed them under **Post Filter → General → Internal Post Types in Lists**. A post type counts as public if it is `public` or its posts have an address of their own. Every author can place a list, and plugins keep orders and form entries in internal post types; allow a type only if everyone may read all of its published entries.
+
+**What the update does:** it searches the site once for existing lists - in published content, page builder data, widgets, theme options and the HTML templates of the theme - and allows the internal types found there that look like editorial content, such as testimonials, team members or FAQs. Those lists stay as they are. On a large site the search is spread over several page views.
+
+**Lists of any other internal type become empty,** and so do lists the search cannot find, for example a `do_shortcode()` in the code of a theme once the search is over. You are told: a notice in wp-admin names the post type and where the list is, with one button to allow it and one to keep it closed. On the page itself administrators see a short explanation instead of the list; visitors and other users see nothing. Lists added after the update never allow a type by themselves.
+
+With WP-CLI: `wp option update jpkcom_postfilter_listable_types '["testimonial","team"]' --format=json`. In code, the filter `jpkcom_postfilter_post_type_is_listable` has the last word.
 
 ### `[jpkcom_postfilter_pagination]`
 
@@ -671,7 +680,7 @@ jpkcom_postfilter_get_terms_for_group( $group, $active_filters )
 - `jpkcom_postfilter_ability_capability( string $capability, string $ability_name )` — the capability required to run an ability. Defaults to `read`, which covers every logged-in user. Raise it to `edit_posts` to restrict bulk machine-readable access to published content.
 - `jpkcom_postfilter_canonical( string $url, string $kind, array $filters )` — the canonical of a filter page; `$kind` is `archive` (term archive), `home` (archive base) or `self`. Not called when the page has no canonical. Since 1.7.0 it receives term archive and archive base URLs as well, not only the filter page's own URL; since 1.7.1 `self` carries the page from page 2 on, and returning an empty string means no canonical - the page then keeps the noindex of its term count.
 - `jpkcom_postfilter_query_cache_context( array $context, array $query_args, array $active_filters )` — what a cached list depends on besides its query and the filters (since 1.8.0). Holds the language; add a value for everything else that changes which posts `WP_Query` returns, for example the user role.
-- `jpkcom_postfilter_post_type_is_listable( bool $listable, string $post_type )` — whether the list and the pagination may show posts of this type (since 1.8.0). Default: the type is public or its posts have an address of their own.
+- `jpkcom_postfilter_post_type_is_listable( bool $listable, string $post_type )` — whether the list and the pagination may show posts of this type (since 1.8.0). Default: the type is public, its posts have an address of their own, or it is allowed under *Internal Post Types in Lists*.
 - `jpkcom_postfilter_load_assets( bool $load )` — whether the requested page gets the plugin's CSS and JavaScript (since 1.8.0). Default true; with *Load CSS and JavaScript only where needed* switched on, whether the page has a filter bar, a list or a pagination.
 - `jpkcom_postfilter_inject_via_blocks( bool $via_blocks )` — whether auto-injection wraps the inherited query block instead of printing from the loop hooks; default true while `wp_head` has not run (since 1.7.1).
 - `jpkcom_postfilter_canonical_archive_indexable( bool $indexable, WP_Term $term, string $post_type )` — whether a term archive may be the canonical target (since 1.7.0). Use it for SEO plugins other than Rank Math and Yoast, or for a theme that changes what a term archive lists.
@@ -724,7 +733,7 @@ What changes on a running site after the update - read this first:
 
 * **Changed: the settings come from the database only,** no longer from a file in `wp-content` (first entry below)
 * **Changed: sticky posts.** On filter pages a sticky post was always on top, also when it did not match the filter. Now a filter page shows matching posts only, and a sticky one that matches stands at its date. The unfiltered blog page keeps its sticky posts on top
-* **Changed: lists of internal post types are empty.** `[jpkcom_postfilter_list post_type="…"]` printed entries of post types that are not public, such as contact forms, to anyone - and every author can place a shortcode. See *Shortcodes*, there is a filter for exceptions
+* **Changed: lists show internal post types only if you allow it.** `[jpkcom_postfilter_list post_type="…"]` printed entries of post types that are not public, such as contact forms or orders, to anyone - and every author can place a shortcode. The update looks for the lists your site has today and allows internal types that look like editorial content (testimonials, team members), so those lists stay. Lists of other internal types become empty. **What you have to do:** open wp-admin once after the update. If a list became empty, a notice names it, and you decide with one click. Then look at *Post Filter → General → Internal Post Types in Lists* and untick what should not be public. See *Internal post types in lists*
 * **Changed: Auto-Inject counts for each ticked post type.** Up to now one tick switched the bar on for all of them. The update ticks the post types that show a bar today, so your pages stay as they are. See *Auto-Inject Mode*
 * **Changed (plus/minus mode, custom CSS):** the `+` / `–` is a button of its own next to the label. CSS for `.jpkpf-pm-icon` inside `.jpkpf-filter-btn` may need an adjustment, see *CSS Customisation*
 
@@ -746,9 +755,11 @@ All changes:
 * **Fixed (back and forward):** filters with non-Latin letters (Cyrillic, Greek, Chinese) were not marked as selected after going back when the address was written with capital letters (`%D0` instead of `%d0`)
 * **Fixed (reduced motion):** for visitors who prefer reduced motion the plugin stopped the animations of the whole page; it now only stops its own
 * **Fixed (block editor):** the settings of the three blocks were in English on German sites
-* **Fixed (list layout *theme*):** in debug mode the shortcode ignored it; the shortcode page of the plugin did not offer it
+* **Fixed (list layout *theme*):** in debug mode the shortcode ignored it; the attribute help on the shortcode page of the plugin did not list it
+* **Fixed (scheduled posts):** a term whose first post was published by schedule was missing in the filter bar until the term list expired (after an hour by default). Publishing, withdrawing or trashing a post now renews the lists at once
 * **Added: *Load CSS and JavaScript only where needed*** under *Layout & Design → Advanced*, off by default
 * **Added (for developers):** the filters `jpkcom_postfilter_query_cache_context`, `jpkcom_postfilter_post_type_is_listable` and `jpkcom_postfilter_load_assets`. `jpkcom_postfilter_build_filter_url()` is deprecated and returns what `jpkcom_postfilter_get_filter_url()` returns
+* **Update on busy sites:** requests that arrive at the same moment as the first one after the update wait for it, so settings, filter bars and filter addresses are the same for all of them. If you go back to 1.7.3 and update again, filter bars and lists are taken over once more. Old settings files are removed only if the plugin wrote them; files of others with the same name stay
 * **Added:** uninstalling removes files, cached lists and state options, and keeps the settings and terms. See *Uninstalling*
 
 ### 1.7.3

@@ -83,7 +83,8 @@ jpkcom-post-filter/
 │   ├── helpers.php                 ← Utility functions
 │   ├── cache-manager.php           ← Multi-layer cache (Object/Transient/APCu)
 │   ├── settings.php                ← Settings: defaults, read, save, sanitizers
-│   ├── settings-migration.php      ← Takeover and removal of the settings files of 1.7.3 and older (1.8.0)
+│   ├── settings-migration.php      ← Update steps for sites from before 1.8.0, one request at a time; the old settings files
+│   ├── internal-types.php          ← Which internal post types lists may show: search at the update, setting, notice (1.8.0)
 │   ├── rewrite-lifecycle.php       ← When the rewrite rules are rebuilt (1.7.3, 1.8.0)
 │   ├── template-loader.php         ← Template hierarchy + override support
 │   ├── taxonomies.php              ← Custom taxonomy registration + filter group helpers
@@ -152,7 +153,7 @@ Every group is one autoloaded option, read through `jpkcom_postfilter_settings_g
 
 ### Taking over the old files (`includes/settings-migration.php`)
 
-Runs once per site on `init` 98 (after post types, taxonomies and routes, before the version change at 99); the marker is `jpkcom_postfilter_settings_migrated`: absent → time of the takeover → `done` when the files are gone, at least five minutes later (a request that started before may still read them). It has its own marker, not the plugin version: the version constant may be the same before and after on development copies.
+`jpkcom_postfilter_run_update_steps()` runs on `init` 98 (after post types, taxonomies and routes, before the version change at 99): this takeover, Auto-Inject, and the search for lists of internal post types. For the takeover the marker is `jpkcom_postfilter_settings_migrated`: absent → time of the takeover → `done` when the files are gone, at least five minutes later (a request that started before may still read them). It has its own marker, not the plugin version: the version constant may be the same before and after on development copies.
 
 | File against database | What happens |
 |---|---|
@@ -163,7 +164,16 @@ Runs once per site on `init` 98 (after post types, taxonomies and routes, before
 | no row at all and no version marker | a new installation: left-over files are ignored |
 | *Settings File Cache* was off, or `JPKCOM_POSTFILTER_CACHE_ENABLED` false | the file was not in use: the database |
 
-Until the takeover has run in a request, `settings_get_group()` answers with the file's values (`jpkcom_postfilter_settings_legacy()`): routes are registered earlier on `init`. A save of a group settles its question - neither old state is in use any more. Only files the plugin wrote itself are deleted, only inside `wp-content`.
+Until the takeover has run in a request, `settings_get_group()` answers with the file's values (`jpkcom_postfilter_settings_legacy()`): routes are registered earlier on `init`. A save of a group settles its question - neither old state is in use any more. Only files the plugin wrote itself are deleted, only inside `wp-content`: a file needs the plugin's name in its first 300 bytes, because the directory is configurable and `cache.php` or `layout.php` are common names (an empty `*.php.tmp.*` of a write that died goes as well).
+
+**One request at a time.** The first requests after an update overlap, and each step reads a whole settings array, changes it and writes it back. Two things went wrong with three parallel requests in 4 of 4 runs: a slower request wrote the state from before another one's step over its result, and `update_option()` leaves the request's option cache on the old value when the database reports 0 changed rows, so the next step read that. Settings flipped, filter bars vanished, filter URLs answered 404. Now:
+- the steps run under `GET_LOCK()` (`jpkcom_postfilter_db_lock()`), the others wait up to 10 seconds; the database releases the lock of a request that dies;
+- everything is read again (`jpkcom_postfilter_settings_refresh()`) after the lock, after each step and before the version change. **A new step or option that is read, changed and written belongs into the list of names in that function;**
+- a request that started before and finds a marker which is not among its loaded options reads the settings again (`jpkcom_postfilter_settings_catch_up()`), before it registers its routes.
+
+`tests/test-parallel-update.php` runs two and three requests in every order that matters. **Known limit:** a request that waits longer than 10 seconds goes on with the settings as they were.
+
+**After a downgrade** the Auto-Inject step and the search run again: `jpkcom_postfilter_update_step_due()`, the version marker is older than 1.8.0. The marker `jpkcom_postfilter_auto_inject_migrated` is `2` between the steps and the version change of the same update, else parallel requests in between would start over.
 
 **Known limit:** a site still on 1.7.3 that gets the database of a site already on 1.8.0 has the marker from there; after its own update the database counts, without a question.
 
@@ -179,7 +189,7 @@ A post type or taxonomy can be missing from one request: its plugin is switched 
 
 ### Uninstall
 
-`uninstall.php` removes the old files, `jpkpf_` transients and state options on every site and keeps the settings, `jpkcom_postfilter_rewrite_version` (else the pin of 1.6.0 would hit a reinstallation), `jpkcom_postfilter_auto_inject_migrated` (else it would widen Auto-Inject again) and the terms. A new option that is pure state belongs into its list.
+`uninstall.php` removes the old files, `jpkpf_` transients and state options on every site and keeps the settings, `jpkcom_postfilter_rewrite_version` (else the pin of 1.6.0 would hit a reinstallation), `jpkcom_postfilter_auto_inject_migrated` (else it would widen Auto-Inject again), `jpkcom_postfilter_list_scan` (else the site would be searched again, and what authors wrote since would count) and the terms. A new option that is pure state belongs into its list.
 
 ### Key functions
 ```php
@@ -225,7 +235,8 @@ jpkcom_postfilter_query_cache_key( $query_args, $filters )  // MD5 key
 
 ### Automatic invalidation
 - `save_post` / `deleted_post` → flush Layer 2+4
-- `created_term` / `edited_term` / `delete_term` → flush Layer 3 + 2+4
+- `created_term` / `edited_term` / `delete_term` / `set_object_terms` → flush Layer 3 + 2+4
+- `transition_post_status` to or from `publish` → the same for every taxonomy of the post type. With "hide empty" a term appears with its first published post, and a scheduled post is published without a term hook. Priority 20: core counts the terms on the same hook at 10
 
 ### Query cache (1.8.0): what an entry is, and when it is valid
 - **The flush renews a generation token,** `jpkcom_postfilter_query_generation` (autoloaded option, random, part of every key: `jpkcom_postfilter_cache_storage_key()`). `wp_cache_flush_group()` is optional for object caches; one without it returns `false`, and up to 1.7.3 the entries then lived until their TTL. It still runs where `wp_cache_supports( 'flush_group' )` says yes, only to free memory. Random instead of a counter: a restored database must not bring an old number back.
@@ -236,7 +247,24 @@ jpkcom_postfilter_query_cache_key( $query_args, $filters )  // MD5 key
 - **Sticky posts:** filter requests of the main query set `ignore_sticky_posts`. Core puts every sticky post on top of page 1 of the blog query without looking at the tax query.
 
 ### Post types a list may show (1.8.0)
-`jpkcom_postfilter_post_type_is_listable()`: `public` or viewable. The shortcode takes any name from anyone who can write a post, so without this check a contributor lists contact forms, orders or `revision`. It is checked in the list, the pagination and the block pre-scan, and prints nothing instead of a message. The filter of the same name is the way out for a site that lists an internal type on purpose.
+`jpkcom_postfilter_post_type_is_listable()`: `public`, viewable, or allowed on this site. The shortcode takes any name from anyone who can write a post, so without this check a contributor lists contact forms, orders or `revision`. It is checked in the list, the pagination and the block pre-scan. The filter of the same name has the last word.
+
+**Internal types (`includes/internal-types.php`).** Goal: a running site keeps the lists it shows, private data stays closed, nothing disappears without a word.
+
+| Option | Holds | Uninstall |
+|---|---|---|
+| `jpkcom_postfilter_listable_types` | the allowed names, a setting. Not a key of General: a save by 1.7.3 after a downgrade, the settings notice and an old import write that array without it | stays |
+| `jpkcom_postfilter_list_scan` | how far the search is; once `done`, the names still to be decided | stays |
+| `jpkcom_postfilter_refused_lists` | refused types with up to three places, and whether the notice was dismissed | goes |
+
+- **The search runs once, at the update,** over published posts and their meta, widgets, theme mods, ACF option pages and the theme's HTML templates. Not in types visitors can write to (`jpkcom_postfilter_type_shows_content()`): a contact form entry could contain a shortcode. Bounded: a range of the primary key with a fixed number of rows per query, about one second per request, under a lock, resumed by the next request, given up after three failures at the same place.
+- **What it allows:** `jpkcom_postfilter_type_looks_editorial()` - `show_ui`, exactly the capabilities of posts or pages (so `create_posts => do_not_allow` fails), not `_builtin`, not in `JPKCOM_POSTFILTER_TECHNICAL_TYPES`. A type on record as refused is never allowed by the plugin, also not after a downgrade; unticking one in General puts it there as dismissed.
+- **Until the search is done** editorial-looking types stay visible.
+- **Late registration:** the search works on names. One that is not registered at that moment (registered on `wp`, or on the front end only), and `any`, are decided when the first list asks for them. New lists never add a name.
+- **Refused lists** are recorded only for registered internal types on published pages, not in previews, drafts, REST or wp-admin, and only while there is something new to write. The explanation for administrators sets `DONOTCACHEPAGE`.
+- `query-handler.php` requires the file itself: right after an update OPcache can hold the old main file with its shorter include list. For the same reason the two dropdown templates ask `function_exists( 'jpkcom_postfilter_unique_id' )`. **A template or include that calls a function new in the same release needs such a fallback.**
+
+Lab run (WordPress 7.2, MariaDB): 1.7.3 with lists in posts, blocks, a synced pattern, Elementor data and of a type registered on `wp`, updated with three parallel requests. Every editorial list stayed, a type with its own capabilities and one without "Add New" were closed and reported.
 
 ---
 
@@ -371,7 +399,7 @@ File: `assets/js/post-filter.js`
 
 ## Auto-inject per post type (1.8.0)
 
-`jpkcom_postfilter_should_auto_inject()` asks for the post type of the request. Up to 1.7.3 any ticked type switched it on for all enabled types and for those named in a filter group. `jpkcom_postfilter_migrate_auto_inject()` (init 98, once, marker `jpkcom_postfilter_auto_inject_migrated`) writes the types that had a bar (`jpkcom_postfilter_auto_inject_as_before()`), so an update changes no page. The marker survives an uninstallation, else a reinstallation would widen the setting again. Exports carry `auto_inject_per_type: true`; an import without it is widened the same way.
+`jpkcom_postfilter_should_auto_inject()` asks for the post type of the request. Up to 1.7.3 any ticked type switched it on for all enabled types and for those named in a filter group. `jpkcom_postfilter_migrate_auto_inject()` (init 98, once per update from before 1.8.0, marker `jpkcom_postfilter_auto_inject_migrated`) writes the types that had a bar (`jpkcom_postfilter_auto_inject_as_before()`), so an update changes no page. The marker survives an uninstallation, else a reinstallation would widen the setting again. Exports carry `auto_inject_per_type: true`; an import without it is widened the same way.
 
 ---
 
@@ -616,6 +644,9 @@ flush above does not change on a re-activation. Not new in 7.2 - every version u
   cache on `'0'`. Measured on 7.2-RC6 after the fix: activation 0 of 40 parallel first requests 404;
   a simulated update (filter rules removed, marker set back to 1.7.2) 0 of 36 (2-3 of 6 per cycle
   with only the flag).
+- **The flag has the same quirk (1.8.0):** `jpkcom_postfilter_clear_rewrite_flush()` drops the cached
+  flag when a parallel request reset it first. Else a save in the same request compares its `'1'`
+  with the outdated one, writes nothing, and the changed routes answer 404.
 
 ### Verified on a live installation
 
@@ -1213,6 +1244,8 @@ Head: the server detected from `SERVER_SOFTWARE` (its tab preselected, all tabs 
 | `tests/test-admin-forms.php` | 1.8.0: rendered forms submitted like a browser change nothing, unregistered types, labels, swatches, custom CSS, taxonomy labels |
 | `tests/test-query-cache.php` | 1.8.0: flush with and without group support, language, current posts, random order, empty pages, sticky posts, internal post types |
 | `tests/test-auto-inject.php` | 1.8.0: per post type, the one-time migration, form, export and import |
+| `tests/test-parallel-update.php` | 1.8.0: two and three requests at once after the update, each with its own option cache, switched before every database access |
+| `tests/test-internal-types.php` | 1.8.0: finding lists, what is allowed or reported, bounds and interruption of the search, notice, setting. Needs `pdo_sqlite` |
 | `tests/test-filter-bar.php` + `filter-bar.mjs` | 1.8.0: the real script on the real markup in jsdom (from `node_modules`; prints SKIP without it): dropdowns, plus/minus, show more, addresses, reduced motion |
 | `tests/test-assets.php` | 1.8.0: what is loaded where, with and without on demand |
 
