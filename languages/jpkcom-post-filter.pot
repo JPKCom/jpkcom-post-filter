@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:44:43+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:16:49+00:00\n"
 "Project-Id-Version: JPKCom Post Filter 1.7.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jpkcom-post-filter\n"
 "X-Domain: jpkcom-post-filter\n"
@@ -225,22 +225,22 @@ msgid "General Settings"
 msgstr ""
 
 #: includes/admin-pages.php:50
-#: includes/settings-migration.php:575
+#: includes/settings-migration.php:776
 msgid "General"
 msgstr ""
 
 #: includes/admin-pages.php:59
 #: includes/admin-pages.php:60
-#: includes/admin-pages.php:2495
+#: includes/admin-pages.php:2503
 #: includes/elementor/class-widget-filter.php:77
-#: includes/settings-migration.php:576
+#: includes/settings-migration.php:777
 #: blocks/post-filter/edit.js:42
 msgid "Filter Groups"
 msgstr ""
 
 #: includes/admin-pages.php:69
 #: includes/admin-pages.php:70
-#: includes/settings-migration.php:577
+#: includes/settings-migration.php:778
 msgid "Layout & Design"
 msgstr ""
 
@@ -257,7 +257,7 @@ msgid "Cache & Performance"
 msgstr ""
 
 #: includes/admin-pages.php:90
-#: includes/settings-migration.php:578
+#: includes/settings-migration.php:779
 msgid "Cache"
 msgstr ""
 
@@ -267,15 +267,16 @@ msgid "Import / Export"
 msgstr ""
 
 #: includes/admin-pages.php:125
+#: includes/internal-types.php:1004
 #: includes/server-rules-admin.php:1314
 #: includes/server-rules-admin.php:1335
-#: includes/settings-migration.php:667
+#: includes/settings-migration.php:868
 msgid "Sorry, you are not allowed to do this."
 msgstr ""
 
 #: includes/admin-pages.php:159
-#: includes/admin-pages.php:1985
-#: includes/admin-pages.php:2198
+#: includes/admin-pages.php:1993
+#: includes/admin-pages.php:2206
 msgid "Post Types"
 msgstr ""
 
@@ -284,7 +285,7 @@ msgid "Select which post types the filter plugin should be active for."
 msgstr ""
 
 #: includes/admin-pages.php:168
-#: includes/admin-pages.php:361
+#: includes/admin-pages.php:369
 msgid "Enabled Post Types"
 msgstr ""
 
@@ -293,961 +294,966 @@ msgid "Auto-Inject Filter"
 msgstr ""
 
 #: includes/admin-pages.php:184
-#: includes/admin-pages.php:2338
+#: includes/internal-types.php:879
+msgid "Internal Post Types in Lists"
+msgstr ""
+
+#: includes/admin-pages.php:192
+#: includes/admin-pages.php:2346
 msgid "Advanced"
 msgstr ""
 
-#: includes/admin-pages.php:186
+#: includes/admin-pages.php:194
 msgid "Advanced configuration options."
 msgstr ""
 
-#: includes/admin-pages.php:193
+#: includes/admin-pages.php:201
 msgid "Max Filter Combinations"
 msgstr ""
 
-#: includes/admin-pages.php:201
+#: includes/admin-pages.php:209
 msgid "Max. Filters per Group"
 msgstr ""
 
-#: includes/admin-pages.php:209
+#: includes/admin-pages.php:217
 msgid "URL Endpoint"
 msgstr ""
 
-#: includes/admin-pages.php:217
+#: includes/admin-pages.php:225
 msgid "Bare Endpoint Behaviour"
 msgstr ""
 
-#: includes/admin-pages.php:225
+#: includes/admin-pages.php:233
 msgid "Debug Mode"
 msgstr ""
 
-#: includes/admin-pages.php:234
+#: includes/admin-pages.php:242
 msgid "Crawlers & SEO"
 msgstr ""
 
-#: includes/admin-pages.php:236
+#: includes/admin-pages.php:244
 msgid "Every combination of filter terms is its own URL. These settings keep that URL space small: one spelling per selection, invalid combinations rejected before any database query, and only single-term pages offered to search engines. Content stays fully crawlable."
 msgstr ""
 
-#: includes/admin-pages.php:242
+#: includes/admin-pages.php:250
 msgid "Filter Links for Crawlers"
 msgstr ""
 
-#: includes/admin-pages.php:243
+#: includes/admin-pages.php:251
 msgid "Indexable Filter Pages"
 msgstr ""
 
-#: includes/admin-pages.php:244
+#: includes/admin-pages.php:252
 msgid "Canonical: Single Term"
 msgstr ""
 
-#: includes/admin-pages.php:245
+#: includes/admin-pages.php:253
 msgid "Canonical: Multiple Terms"
 msgstr ""
 
-#: includes/admin-pages.php:246
+#: includes/admin-pages.php:254
 msgid "Max. Terms in Total"
 msgstr ""
 
-#: includes/admin-pages.php:247
+#: includes/admin-pages.php:255
 msgid "Strict Filter URLs"
 msgstr ""
 
-#: includes/admin-pages.php:248
+#: includes/admin-pages.php:256
 msgid "Invalid Combinations"
 msgstr ""
 
-#: includes/admin-pages.php:249
+#: includes/admin-pages.php:257
 msgid "Unknown Terms in URLs"
 msgstr ""
 
-#: includes/admin-pages.php:250
+#: includes/admin-pages.php:258
 msgid "Query Strings on Filter URLs"
 msgstr ""
 
-#: includes/admin-pages.php:251
+#: includes/admin-pages.php:259
 msgid "robots.txt Rules"
 msgstr ""
 
-#: includes/admin-pages.php:270
+#: includes/admin-pages.php:278
 msgid "Cache Layers"
 msgstr ""
 
-#: includes/admin-pages.php:272
+#: includes/admin-pages.php:280
 msgid "Enable or disable individual cache layers."
 msgstr ""
 
-#: includes/admin-pages.php:279
+#: includes/admin-pages.php:287
 msgid "Object Cache"
 msgstr ""
 
-#: includes/admin-pages.php:287
+#: includes/admin-pages.php:295
 msgid "Transient Cache"
 msgstr ""
 
-#: includes/admin-pages.php:295
+#: includes/admin-pages.php:303
 msgid "Cache TTL (seconds)"
 msgstr ""
 
-#: includes/admin-pages.php:347
-#: includes/admin-pages.php:1896
+#: includes/admin-pages.php:355
+#: includes/admin-pages.php:1904
 msgid "(not registered at the moment)"
 msgstr ""
 
-#: includes/admin-pages.php:393
+#: includes/admin-pages.php:401
 msgid "Auto-inject filter into archive pages"
 msgstr ""
 
-#: includes/admin-pages.php:407
+#: includes/admin-pages.php:415
 msgid "Automatically inject the filter bar into archive/blog pages for selected post types (no shortcode needed)."
 msgstr ""
 
-#: includes/admin-pages.php:408
+#: includes/admin-pages.php:416
 msgid "The list shows the enabled post types and those a filter group names. A post type you have just enabled appears after saving."
 msgstr ""
 
-#: includes/admin-pages.php:431
+#: includes/admin-pages.php:439
 msgid "Maximum number of active filter groups at once. Higher values increase URL complexity."
 msgstr ""
 
-#: includes/admin-pages.php:455
+#: includes/admin-pages.php:463
 msgid "Maximum number of terms that can be selected within a single filter group. When the limit is reached, all other terms in that group are visually disabled until a selection is removed. Set to 0 for no limit."
 msgstr ""
 
 #. translators: 1: example filter URL
-#: includes/admin-pages.php:482
+#: includes/admin-pages.php:490
 #, php-format
 msgid "The URL segment used for filter URLs (default: \"filter\"). Example: /blog/%s/category/tag/"
 msgstr ""
 
-#: includes/admin-pages.php:486
+#: includes/admin-pages.php:494
 msgid "The rewrite rules are updated automatically after saving."
 msgstr ""
 
-#: includes/admin-pages.php:502
+#: includes/admin-pages.php:510
 msgid "Error 404"
 msgstr ""
 
-#: includes/admin-pages.php:503
+#: includes/admin-pages.php:511
 msgid "Redirect to blog homepage"
 msgstr ""
 
-#: includes/admin-pages.php:504
+#: includes/admin-pages.php:512
 msgid "Custom destination"
 msgstr ""
 
-#: includes/admin-pages.php:528
+#: includes/admin-pages.php:536
 msgid "Full URL or absolute path for the 307 redirect."
 msgstr ""
 
 #. translators: %s: example bare endpoint URL
-#: includes/admin-pages.php:535
+#: includes/admin-pages.php:543
 #, php-format
 msgid "Determines what happens when the filter endpoint is accessed without a filter path (e.g. %s)."
 msgstr ""
 
-#: includes/admin-pages.php:565
+#: includes/admin-pages.php:573
 msgid "Debug logging and debug templates"
 msgstr ""
 
-#: includes/admin-pages.php:567
+#: includes/admin-pages.php:575
 msgid "When enabled, detailed logs are written to the PHP error log and debug-templates/ are used instead of templates/."
 msgstr ""
 
 #. translators: 1: the constant JPKCOM_POSTFILTER_DEBUG, 2: the constant WP_DEBUG
-#: includes/admin-pages.php:572
+#: includes/admin-pages.php:580
 #, php-format
 msgid "Set in wp-config.php with the constant %1$s (default: the value of %2$s). This box only shows the current state."
 msgstr ""
 
 #. translators: %s: PHP constant name
-#: includes/admin-pages.php:622
+#: includes/admin-pages.php:630
 #, php-format
 msgid "Set by %s in wp-config.php."
 msgstr ""
 
-#: includes/admin-pages.php:691
+#: includes/admin-pages.php:699
 msgid "Single terms only (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:692
+#: includes/admin-pages.php:700
 msgid "Combinations within the limits"
 msgstr ""
 
-#: includes/admin-pages.php:693
+#: includes/admin-pages.php:701
 msgid "No links"
 msgstr ""
 
-#: includes/admin-pages.php:696
+#: includes/admin-pages.php:704
 msgid "Which address a filter button links to. Visitors with JavaScript are not affected: the script handles every click itself and can always combine terms. The links only matter for crawlers and for browsers without JavaScript. \"Single terms only\" links each term to its own page, so crawlers find one page per term instead of every combination."
 msgstr ""
 
-#: includes/admin-pages.php:719
+#: includes/admin-pages.php:727
 msgid "Filter pages with up to this many selected terms may be indexed (index, follow). Pages with more terms are sent as noindex, nofollow - unless their canonical points to another page (see the canonical settings below), which replaces the noindex. Pages with unknown terms or no results are always noindex, nofollow without a canonical. 0 = no filter page is indexed. Default: 1."
 msgstr ""
 
-#: includes/admin-pages.php:731
+#: includes/admin-pages.php:739
 msgid "Term archive (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:732
-#: includes/admin-pages.php:749
+#: includes/admin-pages.php:740
+#: includes/admin-pages.php:757
 msgid "Filter URL"
 msgstr ""
 
-#: includes/admin-pages.php:733
-#: includes/admin-pages.php:750
+#: includes/admin-pages.php:741
+#: includes/admin-pages.php:758
 msgid "Off"
 msgstr ""
 
-#: includes/admin-pages.php:736
+#: includes/admin-pages.php:744
 msgid "Where the canonical of a filter page with exactly one term points. \"Term archive\": the category, tag or custom taxonomy archive of that term, which shows the same posts - as long as that archive is public, lists this post type and is not set to noindex in Rank Math or Yoast; otherwise the filter URL. \"Filter URL\": the filter page itself. \"Off\": no canonical at all, also none from Rank Math or Yoast. From page 2 on, as long as one-term filter pages may be indexed (\"Indexable Filter Pages\" at least 1), the canonical is the paginated filter page itself; with \"Off\" there is none."
 msgstr ""
 
-#: includes/admin-pages.php:748
+#: includes/admin-pages.php:756
 msgid "Archive base (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:753
+#: includes/admin-pages.php:761
 msgid "Where the canonical of a filter page with two or more terms points. \"Archive base\": the unfiltered blog page or post type archive, as long as it is not set to noindex in Rank Math or Yoast; this replaces the noindex of these pages (they stay nofollow). Otherwise, and with \"Filter URL\", the page follows \"Indexable Filter Pages\" as before. \"Off\": no canonical at all, also none from Rank Math or Yoast. With the default robots.txt rules, combinations within one group stay blocked, so crawlers never see their canonical."
 msgstr ""
 
-#: includes/admin-pages.php:776
+#: includes/admin-pages.php:784
 msgid "Maximum number of selected terms across all filter groups together. The filter bar disables further terms once it is reached, and the server rejects longer combinations. 0 = no limit."
 msgstr ""
 
-#: includes/admin-pages.php:787
+#: includes/admin-pages.php:795
 msgid "Redirect and reject filter URLs before the database is queried"
 msgstr ""
 
-#: includes/admin-pages.php:789
+#: includes/admin-pages.php:797
 msgid "Every other spelling of a selection (term order, duplicates, upper case, /page/1/) is redirected (301) to its one canonical address. Combinations beyond the limits above, and extra URL segments, are rejected with a short error page. Without this, every variant is rendered as a full page."
 msgstr ""
 
-#: includes/admin-pages.php:801
+#: includes/admin-pages.php:809
 msgid "410 Gone (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:802
+#: includes/admin-pages.php:810
 msgid "404 Not Found"
 msgstr ""
 
-#: includes/admin-pages.php:805
+#: includes/admin-pages.php:813
 msgid "HTTP status for combinations that can never be valid on this site. 410 tells crawlers not to come back."
 msgstr ""
 
-#: includes/admin-pages.php:817
+#: includes/admin-pages.php:825
 msgid "Redirect to the selection without them (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:818
+#: includes/admin-pages.php:826
 msgid "Show the page, but noindex"
 msgstr ""
 
-#: includes/admin-pages.php:819
+#: includes/admin-pages.php:827
 msgid "Reject like an invalid combination"
 msgstr ""
 
-#: includes/admin-pages.php:822
+#: includes/admin-pages.php:830
 msgid "What to do with a term in the URL that does not exist (anymore). Redirecting keeps old links to renamed terms working."
 msgstr ""
 
-#: includes/admin-pages.php:833
+#: includes/admin-pages.php:841
 msgid "Redirect filter URLs with a query string to the address without it"
 msgstr ""
 
-#: includes/admin-pages.php:835
+#: includes/admin-pages.php:843
 msgid "Each ?parameter is a new address for the same page, which page caches usually do not store. Parameters you need (for example utm_*) can be kept with the jpkcom_postfilter_strip_query_allowlist filter."
 msgstr ""
 
-#: includes/admin-pages.php:847
+#: includes/admin-pages.php:855
 msgid "Disallow combinations (recommended)"
 msgstr ""
 
-#: includes/admin-pages.php:848
+#: includes/admin-pages.php:856
 msgid "Disallow all filter pages"
 msgstr ""
 
-#: includes/admin-pages.php:849
+#: includes/admin-pages.php:857
 msgid "No rules"
 msgstr ""
 
-#: includes/admin-pages.php:855
+#: includes/admin-pages.php:863
 msgid "Added to the robots.txt WordPress generates. The rules apply to every crawler alike; content and single-term pages stay allowed. A physical robots.txt file in the web root replaces the generated one - copy these lines into it:"
 msgstr ""
 
-#: includes/admin-pages.php:909
-#: includes/admin-pages.php:910
+#: includes/admin-pages.php:917
+#: includes/admin-pages.php:918
 msgid "Reset to default"
 msgstr ""
 
 #. translators: %s: default value of a CSS variable, e.g. 600
-#: includes/admin-pages.php:954
+#: includes/admin-pages.php:962
 #, php-format
 msgid "Default (%s)"
 msgstr ""
 
-#: includes/admin-pages.php:1008
+#: includes/admin-pages.php:1016
 msgid "Reset all CSS variable overrides in this tab to their defaults? This cannot be undone until you first save the current values."
 msgstr ""
 
-#: includes/admin-pages.php:1009
+#: includes/admin-pages.php:1017
 msgid "Reset Tab to Defaults"
 msgstr ""
 
-#: includes/admin-pages.php:1010
+#: includes/admin-pages.php:1018
 msgid "Clears all overrides in this tab. Click \"Save Settings\" to apply."
 msgstr ""
 
-#: includes/admin-pages.php:1045
+#: includes/admin-pages.php:1053
 msgid "Primary Colors"
 msgstr ""
 
-#: includes/admin-pages.php:1049
+#: includes/admin-pages.php:1057
 msgid "Primary Color"
 msgstr ""
 
-#: includes/admin-pages.php:1053
+#: includes/admin-pages.php:1061
 msgid "Primary Hover"
 msgstr ""
 
-#: includes/admin-pages.php:1057
+#: includes/admin-pages.php:1065
 msgid "Typography"
 msgstr ""
 
-#: includes/admin-pages.php:1061
+#: includes/admin-pages.php:1069
 msgid "Base Font Size"
 msgstr ""
 
-#: includes/admin-pages.php:1065
+#: includes/admin-pages.php:1073
 msgid "Small Font Size"
 msgstr ""
 
-#: includes/admin-pages.php:1069
-#: includes/admin-pages.php:1113
+#: includes/admin-pages.php:1077
+#: includes/admin-pages.php:1121
 msgid "Inherit"
 msgstr ""
 
-#: includes/admin-pages.php:1075
+#: includes/admin-pages.php:1083
 msgid "Medium Font Weight"
 msgstr ""
 
-#: includes/admin-pages.php:1079
+#: includes/admin-pages.php:1087
 msgid "Spacing & Animation"
 msgstr ""
 
-#: includes/admin-pages.php:1083
+#: includes/admin-pages.php:1091
 msgid "Gap (small)"
 msgstr ""
 
-#: includes/admin-pages.php:1087
+#: includes/admin-pages.php:1095
 msgid "Gap (large)"
 msgstr ""
 
-#: includes/admin-pages.php:1091
+#: includes/admin-pages.php:1099
 msgid "Section Gap"
 msgstr ""
 
-#: includes/admin-pages.php:1095
+#: includes/admin-pages.php:1103
 msgid "Transition"
 msgstr ""
 
-#: includes/admin-pages.php:1120
+#: includes/admin-pages.php:1128
 msgid "Filter Buttons"
 msgstr ""
 
-#: includes/admin-pages.php:1124
-#: includes/admin-pages.php:1184
-#: includes/admin-pages.php:1228
-#: includes/admin-pages.php:1353
+#: includes/admin-pages.php:1132
+#: includes/admin-pages.php:1192
+#: includes/admin-pages.php:1236
+#: includes/admin-pages.php:1361
 msgid "Background"
 msgstr ""
 
-#: includes/admin-pages.php:1128
-#: includes/admin-pages.php:1188
-#: includes/admin-pages.php:1357
+#: includes/admin-pages.php:1136
+#: includes/admin-pages.php:1196
+#: includes/admin-pages.php:1365
 msgid "Text Color"
 msgstr ""
 
-#: includes/admin-pages.php:1132
-#: includes/admin-pages.php:1200
-#: includes/admin-pages.php:1361
+#: includes/admin-pages.php:1140
+#: includes/admin-pages.php:1208
+#: includes/admin-pages.php:1369
 msgid "Hover Background"
 msgstr ""
 
-#: includes/admin-pages.php:1136
-#: includes/admin-pages.php:1204
-#: includes/admin-pages.php:1365
+#: includes/admin-pages.php:1144
+#: includes/admin-pages.php:1212
+#: includes/admin-pages.php:1373
 msgid "Hover Text Color"
 msgstr ""
 
-#: includes/admin-pages.php:1140
-#: includes/admin-pages.php:1369
+#: includes/admin-pages.php:1148
+#: includes/admin-pages.php:1377
 msgid "Active Background"
 msgstr ""
 
-#: includes/admin-pages.php:1144
-#: includes/admin-pages.php:1373
+#: includes/admin-pages.php:1152
+#: includes/admin-pages.php:1381
 msgid "Active Text Color"
 msgstr ""
 
-#: includes/admin-pages.php:1148
-#: includes/admin-pages.php:1196
-#: includes/admin-pages.php:1240
-#: includes/admin-pages.php:1377
+#: includes/admin-pages.php:1156
+#: includes/admin-pages.php:1204
+#: includes/admin-pages.php:1248
+#: includes/admin-pages.php:1385
 msgid "Border Radius"
 msgstr ""
 
-#: includes/admin-pages.php:1152
+#: includes/admin-pages.php:1160
 msgid "Padding"
 msgstr ""
 
-#: includes/admin-pages.php:1156
+#: includes/admin-pages.php:1164
 msgid "Button Font Size"
 msgstr ""
 
-#: includes/admin-pages.php:1160
+#: includes/admin-pages.php:1168
 msgid "Button Font Weight"
 msgstr ""
 
-#: includes/admin-pages.php:1164
+#: includes/admin-pages.php:1172
 msgid "Filter Group Labels"
 msgstr ""
 
-#: includes/admin-pages.php:1168
+#: includes/admin-pages.php:1176
 msgid "Label Color"
 msgstr ""
 
-#: includes/admin-pages.php:1172
+#: includes/admin-pages.php:1180
 msgid "Label Font Weight"
 msgstr ""
 
-#: includes/admin-pages.php:1176
+#: includes/admin-pages.php:1184
 msgid "Label Font Size"
 msgstr ""
 
-#: includes/admin-pages.php:1180
-#: includes/admin-pages.php:1547
+#: includes/admin-pages.php:1188
+#: includes/admin-pages.php:1555
 #: includes/elementor/class-widget-filter.php:86
 #: includes/oxygen/class-element-filter.php:86
 msgid "Reset Button"
 msgstr ""
 
-#: includes/admin-pages.php:1192
-#: includes/admin-pages.php:1232
+#: includes/admin-pages.php:1200
+#: includes/admin-pages.php:1240
 msgid "Border Color"
 msgstr ""
 
-#: includes/admin-pages.php:1208
+#: includes/admin-pages.php:1216
 msgid "Plus/Minus Icon"
 msgstr ""
 
-#: includes/admin-pages.php:1212
+#: includes/admin-pages.php:1220
 msgid "Color"
 msgstr ""
 
-#: includes/admin-pages.php:1216
-#: includes/admin-pages.php:1381
+#: includes/admin-pages.php:1224
+#: includes/admin-pages.php:1389
 msgid "Font Size"
 msgstr ""
 
-#: includes/admin-pages.php:1220
+#: includes/admin-pages.php:1228
 msgid "Font Weight"
 msgstr ""
 
-#: includes/admin-pages.php:1224
+#: includes/admin-pages.php:1232
 msgid "Dropdown Panel"
 msgstr ""
 
-#: includes/admin-pages.php:1236
+#: includes/admin-pages.php:1244
 msgid "Box Shadow"
 msgstr ""
 
-#: includes/admin-pages.php:1257
+#: includes/admin-pages.php:1265
 msgid "Card Layout"
 msgstr ""
 
-#: includes/admin-pages.php:1261
+#: includes/admin-pages.php:1269
 msgid "Card Background"
 msgstr ""
 
-#: includes/admin-pages.php:1265
+#: includes/admin-pages.php:1273
 msgid "Card Border"
 msgstr ""
 
-#: includes/admin-pages.php:1269
+#: includes/admin-pages.php:1277
 msgid "Card Shadow"
 msgstr ""
 
-#: includes/admin-pages.php:1273
+#: includes/admin-pages.php:1281
 msgid "Card Hover Shadow"
 msgstr ""
 
-#: includes/admin-pages.php:1277
+#: includes/admin-pages.php:1285
 msgid "Card Radius"
 msgstr ""
 
-#: includes/admin-pages.php:1281
+#: includes/admin-pages.php:1289
 msgid "Card Padding"
 msgstr ""
 
-#: includes/admin-pages.php:1288
+#: includes/admin-pages.php:1296
 msgid "Grid Columns (desktop)"
 msgstr ""
 
-#: includes/admin-pages.php:1295
+#: includes/admin-pages.php:1303
 msgid "Grid Columns (tablet)"
 msgstr ""
 
-#: includes/admin-pages.php:1296
+#: includes/admin-pages.php:1304
 msgid "Applies below 900px."
 msgstr ""
 
-#: includes/admin-pages.php:1303
+#: includes/admin-pages.php:1311
 msgid "Grid Columns (mobile)"
 msgstr ""
 
-#: includes/admin-pages.php:1304
+#: includes/admin-pages.php:1312
 msgid "Applies below 600px."
 msgstr ""
 
-#: includes/admin-pages.php:1308
+#: includes/admin-pages.php:1316
 msgid "Typography & Links"
 msgstr ""
 
-#: includes/admin-pages.php:1312
+#: includes/admin-pages.php:1320
 msgid "Primary Text"
 msgstr ""
 
-#: includes/admin-pages.php:1316
+#: includes/admin-pages.php:1324
 msgid "Secondary Text"
 msgstr ""
 
-#: includes/admin-pages.php:1320
+#: includes/admin-pages.php:1328
 msgid "Link Color"
 msgstr ""
 
-#: includes/admin-pages.php:1324
+#: includes/admin-pages.php:1332
 msgid "Link Hover"
 msgstr ""
 
-#: includes/admin-pages.php:1328
+#: includes/admin-pages.php:1336
 msgid "No Results Text"
 msgstr ""
 
-#: includes/admin-pages.php:1345
+#: includes/admin-pages.php:1353
 msgid "Pagination Buttons"
 msgstr ""
 
-#: includes/admin-pages.php:1348
+#: includes/admin-pages.php:1356
 msgid "Leave empty to inherit from Filter Button colors."
 msgstr ""
 
-#: includes/admin-pages.php:1400
+#: includes/admin-pages.php:1408
 msgid "Default"
 msgstr ""
 
-#: includes/admin-pages.php:1401
+#: includes/admin-pages.php:1409
 msgid "WordPress blue accent, light backgrounds."
 msgstr ""
 
-#: includes/admin-pages.php:1405
+#: includes/admin-pages.php:1413
 msgid "Dark"
 msgstr ""
 
-#: includes/admin-pages.php:1406
+#: includes/admin-pages.php:1414
 msgid "Dark backgrounds, light texts, blue accent."
 msgstr ""
 
-#: includes/admin-pages.php:1410
+#: includes/admin-pages.php:1418
 msgid "Contrast"
 msgstr ""
 
-#: includes/admin-pages.php:1411
+#: includes/admin-pages.php:1419
 msgid "Red reset button for stronger visual differentiation."
 msgstr ""
 
-#: includes/admin-pages.php:1415
+#: includes/admin-pages.php:1423
 msgid "Monochrome"
 msgstr ""
 
-#: includes/admin-pages.php:1416
+#: includes/admin-pages.php:1424
 msgid "Black, white and grey only – no color accent."
 msgstr ""
 
-#: includes/admin-pages.php:1421
+#: includes/admin-pages.php:1429
 msgid "Choose a predefined color scheme. Your custom CSS variable overrides (other tabs) are applied on top of the selected scheme."
 msgstr ""
 
-#: includes/admin-pages.php:1464
+#: includes/admin-pages.php:1472
 msgid "Full stylesheet"
 msgstr ""
 
-#: includes/admin-pages.php:1465
+#: includes/admin-pages.php:1473
 msgid "Loads the complete plugin CSS (layout + variables)."
 msgstr ""
 
-#: includes/admin-pages.php:1468
+#: includes/admin-pages.php:1476
 msgid "Variables only"
 msgstr ""
 
-#: includes/admin-pages.php:1469
+#: includes/admin-pages.php:1477
 msgid "Outputs only the :root CSS variable block as inline style. Your theme handles all layout CSS."
 msgstr ""
 
-#: includes/admin-pages.php:1472
+#: includes/admin-pages.php:1480
 msgid "Disabled"
 msgstr ""
 
-#: includes/admin-pages.php:1473
+#: includes/admin-pages.php:1481
 msgid "No CSS is loaded at all. Fully self-managed styling."
 msgstr ""
 
-#: includes/admin-pages.php:1479
+#: includes/admin-pages.php:1487
 msgid "Always visible"
 msgstr ""
 
-#: includes/admin-pages.php:1480
+#: includes/admin-pages.php:1488
 msgid "The reset button is always shown, even when no filters are active."
 msgstr ""
 
-#: includes/admin-pages.php:1483
+#: includes/admin-pages.php:1491
 msgid "On selection"
 msgstr ""
 
-#: includes/admin-pages.php:1484
+#: includes/admin-pages.php:1492
 msgid "The reset button appears only when at least one filter is active."
 msgstr ""
 
-#: includes/admin-pages.php:1487
+#: includes/admin-pages.php:1495
 #: includes/elementor/class-widget-filter.php:92
 #: includes/oxygen/class-element-filter.php:92
 msgid "Never"
 msgstr ""
 
-#: includes/admin-pages.php:1488
+#: includes/admin-pages.php:1496
 msgid "The reset button is never shown."
 msgstr ""
 
-#: includes/admin-pages.php:1494
+#: includes/admin-pages.php:1502
 msgid "Below posts"
 msgstr ""
 
-#: includes/admin-pages.php:1495
+#: includes/admin-pages.php:1503
 msgid "Pagination appears after the post list (default)."
 msgstr ""
 
-#: includes/admin-pages.php:1498
+#: includes/admin-pages.php:1506
 msgid "Above posts"
 msgstr ""
 
-#: includes/admin-pages.php:1499
+#: includes/admin-pages.php:1507
 msgid "Pagination appears before the post list."
 msgstr ""
 
-#: includes/admin-pages.php:1502
+#: includes/admin-pages.php:1510
 msgid "Above and below posts"
 msgstr ""
 
-#: includes/admin-pages.php:1503
+#: includes/admin-pages.php:1511
 msgid "Pagination appears both before and after the post list."
 msgstr ""
 
-#: includes/admin-pages.php:1509
-#: includes/admin-pages.php:1511
+#: includes/admin-pages.php:1517
+#: includes/admin-pages.php:1519
 msgid "Stylesheet Mode"
 msgstr ""
 
-#: includes/admin-pages.php:1535
+#: includes/admin-pages.php:1543
 msgid "Load CSS and JavaScript only where needed"
 msgstr ""
 
-#: includes/admin-pages.php:1538
+#: includes/admin-pages.php:1546
 msgid "Loads the files only on pages with a filter bar, post list or pagination of this plugin. Leave this off if a filter is loaded later, for example in a popup."
 msgstr ""
 
-#: includes/admin-pages.php:1543
+#: includes/admin-pages.php:1551
 msgid "Filter Interaction"
 msgstr ""
 
-#: includes/admin-pages.php:1545
+#: includes/admin-pages.php:1553
 msgid "Reset Button Visibility"
 msgstr ""
 
-#: includes/admin-pages.php:1571
+#: includes/admin-pages.php:1579
 msgid "Plus/Minus Mode"
 msgstr ""
 
-#: includes/admin-pages.php:1574
+#: includes/admin-pages.php:1582
 msgid "Adds a +/– icon to each filter button. Clicking the label selects a filter exclusively; clicking + adds it to the selection."
 msgstr ""
 
-#: includes/admin-pages.php:1584
+#: includes/admin-pages.php:1592
 msgid "Force no underline"
 msgstr ""
 
-#: includes/admin-pages.php:1587
+#: includes/admin-pages.php:1595
 msgid "Adds text-decoration: none !important to all filter buttons and icons. Use this when your theme forces underlines on links."
 msgstr ""
 
-#: includes/admin-pages.php:1597
+#: includes/admin-pages.php:1605
 msgid "Show More Button (…)"
 msgstr ""
 
-#: includes/admin-pages.php:1600
+#: includes/admin-pages.php:1608
 msgid "Show button when group has more than"
 msgstr ""
 
-#: includes/admin-pages.php:1609
+#: includes/admin-pages.php:1617
 msgid "filters"
 msgstr ""
 
-#: includes/admin-pages.php:1612
+#: includes/admin-pages.php:1620
 msgid "Not available in Dropdown layout."
 msgstr ""
 
-#: includes/admin-pages.php:1617
-#: includes/admin-pages.php:1619
+#: includes/admin-pages.php:1625
+#: includes/admin-pages.php:1627
 msgid "Pagination Position"
 msgstr ""
 
-#: includes/admin-pages.php:1633
+#: includes/admin-pages.php:1641
 msgid "Applies to auto-injection only. Shortcode pagination is placed manually."
 msgstr ""
 
-#: includes/admin-pages.php:1637
+#: includes/admin-pages.php:1645
 msgid "Custom CSS"
 msgstr ""
 
-#: includes/admin-pages.php:1645
+#: includes/admin-pages.php:1653
 msgid "Additional CSS rules appended after the plugin's stylesheet. Avoid using !important."
 msgstr ""
 
-#: includes/admin-pages.php:1674
+#: includes/admin-pages.php:1682
 msgid "Enable WordPress Object Cache for query results"
 msgstr ""
 
-#: includes/admin-pages.php:1697
+#: includes/admin-pages.php:1705
 msgid "Enable transient caching for taxonomy term lists"
 msgstr ""
 
 #. translators: 1: seconds value, 2: human readable
-#: includes/admin-pages.php:1724
+#: includes/admin-pages.php:1732
 #, php-format
 msgid "Transient cache TTL in seconds. Current: %1$d seconds (%2$s)"
 msgstr ""
 
-#: includes/admin-pages.php:1774
-#: includes/admin-pages.php:2640
+#: includes/admin-pages.php:1782
+#: includes/admin-pages.php:2647
 msgid "Rewrite rules flushed."
 msgstr ""
 
-#: includes/admin-pages.php:1779
+#: includes/admin-pages.php:1787
 msgid "Settings saved."
 msgstr ""
 
-#: includes/admin-pages.php:1796
-#: includes/admin-pages.php:2705
+#: includes/admin-pages.php:1804
+#: includes/admin-pages.php:2712
 msgid "Rewrite Rules"
 msgstr ""
 
-#: includes/admin-pages.php:1797
-#: includes/admin-pages.php:2706
+#: includes/admin-pages.php:1805
+#: includes/admin-pages.php:2713
 msgid "The plugin updates the rewrite rules by itself when the settings change. Use this button if filter pages still answer with a 404."
 msgstr ""
 
-#: includes/admin-pages.php:1801
-#: includes/admin-pages.php:2709
+#: includes/admin-pages.php:1809
+#: includes/admin-pages.php:2716
 msgid "Flush Rewrite Rules"
 msgstr ""
 
-#: includes/admin-pages.php:1818
+#: includes/admin-pages.php:1826
 msgid "Filter groups saved."
 msgstr ""
 
-#: includes/admin-pages.php:1831
+#: includes/admin-pages.php:1839
 msgid "Configure which taxonomies are used as filter groups. The order here determines the URL segment order."
 msgstr ""
 
-#: includes/admin-pages.php:1839
+#: includes/admin-pages.php:1847
 msgid "No filter groups configured yet. Click \"Add Filter Group\" below."
 msgstr ""
 
-#: includes/admin-pages.php:1849
-#: includes/admin-pages.php:2090
+#: includes/admin-pages.php:1857
+#: includes/admin-pages.php:2098
 msgid "Custom Taxonomy"
 msgstr ""
 
-#: includes/admin-pages.php:1860
-#: includes/admin-pages.php:2100
+#: includes/admin-pages.php:1868
+#: includes/admin-pages.php:2108
 msgid "Register as new WordPress taxonomy"
 msgstr ""
 
-#: includes/admin-pages.php:1862
-#: includes/admin-pages.php:2102
+#: includes/admin-pages.php:1870
+#: includes/admin-pages.php:2110
 msgid "Enable only if this taxonomy does not yet exist in WordPress."
 msgstr ""
 
-#: includes/admin-pages.php:1866
-#: includes/admin-pages.php:2106
+#: includes/admin-pages.php:1874
+#: includes/admin-pages.php:2114
 msgid "Taxonomy Slug"
 msgstr ""
 
-#: includes/admin-pages.php:1866
-#: includes/admin-pages.php:2106
+#: includes/admin-pages.php:1874
+#: includes/admin-pages.php:2114
 msgid "Required"
 msgstr ""
 
-#: includes/admin-pages.php:1874
-#: includes/admin-pages.php:2111
+#: includes/admin-pages.php:1882
+#: includes/admin-pages.php:2119
 msgid "Required. Unique slug for the new taxonomy, lowercase letters and hyphens only (e.g. \"meine-themen\")."
 msgstr ""
 
-#: includes/admin-pages.php:1878
-#: includes/admin-pages.php:2115
+#: includes/admin-pages.php:1886
+#: includes/admin-pages.php:2123
 msgid "Taxonomy"
 msgstr ""
 
-#: includes/admin-pages.php:1907
-#: includes/admin-pages.php:2125
+#: includes/admin-pages.php:1915
+#: includes/admin-pages.php:2133
 msgid "Select the existing WordPress taxonomy to use as filter."
 msgstr ""
 
-#: includes/admin-pages.php:1911
-#: includes/admin-pages.php:2129
+#: includes/admin-pages.php:1919
+#: includes/admin-pages.php:2137
 msgid "Rewrite Slug"
 msgstr ""
 
-#: includes/admin-pages.php:1917
-#: includes/admin-pages.php:2134
+#: includes/admin-pages.php:1925
+#: includes/admin-pages.php:2142
 msgid "URL rewrite slug for this custom taxonomy (e.g. \"my-topics\"). Defaults to the taxonomy name if left empty."
 msgstr ""
 
-#: includes/admin-pages.php:1921
-#: includes/admin-pages.php:2138
+#: includes/admin-pages.php:1929
+#: includes/admin-pages.php:2146
 msgid "Type"
 msgstr ""
 
-#: includes/admin-pages.php:1931
-#: includes/admin-pages.php:2147
+#: includes/admin-pages.php:1939
+#: includes/admin-pages.php:2155
 msgid "Hierarchical (like categories, with parent/child terms)"
 msgstr ""
 
-#: includes/admin-pages.php:1933
-#: includes/admin-pages.php:2149
+#: includes/admin-pages.php:1941
+#: includes/admin-pages.php:2157
 msgid "Uncheck for tag-like behaviour (flat list, no parent/child)."
 msgstr ""
 
-#: includes/admin-pages.php:1937
-#: includes/admin-pages.php:2153
+#: includes/admin-pages.php:1945
+#: includes/admin-pages.php:2161
 msgid "Public"
 msgstr ""
 
-#: includes/admin-pages.php:1947
-#: includes/admin-pages.php:2162
+#: includes/admin-pages.php:1955
+#: includes/admin-pages.php:2170
 msgid "Enable term archive pages (public = true)"
 msgstr ""
 
-#: includes/admin-pages.php:1949
-#: includes/admin-pages.php:2164
+#: includes/admin-pages.php:1957
+#: includes/admin-pages.php:2172
 msgid "Enables frontend URLs for individual terms (e.g. /my-taxonomy/my-term/). Note: WordPress does not create a taxonomy index page — only per-term archives are generated. Disable for purely internal taxonomies."
 msgstr ""
 
-#: includes/admin-pages.php:1953
-#: includes/admin-pages.php:2168
+#: includes/admin-pages.php:1961
+#: includes/admin-pages.php:2176
 msgid "Admin Column"
 msgstr ""
 
-#: includes/admin-pages.php:1963
-#: includes/admin-pages.php:2177
+#: includes/admin-pages.php:1971
+#: includes/admin-pages.php:2185
 msgid "Show as column in post list (show_admin_column = true)"
 msgstr ""
 
-#: includes/admin-pages.php:1965
-#: includes/admin-pages.php:2179
+#: includes/admin-pages.php:1973
+#: includes/admin-pages.php:2187
 msgid "Adds a column for this taxonomy to the post list table in the WordPress admin."
 msgstr ""
 
-#: includes/admin-pages.php:1969
-#: includes/admin-pages.php:2183
+#: includes/admin-pages.php:1977
+#: includes/admin-pages.php:2191
 msgid "REST API"
 msgstr ""
 
-#: includes/admin-pages.php:1979
-#: includes/admin-pages.php:2192
+#: includes/admin-pages.php:1987
+#: includes/admin-pages.php:2200
 msgid "Expose in REST API (show_in_rest = true)"
 msgstr ""
 
-#: includes/admin-pages.php:1981
-#: includes/admin-pages.php:2194
+#: includes/admin-pages.php:1989
+#: includes/admin-pages.php:2202
 msgid "Required for the Block Editor (Gutenberg). Disable only for purely server-side workflows."
 msgstr ""
 
-#: includes/admin-pages.php:2003
-#: includes/admin-pages.php:2209
+#: includes/admin-pages.php:2011
+#: includes/admin-pages.php:2217
 msgid "On which archive pages should this filter group appear? Leave empty = all enabled post types. For new (custom) taxonomies this also determines for which post types the taxonomy is registered in WordPress."
 msgstr ""
 
-#: includes/admin-pages.php:2007
-#: includes/admin-pages.php:2213
+#: includes/admin-pages.php:2015
+#: includes/admin-pages.php:2221
 msgid "Label"
 msgstr ""
 
-#: includes/admin-pages.php:2013
-#: includes/admin-pages.php:2218
+#: includes/admin-pages.php:2021
+#: includes/admin-pages.php:2226
 msgid "Shown in the filter bar and (for custom taxonomies) in the WordPress backend."
 msgstr ""
 
-#: includes/admin-pages.php:2017
-#: includes/admin-pages.php:2222
+#: includes/admin-pages.php:2025
+#: includes/admin-pages.php:2230
 msgid "Plural Label"
 msgstr ""
 
-#: includes/admin-pages.php:2023
-#: includes/admin-pages.php:2227
+#: includes/admin-pages.php:2031
+#: includes/admin-pages.php:2235
 msgid "Used in the WordPress backend, e.g. as menu name. Leave empty to use the label."
 msgstr ""
 
-#: includes/admin-pages.php:2027
-#: includes/admin-pages.php:2231
+#: includes/admin-pages.php:2035
+#: includes/admin-pages.php:2239
 #: includes/elementor/class-widget-list.php:102
 #: includes/oxygen/class-element-list.php:100
 #: blocks/post-list/edit.js:60
 msgid "Order"
 msgstr ""
 
-#: includes/admin-pages.php:2036
-#: includes/admin-pages.php:2239
+#: includes/admin-pages.php:2044
+#: includes/admin-pages.php:2247
 msgid "Enabled"
 msgstr ""
 
-#: includes/admin-pages.php:2056
-#: includes/admin-pages.php:2259
+#: includes/admin-pages.php:2064
+#: includes/admin-pages.php:2267
 msgid "Remove Group"
 msgstr ""
 
-#: includes/admin-pages.php:2059
-#: includes/admin-pages.php:2262
+#: includes/admin-pages.php:2067
+#: includes/admin-pages.php:2270
 msgid "Removing this group unregisters the custom taxonomy: its archive pages stop working and its terms can no longer be edited. The terms and their assignments stay in the database and come back with a custom taxonomy of the same slug."
 msgstr ""
 
-#: includes/admin-pages.php:2069
+#: includes/admin-pages.php:2077
 msgid "+ Add Filter Group"
 msgstr ""
 
-#: includes/admin-pages.php:2073
+#: includes/admin-pages.php:2081
 msgid "Save Filter Groups"
 msgstr ""
 
-#: includes/admin-pages.php:2270
+#: includes/admin-pages.php:2278
 msgid "URL-Filter-Segment"
 msgstr ""
 
-#: includes/admin-pages.php:2271
+#: includes/admin-pages.php:2279
 msgid "Are you sure you want to remove this filter group?"
 msgstr ""
 
-#: includes/admin-pages.php:2277
+#: includes/admin-pages.php:2285
 msgid ""
 "Warning: This group uses a Custom Taxonomy registered by this plugin.\n"
 "\n"
@@ -1256,160 +1262,159 @@ msgid ""
 "Are you sure you want to remove this group?"
 msgstr ""
 
-#: includes/admin-pages.php:2320
+#: includes/admin-pages.php:2328
 msgid "Layout settings saved."
 msgstr ""
 
-#: includes/admin-pages.php:2333
+#: includes/admin-pages.php:2341
 msgid "Global"
 msgstr ""
 
-#: includes/admin-pages.php:2334
+#: includes/admin-pages.php:2342
 msgid "Filter"
 msgstr ""
 
-#: includes/admin-pages.php:2335
+#: includes/admin-pages.php:2343
 msgid "Posts"
 msgstr ""
 
-#: includes/admin-pages.php:2336
+#: includes/admin-pages.php:2344
 #: includes/blocks.php:324
 msgid "Pagination"
 msgstr ""
 
-#: includes/admin-pages.php:2337
+#: includes/admin-pages.php:2345
 msgid "Color Schemes"
 msgstr ""
 
-#: includes/admin-pages.php:2377
+#: includes/admin-pages.php:2385
 msgid "Default Layouts"
 msgstr ""
 
-#: includes/admin-pages.php:2379
-#: includes/admin-pages.php:2484
+#: includes/admin-pages.php:2387
+#: includes/admin-pages.php:2492
 msgid "Filter Layout"
 msgstr ""
 
-#: includes/admin-pages.php:2382
-#: includes/admin-pages.php:2487
+#: includes/admin-pages.php:2390
+#: includes/admin-pages.php:2495
 msgid "Horizontal Bar"
 msgstr ""
 
-#: includes/admin-pages.php:2383
-#: includes/admin-pages.php:2488
+#: includes/admin-pages.php:2391
+#: includes/admin-pages.php:2496
 #: includes/elementor/class-widget-filter.php:69
 #: includes/oxygen/class-element-filter.php:70
 #: blocks/post-filter/edit.js:35
 msgid "Sidebar"
 msgstr ""
 
-#: includes/admin-pages.php:2384
-#: includes/admin-pages.php:2489
+#: includes/admin-pages.php:2392
+#: includes/admin-pages.php:2497
 #: includes/elementor/class-widget-filter.php:70
 #: includes/oxygen/class-element-filter.php:71
 #: blocks/post-filter/edit.js:36
 msgid "Dropdown"
 msgstr ""
 
-#: includes/admin-pages.php:2385
-#: includes/admin-pages.php:2490
+#: includes/admin-pages.php:2393
+#: includes/admin-pages.php:2498
 msgid "Column View"
 msgstr ""
 
-#: includes/admin-pages.php:2391
+#: includes/admin-pages.php:2399
 msgid "Post List Layout"
 msgstr ""
 
-#: includes/admin-pages.php:2394
+#: includes/admin-pages.php:2402
 #: blocks/post-list/edit.js:34
 msgid "Cards (grid)"
 msgstr ""
 
-#: includes/admin-pages.php:2395
+#: includes/admin-pages.php:2403
 #: blocks/post-list/edit.js:35
 msgid "Rows (list)"
 msgstr ""
 
-#: includes/admin-pages.php:2396
-#: includes/admin-pages.php:2517
+#: includes/admin-pages.php:2404
+#: includes/admin-pages.php:2525
 #: includes/elementor/class-widget-list.php:70
 #: includes/oxygen/class-element-list.php:71
 #: blocks/post-list/edit.js:36
 msgid "Minimal"
 msgstr ""
 
-#: includes/admin-pages.php:2397
-#: includes/admin-pages.php:2518
-#: includes/admin-pages.php:2519
+#: includes/admin-pages.php:2405
+#: includes/admin-pages.php:2526
 #: blocks/post-list/edit.js:37
 msgid "Theme Default"
 msgstr ""
 
-#: includes/admin-pages.php:2402
+#: includes/admin-pages.php:2410
 msgid "Applies only to [jpkcom_postfilter_list] shortcode. \"Theme Default\" uses your theme's native content templates. Auto-injection always uses the theme's native loop."
 msgstr ""
 
-#: includes/admin-pages.php:2429
+#: includes/admin-pages.php:2437
 msgid "How shortcodes work — and where they work"
 msgstr ""
 
-#: includes/admin-pages.php:2431
+#: includes/admin-pages.php:2439
 msgid "The three shortcodes always connect to the WordPress archive of the configured post type. The filter bar generates URLs like"
 msgstr ""
 
-#: includes/admin-pages.php:2433
+#: includes/admin-pages.php:2441
 msgid "and after a filter click the browser navigates to that archive URL — regardless of which page the shortcode is placed on."
 msgstr ""
 
-#: includes/admin-pages.php:2435
+#: includes/admin-pages.php:2443
 msgid "Supported use cases:"
 msgstr ""
 
-#: includes/admin-pages.php:2437
+#: includes/admin-pages.php:2445
 msgid "Embed shortcodes inside an archive template via a page builder or the Gutenberg Full Site Editor (FSE). The page IS the archive, so archive URL = current URL."
 msgstr ""
 
 #. translators: 1: Settings → Reading, 2: example URL
-#: includes/admin-pages.php:2442
+#: includes/admin-pages.php:2450
 #, php-format
 msgid "For the built-in \"post\" post type: assign a WordPress page as the \"Posts Page\" under %1$s and place the shortcodes there. WordPress treats that page as the blog archive, so %2$s and the shortcode page are the same URL."
 msgstr ""
 
-#: includes/admin-pages.php:2443
+#: includes/admin-pages.php:2451
 msgid "Settings → Reading"
 msgstr ""
 
-#: includes/admin-pages.php:2448
+#: includes/admin-pages.php:2456
 msgid "Use the Auto-Inject feature (General → Auto-Inject Filter) instead of shortcodes. The plugin then adds the filter UI to archive pages automatically — no shortcode needed."
 msgstr ""
 
-#: includes/admin-pages.php:2450
+#: includes/admin-pages.php:2458
 msgid "What does NOT work:"
 msgstr ""
 
 #. translators: example URL
-#: includes/admin-pages.php:2456
+#: includes/admin-pages.php:2464
 #, php-format
 msgid "Placing the shortcodes on an arbitrary custom page (e.g. %s) whose URL has nothing to do with the post type archive. When a visitor clicks a filter button, the URL will change to the archive URL and the custom page is left behind."
 msgstr ""
 
-#: includes/admin-pages.php:2461
+#: includes/admin-pages.php:2469
 msgid "AJAX results and pagination also point to the archive URL, not to the custom page."
 msgstr ""
 
-#: includes/admin-pages.php:2464
+#: includes/admin-pages.php:2472
 msgid "This is an architectural limitation, not a bug. The plugin's SEO-friendly URL system is tied to WordPress archive URLs and rewrite rules, which require a fixed base URL per post type."
 msgstr ""
 
-#: includes/admin-pages.php:2469
+#: includes/admin-pages.php:2477
 msgid "Shortcode Builder"
 msgstr ""
 
-#: includes/admin-pages.php:2470
+#: includes/admin-pages.php:2478
 msgid "Configure options below. The preview updates automatically."
 msgstr ""
 
-#: includes/admin-pages.php:2474
+#: includes/admin-pages.php:2482
 #: includes/elementor/class-widget-filter.php:55
 #: includes/elementor/class-widget-list.php:55
 #: includes/elementor/class-widget-pagination.php:55
@@ -1422,252 +1427,252 @@ msgstr ""
 msgid "Post Type"
 msgstr ""
 
-#: includes/admin-pages.php:2498
+#: includes/admin-pages.php:2506
 msgid "group-slug-1, group-slug-2"
 msgstr ""
 
-#: includes/admin-pages.php:2499
+#: includes/admin-pages.php:2507
 msgid "Comma-separated group slugs to display. Leave empty to show all."
 msgstr ""
 
-#: includes/admin-pages.php:2503
+#: includes/admin-pages.php:2511
 #: blocks/post-filter/edit.js:48
 msgid "Show Reset Button"
 msgstr ""
 
-#: includes/admin-pages.php:2507
+#: includes/admin-pages.php:2515
 msgid "Display a \"Reset filters\" link"
 msgstr ""
 
-#: includes/admin-pages.php:2512
+#: includes/admin-pages.php:2520
 msgid "List Layout"
 msgstr ""
 
-#: includes/admin-pages.php:2515
+#: includes/admin-pages.php:2523
 #: includes/elementor/class-widget-list.php:68
 #: includes/oxygen/class-element-list.php:69
 msgid "Cards"
 msgstr ""
 
-#: includes/admin-pages.php:2516
+#: includes/admin-pages.php:2524
 #: includes/elementor/class-widget-list.php:69
 #: includes/oxygen/class-element-list.php:70
 msgid "Rows"
 msgstr ""
 
-#: includes/admin-pages.php:2524
+#: includes/admin-pages.php:2531
 #: includes/elementor/class-widget-list.php:77
 #: blocks/post-list/edit.js:42
 msgid "Posts per Page"
 msgstr ""
 
-#: includes/admin-pages.php:2527
+#: includes/admin-pages.php:2534
 msgid "-1 = all posts"
 msgstr ""
 
-#: includes/admin-pages.php:2531
+#: includes/admin-pages.php:2538
 #: includes/elementor/class-widget-list.php:88
 #: includes/oxygen/class-element-list.php:86
 #: blocks/post-list/edit.js:50
 msgid "Order By"
 msgstr ""
 
-#: includes/admin-pages.php:2534
+#: includes/admin-pages.php:2541
 #: includes/elementor/class-widget-list.php:92
 #: includes/oxygen/class-element-list.php:90
 #: blocks/post-list/edit.js:53
 msgid "Date"
 msgstr ""
 
-#: includes/admin-pages.php:2535
+#: includes/admin-pages.php:2542
 #: includes/elementor/class-widget-list.php:93
 #: includes/oxygen/class-element-list.php:91
 #: blocks/post-list/edit.js:54
 msgid "Title"
 msgstr ""
 
-#: includes/admin-pages.php:2536
+#: includes/admin-pages.php:2543
 #: includes/elementor/class-widget-list.php:94
 #: includes/oxygen/class-element-list.php:92
 #: blocks/post-list/edit.js:55
 msgid "Menu Order"
 msgstr ""
 
-#: includes/admin-pages.php:2539
+#: includes/admin-pages.php:2546
 #: includes/elementor/class-widget-list.php:106
 #: includes/oxygen/class-element-list.php:104
 #: blocks/post-list/edit.js:63
 msgid "Descending"
 msgstr ""
 
-#: includes/admin-pages.php:2540
+#: includes/admin-pages.php:2547
 #: includes/elementor/class-widget-list.php:107
 #: includes/oxygen/class-element-list.php:105
 #: blocks/post-list/edit.js:64
 msgid "Ascending"
 msgstr ""
 
-#: includes/admin-pages.php:2548
+#: includes/admin-pages.php:2555
 msgid "Generate Shortcodes"
 msgstr ""
 
-#: includes/admin-pages.php:2553
+#: includes/admin-pages.php:2560
 msgid "Generated Shortcodes"
 msgstr ""
 
-#: includes/admin-pages.php:2558
+#: includes/admin-pages.php:2565
 msgid "Copy to Clipboard"
 msgstr ""
 
-#: includes/admin-pages.php:2561
+#: includes/admin-pages.php:2568
 msgid "Copied!"
 msgstr ""
 
-#: includes/admin-pages.php:2570
+#: includes/admin-pages.php:2577
 msgid "Available Shortcodes"
 msgstr ""
 
-#: includes/admin-pages.php:2573
+#: includes/admin-pages.php:2580
 msgid "Displays the filter/facets bar."
 msgstr ""
 
-#: includes/admin-pages.php:2575
+#: includes/admin-pages.php:2582
 msgid "Target post type (default: post)"
 msgstr ""
 
-#: includes/admin-pages.php:2577
+#: includes/admin-pages.php:2584
 msgid "CSV of group slugs (empty = all)"
 msgstr ""
 
-#: includes/admin-pages.php:2579
-#: includes/admin-pages.php:2590
+#: includes/admin-pages.php:2586
+#: includes/admin-pages.php:2597
 msgid "Extra CSS classes"
 msgstr ""
 
-#: includes/admin-pages.php:2583
+#: includes/admin-pages.php:2590
 msgid "Displays the post list."
 msgstr ""
 
-#: includes/admin-pages.php:2585
+#: includes/admin-pages.php:2592
 msgid "Post type (default: post)"
 msgstr ""
 
-#: includes/admin-pages.php:2587
+#: includes/admin-pages.php:2594
 msgid "Number of posts (-1 = all)"
 msgstr ""
 
-#: includes/admin-pages.php:2594
+#: includes/admin-pages.php:2601
 msgid "Displays pagination for the filtered list."
 msgstr ""
 
-#: includes/admin-pages.php:2596
+#: includes/admin-pages.php:2603
 msgid "Example combination:"
 msgstr ""
 
-#: includes/admin-pages.php:2625
+#: includes/admin-pages.php:2632
 msgid "All caches cleared."
 msgstr ""
 
-#: includes/admin-pages.php:2630
+#: includes/admin-pages.php:2637
 msgid "Object cache cleared."
 msgstr ""
 
-#: includes/admin-pages.php:2635
+#: includes/admin-pages.php:2642
 msgid "Transient cache cleared."
 msgstr ""
 
-#: includes/admin-pages.php:2646
+#: includes/admin-pages.php:2653
 msgid "Cache settings saved."
 msgstr ""
 
-#: includes/admin-pages.php:2665
+#: includes/admin-pages.php:2672
 msgid "Cache Statistics"
 msgstr ""
 
-#: includes/admin-pages.php:2670
+#: includes/admin-pages.php:2677
 msgid "APCu Available"
 msgstr ""
 
-#: includes/admin-pages.php:2671
+#: includes/admin-pages.php:2678
 msgid "Yes"
 msgstr ""
 
-#: includes/admin-pages.php:2671
+#: includes/admin-pages.php:2678
 msgid "No"
 msgstr ""
 
-#: includes/admin-pages.php:2674
+#: includes/admin-pages.php:2681
 msgid "External Object Cache"
 msgstr ""
 
-#: includes/admin-pages.php:2675
+#: includes/admin-pages.php:2682
 msgid "Yes (Redis/Memcached/other)"
 msgstr ""
 
-#: includes/admin-pages.php:2675
+#: includes/admin-pages.php:2682
 msgid "No (WordPress default)"
 msgstr ""
 
-#: includes/admin-pages.php:2679
+#: includes/admin-pages.php:2686
 msgid "APCu Memory Used"
 msgstr ""
 
-#: includes/admin-pages.php:2687
+#: includes/admin-pages.php:2694
 msgid "Clear Caches"
 msgstr ""
 
-#: includes/admin-pages.php:2693
+#: includes/admin-pages.php:2700
 msgid "Clear All Caches"
 msgstr ""
 
-#: includes/admin-pages.php:2697
+#: includes/admin-pages.php:2704
 msgid "Clear Object Cache"
 msgstr ""
 
-#: includes/admin-pages.php:2701
+#: includes/admin-pages.php:2708
 msgid "Clear Transient Cache"
 msgstr ""
 
 #. translators: %d: number of imported settings groups
-#: includes/admin-pages.php:2800
+#: includes/admin-pages.php:2812
 #, php-format
 msgid "Successfully imported %d settings groups."
 msgstr ""
 
-#: includes/admin-pages.php:2806
+#: includes/admin-pages.php:2818
 msgid "Invalid JSON file. Import aborted."
 msgstr ""
 
-#: includes/admin-pages.php:2809
+#: includes/admin-pages.php:2821
 msgid "File upload failed."
 msgstr ""
 
-#: includes/admin-pages.php:2826
+#: includes/admin-pages.php:2838
 msgid "Export Settings"
 msgstr ""
 
-#: includes/admin-pages.php:2827
+#: includes/admin-pages.php:2839
 msgid "Download all plugin settings as a JSON file."
 msgstr ""
 
-#: includes/admin-pages.php:2832
+#: includes/admin-pages.php:2844
 msgid "Export Settings as JSON"
 msgstr ""
 
-#: includes/admin-pages.php:2836
-#: includes/admin-pages.php:2857
+#: includes/admin-pages.php:2848
+#: includes/admin-pages.php:2869
 msgid "Import Settings"
 msgstr ""
 
-#: includes/admin-pages.php:2837
+#: includes/admin-pages.php:2849
 msgid "Import settings from a previously exported JSON file. Existing settings will be overwritten."
 msgstr ""
 
-#: includes/admin-pages.php:2844
+#: includes/admin-pages.php:2856
 msgid "JSON File"
 msgstr ""
 
-#: includes/admin-pages.php:2853
+#: includes/admin-pages.php:2865
 msgid "Select a .json file exported from this plugin."
 msgstr ""
 
@@ -1986,6 +1991,72 @@ msgstr ""
 #: includes/htaccess-sync.php:1414
 #, php-format
 msgid "JPKCom Post Filter: the rules in %s belong to other settings, so the server rejects filter pages this site offers. The plugin cannot change the file. Make it writable and reload this page, or delete everything from \"# BEGIN JPKCom Post Filter\" to \"# END JPKCom Post Filter\" by hand."
+msgstr ""
+
+#. translators: %s: post type name
+#: includes/internal-types.php:402
+#, php-format
+msgid "This list is empty because the post type \"%s\" is internal. Allow it under \"Internal Post Types in Lists\" if everyone may read its published entries."
+msgstr ""
+
+#. translators: %s: post type name
+#: includes/internal-types.php:408
+#, php-format
+msgid "This list is empty because the post type \"%s\" is not registered."
+msgstr ""
+
+#. translators: %s: name of a filter hook
+#: includes/internal-types.php:414
+#, php-format
+msgid "This list is empty because code on this site does not allow its post type (filter %s)."
+msgstr ""
+
+#: includes/internal-types.php:420
+msgid "JPKCom Post Filter (only administrators see this):"
+msgstr ""
+
+#: includes/internal-types.php:422
+msgid "Open the settings"
+msgstr ""
+
+#: includes/internal-types.php:895
+msgid "This site has no internal post types that could be shown in a list."
+msgstr ""
+
+#: includes/internal-types.php:897
+msgid "Internal post types have no public pages, for example testimonials or team members. A list only shows them if they are ticked here."
+msgstr ""
+
+#: includes/internal-types.php:898
+msgid "Tick a type only if everyone may read all of its published entries: every author can place a list of it."
+msgstr ""
+
+#: includes/internal-types.php:925
+msgid "Widgets"
+msgstr ""
+
+#: includes/internal-types.php:959
+msgid "JPKCom Post Filter: lists on this site leave out an internal post type."
+msgstr ""
+
+#: includes/internal-types.php:960
+msgid "Since version 1.8.0 lists only show post types with public pages, and internal ones an administrator has allowed. Allow a type only if everyone may read all of its published entries: every author can place a list of it."
+msgstr ""
+
+#: includes/internal-types.php:973
+msgid "Found in:"
+msgstr ""
+
+#: includes/internal-types.php:977
+msgid "Caution: this does not look like content for visitors. The entries may be orders, messages or settings."
+msgstr ""
+
+#: includes/internal-types.php:981
+msgid "Allow this post type in lists"
+msgstr ""
+
+#: includes/internal-types.php:982
+msgid "Keep it closed and hide this notice"
 msgstr ""
 
 #: includes/oxygen/class-element-filter.php:78
@@ -3022,39 +3093,39 @@ msgstr ""
 msgid "Inside the site's host block in ferron.kdl, before the rewrite and fcgi_php, then restart Ferron. Cookie-less filter requests: per IP a burst of %1$d, then 1 per second (the plugin's %2$d per minute cannot be expressed), beyond that 429. A missing header is \"\" in Ferron 2 conditions, so is_equal \"{header:Cookie}\" \"\" matches exactly the requests without any cookie. Ferron 2 has no site-wide cap and no bucket of their own for search engines: they share the per-IP limit. The 429 is Ferron's default error page without Retry-After or Cache-Control; a 429 is not cached by default (RFC 9111). Behind a proxy or CDN the per-IP limit counts the proxy."
 msgstr ""
 
-#: includes/settings-migration.php:582
+#: includes/settings-migration.php:783
 msgid "JPKCom Post Filter: two different sets of settings were found on this site."
 msgstr ""
 
-#: includes/settings-migration.php:583
+#: includes/settings-migration.php:784
 msgid "Earlier versions kept a copy of the settings in a file and preferred it to the database. Here the two differed, usually because the database was imported or restored. The site keeps running with the settings from the file, as before; they are now stored in the database. Please decide which ones are right:"
 msgstr ""
 
-#: includes/settings-migration.php:587
+#: includes/settings-migration.php:788
 msgid "Setting"
 msgstr ""
 
-#: includes/settings-migration.php:588
+#: includes/settings-migration.php:789
 msgid "In use now"
 msgstr ""
 
-#: includes/settings-migration.php:589
+#: includes/settings-migration.php:790
 msgid "Was in the database"
 msgstr ""
 
-#: includes/settings-migration.php:608
+#: includes/settings-migration.php:809
 msgid "Keep the settings in use"
 msgstr ""
 
-#: includes/settings-migration.php:609
+#: includes/settings-migration.php:810
 msgid "Use the settings from the database"
 msgstr ""
 
-#: includes/settings-migration.php:676
+#: includes/settings-migration.php:877
 msgid "The settings could not be switched. Please try again."
 msgstr ""
 
-#: includes/shortcodes.php:306
+#: includes/shortcodes.php:307
 #: templates/partials/pagination/pagination.php:47
 msgid "Page navigation"
 msgstr ""
@@ -3104,13 +3175,13 @@ msgstr ""
 
 #: templates/partials/filter/filter-bar.php:66
 #: templates/partials/filter/filter-columns.php:76
-#: templates/partials/filter/filter-dropdown.php:97
+#: templates/partials/filter/filter-dropdown.php:100
 #: templates/partials/filter/filter-sidebar.php:68
 msgid "Reset filters"
 msgstr ""
 
 #. translators: %d: number of active filters
-#: templates/partials/filter/filter-dropdown.php:54
+#: templates/partials/filter/filter-dropdown.php:57
 #, php-format
 msgid "%d active filter"
 msgid_plural "%d active filters"
