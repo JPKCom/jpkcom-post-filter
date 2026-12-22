@@ -42,7 +42,7 @@ Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and shortcod
 - **Show More button** — Collapse long filter lists behind a configurable threshold
 - **Four color schemes** — Default, Dark, Contrast, Monochrome (all overridable)
 - **Three stylesheet modes** — Full plugin CSS, CSS variables only, or fully disabled
-- **Four-layer caching** — Object cache, transients, APCu, and PHP file cache for settings
+- **Three-layer caching** — Object cache, transients and APCu
 - **Server rules** — Generated nginx, Apache, Caddy, Ferron and OpenLiteSpeed rules that reject impossible filter URLs before PHP runs and rate-limit anonymous filter floods; optional managed `.htaccess` block on Apache
 - **Full accessibility** — a status line that announces the number of posts, `aria-pressed` on toggle buttons and `aria-current` on active links, screen-reader-only counts
 - **Multi-language** — Ships with EN, de\_DE, and de\_DE\_formal translations
@@ -56,7 +56,8 @@ Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and shortcod
 2. Activate the plugin via **Plugins → Installed Plugins**.
 3. Go to **Post Filter → General** and select the post types to filter.
 4. Go to **Post Filter → Filter Groups** and add the taxonomies you want as filter dimensions.
-5. Go to **Settings → Permalinks** and click **Save Changes** to flush rewrite rules.
+
+The rewrite rules are updated automatically.
 
 ---
 
@@ -91,7 +92,9 @@ Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and shortcod
 
 The existing caps can be pinned too: `JPKCOM_POSTFILTER_MAX_FILTERS_PER_GROUP`, `JPKCOM_POSTFILTER_MAX_FILTER_COMBOS`.
 
-After changing the URL endpoint go to **Settings → Permalinks** and click Save, or use the **Flush Rewrite Rules** button on the General page.
+The plugin rebuilds the rewrite rules by itself (since 1.8.0) when *General* or *Filter Groups* change - in the forms, by import or `wp option update` -, when the posts page changes or gets another address, and on the next admin page after code gave a post type archive another slug. After a change directly in the database, open any admin page once. The **Flush Rewrite Rules** button on the General page is there in case filter pages still answer with a 404.
+
+Post types and taxonomies of a plugin that is switched off for a while stay in the settings; the forms mark them as *not registered at the moment*.
 
 ### Filter Groups
 
@@ -117,13 +120,14 @@ Configure groups at **Post Filter → Filter Groups**. Each group has:
 | Field | Description |
 |-------|-------------|
 | Taxonomy Slug | Unique identifier, lowercase letters and hyphens |
+| Plural Label | Used where WordPress shows the plural, e.g. in the admin menu; empty = the label (since 1.8.0) |
 | Rewrite Slug | URL prefix for term archive pages |
 | Hierarchical | Category-like (parent/child) or tag-like (flat) |
 | Public | Enable frontend term archive pages |
 | Admin Column | Show taxonomy as column in post list table |
 | REST API | Expose in REST API (required for Gutenberg) |
 
-> **Warning:** Removing a filter group that registered a custom taxonomy will unregister that taxonomy and all term assignments on posts will be permanently lost.
+> **Note:** Removing a filter group that registered a custom taxonomy unregisters that taxonomy: its archive pages stop working and its terms can no longer be edited. The terms and their assignments to posts stay in the database and come back with a custom taxonomy of the same slug.
 
 ### Layout & Design
 
@@ -165,13 +169,32 @@ Enable or disable individual cache layers, set the transient TTL, and clear cach
 |-------|-------------|
 | Object Cache | `wp_cache_*` for query results; invalidated on `save_post` / `deleted_post` |
 | Transient Cache | `get/set_transient` for taxonomy term lists; invalidated on term changes |
-| Settings File Cache | PHP `include` cache in `.ht.jpkcom-post-filter-settings/`; fastest for settings reads |
+
+The settings are read from the database (one autoloaded option per page of the menu). Up to 1.7.3 a file in `wp-content/.ht.jpkcom-post-filter-settings/` was read first; see *Moving a site*.
 
 Cache TTL applies to transients. Object cache respects the TTL of the active object cache backend.
 
 ### Import / Export
 
 All plugin settings (general, layout, cache, filter\_groups) can be exported as a JSON file and re-imported at **Post Filter → Import / Export**. Useful for migrating settings between environments.
+
+### Moving a site
+
+*Since 1.8.0* a database import, search-replace or restored backup takes effect at once: the database is the only place for the settings.
+
+**When updating from 1.7.3 or older,** the old settings files are removed a few minutes after the update. If file and database differ - usually because the database was imported once without the plugin noticing -, the site keeps running with the values of the file, exactly as before; they are written into the database, and a notice in wp-admin lists the differences and lets you choose the other state. Nobody has to decide immediately. One case is not asked: if only the host in URLs differs and the database names the current site, the database is right.
+
+**Managed `.htaccess` block:** if the database and the `.htaccess` come from different sites, the next admin page puts the block right: a block the database does not know is removed unless it matches the settings; if the database says the block is managed, the plugin writes the one that matches. Until then the server can reject filter pages that the new settings allow, so open wp-admin once after a transfer. If the plugin may not or cannot change the file and the block rejects pages the site offers, a notice says what to do. A copy of the site in a subdirectory (`/staging/`) uses its own `.htaccess`, never the one of the site above it.
+
+### Uninstalling
+
+Deactivating removes the filter routes and the managed `.htaccess` block. Deleting the plugin removes the old settings files, the cached term lists and options that only hold a state. **The settings and the terms of custom taxonomies stay,** so installing the plugin again continues where you left off. To remove the settings too:
+
+```bash
+wp option delete jpkcom_postfilter_general jpkcom_postfilter_filter_groups jpkcom_postfilter_layout \
+  jpkcom_postfilter_cache jpkcom_postfilter_server_rules jpkcom_postfilter_rewrite_version \
+  jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict
+```
 
 ### Server Rules
 
@@ -189,9 +212,9 @@ Each tab contains, as far as the server allows:
 
 **The rules never reject a URL the plugin serves with the current settings.** Rules pasted into a server configuration do not change by themselves, so follow the order on the page: when *tightening* the settings, change the plugin first, purge the page cache, then update the server; when *loosening*, update the server first, then the plugin. After every save that loosens the filter URL settings the plugin reminds you to update deployed server rules.
 
-**Managed `.htaccess` (Apache only).** On Apache, single site, with a writable `.htaccess` and without `DISALLOW_FILE_MODS`, *Set up* lets the plugin write its block itself - directly before WordPress's own block, between `# BEGIN JPKCom Post Filter` and `# END JPKCom Post Filter` - and keep it in step with the settings from then on - every save in wp-admin and the import. A loosening `wp option update` under WP-CLI loosens the block before the change is stored; tightening through WP-CLI, `wp-config.php` constants or code filters follows on the next admin page load (until then the block is only looser than the plugin, never stricter). A save that would loosen the settings is refused while the block cannot be updated - the error names the reason and what to do -, so the block is never stricter than the plugin; a second save while another one is still updating the block is refused the same way. Deleting the *General* or *Filter Groups* option (`wp option delete`, or a plugin calling `delete_option()`) loosens the block first and is refused, with an error, when it cannot; deleting the row directly in the database bypasses this. *Remove*, or deactivating the plugin, deletes the block. The plugin never writes the file without that click and never touches a block you pasted yourself (those carry `(manual)` markers). Not available on LiteSpeed/OpenLiteSpeed or multisite.
+**Managed `.htaccess` (Apache only).** On Apache, single site, with a writable `.htaccess` and without `DISALLOW_FILE_MODS`, *Set up* lets the plugin write its block itself - directly before WordPress's own block, between `# BEGIN JPKCom Post Filter` and `# END JPKCom Post Filter` - and keep it in step with the settings from then on - every save in wp-admin and the import. A loosening `wp option update` under WP-CLI loosens the block before the change is stored; tightening through WP-CLI, `wp-config.php` constants or code filters follows on the next admin page load (until then the block is only looser than the plugin, never stricter). A save that would loosen the settings is refused while the block cannot be updated - the error names the reason and what to do -, so the block is never stricter than the plugin; a second save while another one is still updating the block is refused the same way. Deleting the *General* or *Filter Groups* option (`wp option delete`, or a plugin calling `delete_option()`) loosens the block first and is refused, with an error, when it cannot; deleting the row directly in the database bypasses this. *Remove*, or deactivating the plugin, deletes the block. The plugin never writes the file without that click (made on this site or, after a transfer, on the site the database comes from) and never touches a block you pasted yourself (those carry `(manual)` markers). Not available on LiteSpeed/OpenLiteSpeed or multisite.
 
-**`DISALLOW_FILE_MODS` and multisite stop setting up and tightening, not loosening.** If the block was set up before `DISALLOW_FILE_MODS` was set (or before the site became part of a network) and the file is still writable, the plugin keeps writing it in five cases: a save that loosens the settings writes the looser block first, so does deleting the *General* or *Filter Groups* option, *Remove* deletes the block, so does deactivation, and after a version change under WP-CLI (when `wp` is the first to load the new version) the block is rewritten without reject rules the new version no longer writes - only when the new block provably drops whole rules and adds none. Each of them only lets more filter URLs through to PHP. Skipping them would leave the server rejecting URLs the plugin now serves, or - since a loosening save is refused while the block cannot follow - block every loosening save for as long as the constant is set. *Set up*, tightening and the update on admin page loads stop. To keep the plugin out of the file entirely, click *Remove*; it works with the constant set.
+**`DISALLOW_FILE_MODS` and multisite stop setting up and tightening, not loosening.** If the block was set up before `DISALLOW_FILE_MODS` was set (or before the site became part of a network) and the file is still writable, the plugin keeps writing it in five cases: a save that loosens the settings writes the looser block first, so does deleting the *General* or *Filter Groups* option, *Remove* deletes the block, so does deactivation, and after a version change under WP-CLI (when `wp` is the first to load the new version) the block is rewritten without reject rules the new version no longer writes - only when the new block provably drops whole rules and adds none. Each of them only lets more filter URLs through to PHP. The same goes for a block that rejects pages the plugin serves, for example after a transfer: the next admin page loosens or removes it (since 1.8.0). Skipping them would leave the server rejecting URLs the plugin now serves, or - since a loosening save is refused while the block cannot follow - block every loosening save for as long as the constant is set. *Set up*, tightening and the update on admin page loads stop. To keep the plugin out of the file entirely, click *Remove*; it works with the constant set.
 
 **Check now** sends a few requests to your own site without cookies and shows whether robots.txt reaches WordPress, whether the server rule is deployed and current, and - as a red alarm - whether it is stricter than the plugin. The rate limit is not tested, because that would use up the budget all cookie-less visitors share. If the site cannot reach itself (HTTP authentication, firewall, maintenance mode) the result says "could not be checked", never "missing".
 
@@ -543,7 +566,7 @@ See `CLAUDE.md` in the plugin root for the full developer reference including ar
 | `JPKCOM_POSTFILTER_BASENAME` | `plugin_basename(__FILE__)` | Plugin basename |
 | `JPKCOM_POSTFILTER_PLUGIN_PATH` | `plugin_dir_path(__FILE__)` | Absolute plugin path |
 | `JPKCOM_POSTFILTER_PLUGIN_URL` | `plugin_dir_url(__FILE__)` | Plugin URL |
-| `JPKCOM_POSTFILTER_SETTINGS_DIR` | `WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings'` | Settings file cache location (must stay inside `wp-content`) |
+| `JPKCOM_POSTFILTER_SETTINGS_DIR` | `WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings'` | Where 1.7.3 and older kept the settings files (inside `wp-content`). Only used to take them over and remove them; can be deleted from `wp-config.php` afterwards |
 | `JPKCOM_POSTFILTER_CACHE_ENABLED` | `true` | Master cache toggle |
 | `JPKCOM_POSTFILTER_DEBUG` | `WP_DEBUG` | Enables debug mode and debug templates |
 | `JPKCOM_POSTFILTER_URL_ENDPOINT` | `'filter'` | URL path segment |
@@ -599,7 +622,7 @@ The `data-jpkpf-pagination` attribute on standalone pagination elements (blocks/
 jpkcom_postfilter_settings_get( 'general', 'url_endpoint', 'filter' )
 jpkcom_postfilter_settings_get_group( 'layout' )
 jpkcom_postfilter_settings_save( 'general', $data )
-jpkcom_postfilter_settings_delete_cache( '*' )  // flush all
+jpkcom_postfilter_settings_delete_cache( '*' )  // read the settings from the database again
 
 // Cache
 jpkcom_postfilter_cache_get( $key, $found )
@@ -666,7 +689,7 @@ No. Page builder support is optional. Elementor widgets are only loaded when Ele
 Go to **Post Filter → Cache** and click one of the Clear Cache buttons. Caches are also invalidated automatically when posts or terms are saved or deleted.
 
 **How do I change the URL segment from "filter" to something else?**
-Change the **URL Endpoint** in **Post Filter → General**, then click **Flush Rewrite Rules** (or visit **Settings → Permalinks** and save).
+Change the **URL Endpoint** in **Post Filter → General**, and save. The rewrite rules follow automatically; old filter URLs answer with a 404.
 
 **How do I disable the plugin's CSS entirely?**
 Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → Advanced**. You are then fully responsible for all styling.
@@ -674,6 +697,18 @@ Set **Stylesheet Mode** to "Disabled" in **Post Filter → Layout & Design → A
 ---
 
 ## Changelog
+
+### 1.8.0 (unreleased)
+* **Changed: the database is the only place for the settings.** Until 1.7.3 a file per settings page was read before the database, so after a database import, search-replace or a restored backup the site kept its old settings, showed them in the forms and wrote them back with the next save. On sites where file and database already differ nothing changes by itself: they keep the values they run with, and an admin notice offers the other state. The *Settings File Cache* option and its button are gone, the old files are removed. See *Moving a site*
+* **Fixed (managed `.htaccess` block after a transfer):** a block left by another database stayed in the file and rejected filter pages the site offers; it is now removed or updated on the next admin page. A copy of the site in a subdirectory changed the `.htaccess` of the live site above it; it now keeps to its own
+* **Fixed: 404 on filter pages after saving the settings.** Changing the URL endpoint, the post types or a taxonomy slug needed a manual visit to *Settings → Permalinks*. The rewrite rules are now rebuilt automatically, also when the posts page changes or is renamed. With WPML or Polylang the filter routes cover the posts page of every language, not only the one that was active when the rules were built
+* **Fixed: saving a settings page changed things nobody touched.** Post types and taxonomies whose plugin was switched off at that moment were dropped or replaced by the first taxonomy in the list; they now stay and are marked *not registered at the moment*. The *Layout & Design* page stored "Inherit" for four font weights with every save; they now have a *Default (…)* entry. **If your buttons or labels are thinner than they used to be, set the font weights to *Default* once:** a stored "Inherit" cannot be told from a chosen one
+* **Fixed (Custom CSS):** everything from a `<` on was cut off, for example in `@media (width <= 600px)`. What was cut by an earlier save has to be entered again
+* **Fixed (Cache page):** *Clear Transient Cache* and *Clear All Caches* had no effect on the cached term lists with a persistent object cache (Redis, Memcached)
+* **Fixed (custom taxonomies):** the plugin appended an "s" to the label to form the plural ("Themas"). There is an optional *Plural Label* now; without it the label itself is used. The texts around it ("All …", "Edit …") are translatable. The *Admin Column* and *REST API* rows of a new group appear as soon as *Custom Taxonomy* is ticked
+* **Fixed (wrong warning):** removing a filter group with a custom taxonomy does not delete terms or assignments; the warning said they were lost for good
+* **Accessibility (Layout & Design):** every field has a label for screen readers and can be focused by clicking it, the color reset buttons say which color they reset, and the color picker also opens for colors that are still at their default
+* **Added:** uninstalling removes files, cached lists and state options, and keeps the settings and terms. See *Uninstalling*
 
 ### 1.7.3
 * Fixed: after activating the plugin every filter URL answered 404 until the permalinks were saved by hand: the activation flushed the rewrite rules before the filter routes were registered (measured on WordPress 7.2-RC6: 6 filter rules before `wp plugin activate`, 0 after; not new in 7.2). The rules are now rebuilt once on the next request, when the filter routes and the filter groups' taxonomies are registered. The deactivation now removes the plugin's own routes and taxonomies before flushing, so they no longer stay in the database. Requests that arrive in parallel right after the activation get the new rules too: they each rebuild them until the first request has written them, and a WordPress quirk that left such a request on the old rules (its option cache is not refreshed when another request has just written the same rules) is handled. Measured: 31 of 40 parallel first requests answered 404 without this, 0 of 40 with it
