@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T12:16:49+00:00\n"
+"POT-Creation-Date: 2026-12-22T12:30:35+00:00\n"
 "Project-Id-Version: JPKCom Post Filter 1.7.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/jpkcom-post-filter\n"
 "X-Domain: jpkcom-post-filter\n"
@@ -225,7 +225,7 @@ msgid "General Settings"
 msgstr ""
 
 #: includes/admin-pages.php:50
-#: includes/settings-migration.php:776
+#: includes/settings-migration.php:782
 msgid "General"
 msgstr ""
 
@@ -233,14 +233,14 @@ msgstr ""
 #: includes/admin-pages.php:60
 #: includes/admin-pages.php:2503
 #: includes/elementor/class-widget-filter.php:77
-#: includes/settings-migration.php:777
+#: includes/settings-migration.php:783
 #: blocks/post-filter/edit.js:42
 msgid "Filter Groups"
 msgstr ""
 
 #: includes/admin-pages.php:69
 #: includes/admin-pages.php:70
-#: includes/settings-migration.php:778
+#: includes/settings-migration.php:784
 msgid "Layout & Design"
 msgstr ""
 
@@ -257,7 +257,7 @@ msgid "Cache & Performance"
 msgstr ""
 
 #: includes/admin-pages.php:90
-#: includes/settings-migration.php:779
+#: includes/settings-migration.php:785
 msgid "Cache"
 msgstr ""
 
@@ -267,10 +267,10 @@ msgid "Import / Export"
 msgstr ""
 
 #: includes/admin-pages.php:125
-#: includes/internal-types.php:1004
+#: includes/internal-types.php:1006
 #: includes/server-rules-admin.php:1314
 #: includes/server-rules-admin.php:1335
-#: includes/settings-migration.php:868
+#: includes/settings-migration.php:874
 msgid "Sorry, you are not allowed to do this."
 msgstr ""
 
@@ -1676,11 +1676,11 @@ msgstr ""
 msgid "Select a .json file exported from this plugin."
 msgstr ""
 
-#: includes/assets-enqueue.php:181
+#: includes/assets-enqueue.php:183
 msgid "Loading…"
 msgstr ""
 
-#: includes/assets-enqueue.php:182
+#: includes/assets-enqueue.php:184
 #: includes/filter-injection.php:629
 #: includes/filter-injection.php:631
 #: includes/helpers.php:315
@@ -1695,62 +1695,62 @@ msgstr ""
 msgid "No posts found."
 msgstr ""
 
-#: includes/assets-enqueue.php:183
+#: includes/assets-enqueue.php:185
 msgid "Filter active"
 msgstr ""
 
-#: includes/assets-enqueue.php:184
+#: includes/assets-enqueue.php:186
 msgid "Reset all filters"
 msgstr ""
 
-#: includes/assets-enqueue.php:185
+#: includes/assets-enqueue.php:187
 #: includes/blocks.php:392
 msgid "…"
 msgstr ""
 
-#: includes/assets-enqueue.php:186
-msgid "«"
-msgstr ""
-
-#. translators: %s: filter group label. Read by screen readers.
 #: includes/assets-enqueue.php:188
-#, php-format
-msgid "Show more: %s"
+msgid "«"
 msgstr ""
 
 #. translators: %s: filter group label. Read by screen readers.
 #: includes/assets-enqueue.php:190
 #, php-format
-msgid "Show fewer: %s"
+msgid "Show more: %s"
 msgstr ""
 
-#. translators: %s: term name. Read by screen readers.
+#. translators: %s: filter group label. Read by screen readers.
 #: includes/assets-enqueue.php:192
 #, php-format
-msgid "Add %s to the selection"
+msgid "Show fewer: %s"
 msgstr ""
 
 #. translators: %s: term name. Read by screen readers.
 #: includes/assets-enqueue.php:194
 #, php-format
+msgid "Add %s to the selection"
+msgstr ""
+
+#. translators: %s: term name. Read by screen readers.
+#: includes/assets-enqueue.php:196
+#, php-format
 msgid "Remove %s from the selection"
 msgstr ""
 
-#: includes/assets-enqueue.php:195
+#: includes/assets-enqueue.php:197
 msgid "The filter could not be applied. Please try again."
 msgstr ""
 
-#: includes/assets-enqueue.php:196
+#: includes/assets-enqueue.php:198
 #: includes/crawl-guard.php:260
 #: includes/server-rules-render.php:468
 msgid "This filter combination is not available."
 msgstr ""
 
-#: includes/assets-enqueue.php:295
+#: includes/assets-enqueue.php:297
 msgid "Copied."
 msgstr ""
 
-#: includes/assets-enqueue.php:296
+#: includes/assets-enqueue.php:298
 msgid "Copying failed - the text is selected, copy it with Ctrl+C."
 msgstr ""
 
@@ -1899,96 +1899,96 @@ msgid_plural "%s posts found"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/htaccess-sync.php:616
+#: includes/htaccess-sync.php:621
 msgid "Settings not saved: another save of the JPKCom Post Filter settings is updating the .htaccess rules at this moment, and two saves at once could leave the rules stricter than the plugin. Wait a few seconds, then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:619
+#: includes/htaccess-sync.php:624
 msgid "Settings not saved: the database answered with an error when the plugin tried to reserve the .htaccess rules for this save, so it could not rule out a second save at the same time. Check the database (the options table), then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:623
+#: includes/htaccess-sync.php:628
 msgid "writing the file failed, and its previous content could not be put back"
 msgstr ""
 
-#: includes/htaccess-sync.php:624
+#: includes/htaccess-sync.php:629
 msgid "the file is not writable"
 msgstr ""
 
-#: includes/htaccess-sync.php:625
+#: includes/htaccess-sync.php:630
 msgid "the file is not readable"
 msgstr ""
 
-#: includes/htaccess-sync.php:626
+#: includes/htaccess-sync.php:631
 msgid "the file does not exist"
 msgstr ""
 
-#: includes/htaccess-sync.php:627
+#: includes/htaccess-sync.php:632
 msgid "it also contains a manually inserted block"
 msgstr ""
 
-#: includes/htaccess-sync.php:628
+#: includes/htaccess-sync.php:633
 msgid "DISALLOW_FILE_MODS is set"
 msgstr ""
 
-#: includes/htaccess-sync.php:629
+#: includes/htaccess-sync.php:634
 msgid "this is a multisite network"
 msgstr ""
 
-#: includes/htaccess-sync.php:630
+#: includes/htaccess-sync.php:635
 msgid "the server is LiteSpeed"
 msgstr ""
 
-#: includes/htaccess-sync.php:631
+#: includes/htaccess-sync.php:636
 msgid "the server does not report itself as Apache"
 msgstr ""
 
-#: includes/htaccess-sync.php:632
+#: includes/htaccess-sync.php:637
 msgid "its JPKCom Post Filter markers do not pair up"
 msgstr ""
 
-#: includes/htaccess-sync.php:634
+#: includes/htaccess-sync.php:639
 msgid "writing the file failed"
 msgstr ""
 
-#: includes/htaccess-sync.php:638
+#: includes/htaccess-sync.php:643
 msgid "The .htaccess may be incomplete: check it now and repair it by hand, or restore it from a backup - while Apache cannot parse it, it answers every request with an error. Then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:639
+#: includes/htaccess-sync.php:644
 msgid "Fix the file by hand: every # BEGIN JPKCom Post Filter line needs its own # END JPKCom Post Filter line, and WordPress's block (# BEGIN WordPress to # END WordPress) must stay outside it. Or delete the JPKCom Post Filter lines. Then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:640
+#: includes/htaccess-sync.php:645
 msgid "Delete one of the two blocks - the one inserted by hand (# BEGIN JPKCom Post Filter (manual)) or the managed one - then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:641
+#: includes/htaccess-sync.php:646
 msgid "Make the .htaccess readable and writable for the web server user, or remove the JPKCom Post Filter block from it, then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:642
+#: includes/htaccess-sync.php:647
 msgid "Make the .htaccess writable, or remove the JPKCom Post Filter block from it, then save again."
 msgstr ""
 
-#: includes/htaccess-sync.php:643
+#: includes/htaccess-sync.php:648
 msgid "Check the .htaccess (permissions, free disk space), or remove the JPKCom Post Filter block from it, then save again."
 msgstr ""
 
 #. translators: %s: why the .htaccess could not be changed, e.g. "the file is not writable"
-#: includes/htaccess-sync.php:648
+#: includes/htaccess-sync.php:653
 #, php-format
 msgid "Settings not saved: the JPKCom Post Filter rules in .htaccess could not be updated to match the new settings (%s), and with the old rules the server could reject filter pages the plugin serves."
 msgstr ""
 
 #. translators: 1: option name, e.g. jpkcom_postfilter_general; 2: reason code, e.g. not-writable
-#: includes/htaccess-sync.php:1287
+#: includes/htaccess-sync.php:1292
 #, php-format
 msgid "The option %1$s was not deleted: the JPKCom Post Filter rules in .htaccess could not first be loosened to the values the plugin would fall back to (reason: %2$s). Without that, the server would reject filter pages the plugin serves. Fix the cause, then delete the option again."
 msgstr ""
 
 #. translators: %s: path of the .htaccess file
-#: includes/htaccess-sync.php:1414
+#: includes/htaccess-sync.php:1419
 #, php-format
 msgid "JPKCom Post Filter: the rules in %s belong to other settings, so the server rejects filter pages this site offers. The plugin cannot change the file. Make it writable and reload this page, or delete everything from \"# BEGIN JPKCom Post Filter\" to \"# END JPKCom Post Filter\" by hand."
 msgstr ""
@@ -2035,27 +2035,27 @@ msgstr ""
 msgid "Widgets"
 msgstr ""
 
-#: includes/internal-types.php:959
+#: includes/internal-types.php:961
 msgid "JPKCom Post Filter: lists on this site leave out an internal post type."
 msgstr ""
 
-#: includes/internal-types.php:960
+#: includes/internal-types.php:962
 msgid "Since version 1.8.0 lists only show post types with public pages, and internal ones an administrator has allowed. Allow a type only if everyone may read all of its published entries: every author can place a list of it."
 msgstr ""
 
-#: includes/internal-types.php:973
+#: includes/internal-types.php:975
 msgid "Found in:"
 msgstr ""
 
-#: includes/internal-types.php:977
+#: includes/internal-types.php:979
 msgid "Caution: this does not look like content for visitors. The entries may be orders, messages or settings."
 msgstr ""
 
-#: includes/internal-types.php:981
+#: includes/internal-types.php:983
 msgid "Allow this post type in lists"
 msgstr ""
 
-#: includes/internal-types.php:982
+#: includes/internal-types.php:984
 msgid "Keep it closed and hide this notice"
 msgstr ""
 
@@ -3093,39 +3093,39 @@ msgstr ""
 msgid "Inside the site's host block in ferron.kdl, before the rewrite and fcgi_php, then restart Ferron. Cookie-less filter requests: per IP a burst of %1$d, then 1 per second (the plugin's %2$d per minute cannot be expressed), beyond that 429. A missing header is \"\" in Ferron 2 conditions, so is_equal \"{header:Cookie}\" \"\" matches exactly the requests without any cookie. Ferron 2 has no site-wide cap and no bucket of their own for search engines: they share the per-IP limit. The 429 is Ferron's default error page without Retry-After or Cache-Control; a 429 is not cached by default (RFC 9111). Behind a proxy or CDN the per-IP limit counts the proxy."
 msgstr ""
 
-#: includes/settings-migration.php:783
+#: includes/settings-migration.php:789
 msgid "JPKCom Post Filter: two different sets of settings were found on this site."
 msgstr ""
 
-#: includes/settings-migration.php:784
+#: includes/settings-migration.php:790
 msgid "Earlier versions kept a copy of the settings in a file and preferred it to the database. Here the two differed, usually because the database was imported or restored. The site keeps running with the settings from the file, as before; they are now stored in the database. Please decide which ones are right:"
 msgstr ""
 
-#: includes/settings-migration.php:788
+#: includes/settings-migration.php:794
 msgid "Setting"
 msgstr ""
 
-#: includes/settings-migration.php:789
+#: includes/settings-migration.php:795
 msgid "In use now"
 msgstr ""
 
-#: includes/settings-migration.php:790
+#: includes/settings-migration.php:796
 msgid "Was in the database"
 msgstr ""
 
-#: includes/settings-migration.php:809
+#: includes/settings-migration.php:815
 msgid "Keep the settings in use"
 msgstr ""
 
-#: includes/settings-migration.php:810
+#: includes/settings-migration.php:816
 msgid "Use the settings from the database"
 msgstr ""
 
-#: includes/settings-migration.php:877
+#: includes/settings-migration.php:883
 msgid "The settings could not be switched. Please try again."
 msgstr ""
 
-#: includes/shortcodes.php:307
+#: includes/shortcodes.php:309
 #: templates/partials/pagination/pagination.php:47
 msgid "Page navigation"
 msgstr ""
