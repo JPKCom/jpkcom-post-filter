@@ -115,6 +115,21 @@
         return /^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/.test( val.trim() );
     }
 
+    /**
+     * Value for the swatch: input[type=color] only takes #rrggbb. Without a
+     * hex color in the text field it shows the default, or white when that is
+     * none either (transparent, currentColor). It is never disabled: a color
+     * can always be picked.
+     *
+     * @param {string} val
+     * @param {string} defaultVal
+     * @returns {string}
+     */
+    function swatchColor( val, defaultVal ) {
+        const hex = isValidHex( val ) ? val.trim() : ( isValidHex( defaultVal ) ? defaultVal.trim() : '#ffffff' );
+        return hex.length === 4 ? hex.replace( /[0-9a-fA-F]/g, '$&$&' ) : hex;
+    }
+
     /** @param {HTMLElement} field */
     function initColorField( field ) {
         const swatch = field.querySelector( '.jpkpf-color-swatch' );
@@ -125,46 +140,23 @@
 
         const defaultVal = text.getAttribute( 'placeholder' ) || '';
 
-        // Sync text → swatch on text input
-        text.addEventListener( 'input', function () {
-            const val = text.value.trim();
-            if ( isValidHex( val ) ) {
-                swatch.value    = val;
-                swatch.disabled = false;
-            } else {
-                swatch.disabled = true;
-            }
-        } );
+        function syncSwatch() {
+            swatch.value = swatchColor( text.value, defaultVal );
+        }
 
-        // Sync swatch → text on color pick
+        text.addEventListener( 'input', syncSwatch );
+        syncSwatch();
+
+        // Only a picked color goes into the text field: an empty field means
+        // "not set" and must stay empty.
         swatch.addEventListener( 'input', function () {
             text.value = swatch.value;
         } );
 
-        // Initialize swatch from text value
-        const initVal = text.value.trim();
-        if ( isValidHex( initVal ) ) {
-            swatch.value    = initVal;
-            swatch.disabled = false;
-        } else {
-            swatch.disabled = true;
-            // Show placeholder default in swatch if it's a valid hex
-            if ( isValidHex( defaultVal ) ) {
-                swatch.value = defaultVal;
-            }
-        }
-
-        // Reset button
         if ( reset ) {
             reset.addEventListener( 'click', function () {
                 text.value = '';
-                if ( isValidHex( defaultVal ) ) {
-                    swatch.value    = defaultVal;
-                    swatch.disabled = false;
-                } else {
-                    swatch.disabled = true;
-                }
-                text.dispatchEvent( new Event( 'input' ) );
+                syncSwatch();
             } );
         }
     }
@@ -194,17 +186,10 @@
                     resetBtn.click();
                 } );
 
-                // 2. Reset remaining css_vars inputs (text, number, select) outside color fields
+                // 2. Reset remaining css_vars inputs (text, number, select) outside color fields: empty = default
                 panel.querySelectorAll( '[name*="css_vars"]' ).forEach( function ( el ) {
                     if ( el.closest( '.jpkpf-color-field' ) ) { return; }
-                    if ( el.tagName === 'SELECT' ) {
-                        var def = el.dataset.default;
-                        if ( def !== undefined && def !== '' ) {
-                            el.value = def;
-                        }
-                    } else {
-                        el.value = '';
-                    }
+                    el.value = '';
                 } );
             } );
         } );

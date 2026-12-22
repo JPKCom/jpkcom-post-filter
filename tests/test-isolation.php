@@ -1,6 +1,7 @@
 <?php
 /**
- * Regression tests for three cross-context leaks fixed in 1.5.0
+ * Regression tests for three cross-context leaks fixed in 1.5.0, and for
+ * clearing the cached term lists with a persistent object cache (1.8.0)
  *
  * All three predate 1.5.0 and became more visible with it:
  *
@@ -213,6 +214,67 @@ if ( ! ( function_exists( 'apcu_enabled' ) && apcu_enabled() ) ) {
 	$got = jpkcom_postfilter_cache_get( 'query_same', $found );
 	chk( 'flushing site 3 leaves site 2\'s entries alone', $got === 'posts of site 2', var_export( $got, true ) );
 }
+
+// ---------------------------------------------------------------------------
+echo "\n4. Post Filter > Cache: the buttons clear the term lists wherever they are\n";
+
+// With a persistent object cache transients are not in the options table, so
+// the DELETE the buttons ran until 1.7.3 found nothing to delete.
+class Rendering_Starts extends Exception {}
+function __( $s, $d = '' ) { return $s; }
+function current_user_can( $c ) { return true; }
+function check_admin_referer( $a ) { return 1; }
+function add_settings_error( ...$a ) {}
+function settings_errors( ...$a ) { throw new Rendering_Starts(); }
+$GLOBALS['wpdb'] = new class() {
+	public string $options = 'wp_options';
+	/** @var string[] */
+	public array $queries = [];
+	public function query( $q ) { $this->queries[] = $q; return 0; }
+};
+require_once __DIR__ . '/../includes/admin-pages.php';
+
+$click = static function ( string $action ): void {
+	$_POST = [ 'jpkcom_postfilter_cache_action' => $action ];
+	try {
+		jpkcom_postfilter_page_cache();
+	} catch ( Rendering_Starts $e ) {
+		$_POST = [];
+	}
+};
+switch_to_blog( 5 );
+reset_memo();
+$GLOBALS['__language'] = null;
+foreach ( [ 'flush_transients', 'flush_all' ] as $action ) {
+	foreach ( [ 1, 2 ] as $round ) {
+		jpkcom_postfilter_transient_set( 'terms_x', 'old', 60 );
+		$stored = jpkcom_postfilter_transient_get( 'terms_x' );
+		$memo   = $GLOBALS['_jpkpf_terms_memo_gen'] ?? 0;
+		$click( $action );
+		chk( "{$action}, click {$round}: the old list is not served any more", $stored === 'old' && jpkcom_postfilter_transient_get( 'terms_x' ) === false, var_export( jpkcom_postfilter_transient_get( 'terms_x' ), true ) );
+	}
+	chk( "{$action}: also not from this request's memo", ( $GLOBALS['_jpkpf_terms_memo_gen'] ?? 0 ) > $memo );
+}
+jpkcom_postfilter_transient_set( 'terms_x', 'new', 60 );
+$fresh = jpkcom_postfilter_transient_get( 'terms_x' );
+jpkcom_postfilter_transient_delete( 'terms_x' );
+chk( 'a new list is stored, read and deleted as before', $fresh === 'new' && jpkcom_postfilter_transient_get( 'terms_x' ) === false );
+$rows = [ '_transient_jpkpf_terms_x', '_transient_timeout_jpkpf_g3_terms_x', '_transient_other' ];
+$like = static function ( string $q ) use ( $rows ): array {
+	preg_match_all( "/LIKE '([^']+)'/", $q, $m );
+	return array_values( array_filter( $rows, static function ( $r ) use ( $m ): bool {
+		foreach ( $m[1] as $pattern ) {
+			$regex = strtr( preg_quote( str_replace( [ '\\_', '%' ], [ "\1", "\2" ], $pattern ), '/' ), [ "\1" => '_', '\\_' => '_', '_' => '.', "\2" => '.*' ] );
+			if ( preg_match( '/^' . $regex . '$/', $r ) === 1 ) {
+				return true;
+			}
+		}
+		return false;
+	} ) );
+};
+chk( 'without an object cache the rows are deleted from the table, others stay', $like( (string) end( $GLOBALS['wpdb']->queries ) ) === array_slice( $rows, 0, 2 ), (string) end( $GLOBALS['wpdb']->queries ) );
+switch_to_blog( 6 );
+chk( 'another site keeps its lists', get_option( 'jpkcom_postfilter_cache_generation', 0 ) === 0 );
 
 // Clean up.
 foreach ( array_reverse( glob( WP_CONTENT_DIR . '/{,.}*/{,.}*/{,.}*', GLOB_BRACE ) ?: [] ) as $f ) {

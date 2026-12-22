@@ -473,6 +473,50 @@ add_action( 'admin_init', static function (): void {
 // Sanitization callbacks
 // ---------------------------------------------------------------------------
 
+if ( ! function_exists( function: 'jpkcom_postfilter_selectable_post_types' ) ) {
+    /**
+     * Post types a General setting may contain
+     *
+     * Every public one, plus those the setting holds already: a post type
+     * whose plugin is switched off for a while, or that is only registered on
+     * the front end, must survive a save of an unrelated setting (until 1.7.3
+     * it was dropped). A new name still has to be registered.
+     *
+     * @since 1.8.0
+     *
+     * @param string $key 'enabled_post_types' or 'auto_inject'.
+     * @return array<string, string> Post type names as keys and values.
+     */
+    function jpkcom_postfilter_selectable_post_types( string $key ): array {
+        $stored = get_option( 'jpkcom_postfilter_general', [] );
+        $stored = is_array( $stored ) && is_array( $stored[ $key ] ?? null ) ? $stored[ $key ] : [];
+        $stored = array_filter( array_map( static fn( mixed $pt ): string => is_scalar( $pt ) ? sanitize_key( (string) $pt ) : '', $stored ) );
+
+        return get_post_types( [ 'public' => true ] ) + array_combine( $stored, $stored );
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_inline_css' ) ) {
+    /**
+     * CSS that is safe to print inside a <style> element
+     *
+     * Only `</style` ends the element, in any case, so only that is escaped -
+     * as `<\/style`, which means the same inside a CSS string.
+     * wp_strip_all_tags(), used until 1.7.3, took every `<` for the start of a
+     * tag and cut the CSS there: `@media (width <= 600px)`.
+     *
+     * @since 1.8.0
+     *
+     * @param string $css CSS.
+     * @return string
+     */
+    function jpkcom_postfilter_inline_css( string $css ): string {
+        return (string) preg_replace( '#</(?=style)#i', '<\\\\/', $css );
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_general_settings' ) ) {
     /**
      * Sanitize general settings before saving
@@ -494,7 +538,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_general_settings' 
             ? $input['enabled_post_types']
             : [];
 
-        $valid_post_types = get_post_types( [ 'public' => true ] );
+        $valid_post_types = jpkcom_postfilter_selectable_post_types( 'enabled_post_types' );
         $output['enabled_post_types'] = array_values( array_filter(
             array_map( 'sanitize_key', $raw_types ),
             static fn( string $pt ): bool => isset( $valid_post_types[ $pt ] )
@@ -506,6 +550,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_general_settings' 
             ? $input['auto_inject']
             : [];
 
+        $valid_post_types = jpkcom_postfilter_selectable_post_types( 'auto_inject' );
         $output['auto_inject'] = array_values( array_filter(
             array_map( 'sanitize_key', $raw_inject ),
             static fn( string $pt ): bool => isset( $valid_post_types[ $pt ] )
@@ -614,7 +659,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_layout_settings' )
                 ? $input['stylesheet_mode']
                 : $defaults['stylesheet_mode'],
 
-            'custom_css' => wp_strip_all_tags( (string) ( $input['custom_css'] ?? '' ) ),
+            'custom_css' => trim( jpkcom_postfilter_inline_css( (string) ( $input['custom_css'] ?? '' ) ) ),
 
             'css_vars' => [],
         ];
@@ -682,6 +727,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_sanitize_filter_groups_sett
                 'slug'          => sanitize_key( (string) ( $group['slug'] ?? '' ) ),
                 'taxonomy'      => sanitize_key( (string) ( $group['taxonomy'] ?? '' ) ),
                 'label'         => sanitize_text_field( (string) ( $group['label'] ?? '' ) ),
+                'label_plural'  => sanitize_text_field( (string) ( $group['label_plural'] ?? '' ) ),
                 'order'         => absint( $group['order'] ?? 0 ),
                 'enabled'       => (bool) ( $group['enabled'] ?? true ),
                 'hide_empty'    => (bool) ( $group['hide_empty'] ?? true ),

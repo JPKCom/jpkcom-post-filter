@@ -222,12 +222,6 @@
     border-color: #8c8f94;
 }
 
-/* Disabled state when color text is not a valid hex */
-.jpkpf-color-swatch:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
 /* ==========================================================================
    Layout Page – Color Scheme Cards
    ========================================================================== */

@@ -71,7 +71,7 @@ add_action( 'wp_enqueue_scripts', static function (): void {
     }
 
     if ( ! empty( $custom_css ) ) {
-        $inline_css .= "\n" . wp_strip_all_tags( $custom_css );
+        $inline_css .= "\n" . jpkcom_postfilter_inline_css( (string) $custom_css );
     }
 
     if ( $inline_css !== '' && $stylesheet_mode !== 'disabled' ) {

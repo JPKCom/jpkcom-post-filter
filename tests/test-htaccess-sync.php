@@ -273,7 +273,7 @@ function ends( callable $fn ): ?Jpkpf_Request_Ended {
 	return null;
 }
 function maybe_serialize( $data ) { return ( is_array( $data ) || is_object( $data ) ) ? serialize( $data ) : $data; }
-function get_post_types( $args = [] ) { return [ 'post' => 'post', 'page' => 'page', 'jpk_job' => 'jpk_job' ]; }
+function get_post_types( $args = [] ) { return $GLOBALS['__public_post_types'] ?? [ 'post' => 'post', 'page' => 'page', 'jpk_job' => 'jpk_job' ]; }
 function wp_json_encode( $v ) { return json_encode( $v ); }
 function jpkcom_postfilter_cache_flush_group(): void {}
 function jpkcom_postfilter_fragment_segment(): string { return 'jpkpf-fragment'; }
@@ -2197,6 +2197,23 @@ if ( $have ) {
 	@unlink( $index );
 	chk( 'no index.php at the derived root and no WordPress there: still the site\'s own', call( 'jpkcom_postfilter_htaccess_file' ) === htaccess() );
 	file_put_contents( $index, $stock );
+}
+
+// A post type with an archive that is not public (or not registered in this
+// request) stays enabled when the form submits it (1.8.0): what the block is
+// built from before the commit has to know that too.
+if ( $have ) {
+	site( general( [ 'enabled_post_types' => [ 'post', 'jpk_job' ] ] ) );
+	$GLOBALS['__public_post_types'] = [ 'post' => 'post', 'page' => 'page' ];
+	$raw    = general( [ 'enabled_post_types' => [ 'post', 'jpk_job', 'made_up' ], 'max_filter_combos' => 4 ] );
+	$before = (array) call( 'jpkcom_postfilter_server_inputs_from_raw', 'jpkcom_postfilter_general', $raw );
+	save( 'jpkcom_postfilter_general', $raw );
+	jpkcom_postfilter_settings_memo_reset();
+	$after = jpkcom_postfilter_server_rule_inputs();
+	chk( 'a stored post type that is not public: same rule before and after the commit',
+		( $before['hash'] ?? 1 ) === $after['hash'] && jpkcom_postfilter_settings_get( 'general', 'enabled_post_types' ) === [ 'post', 'jpk_job' ] && count( $after['bases'] ) === 2,
+		json_encode( [ $before['bases'] ?? null, $after['bases'] ] ) );
+	unset( $GLOBALS['__public_post_types'] );
 }
 
 // =====================================================================================

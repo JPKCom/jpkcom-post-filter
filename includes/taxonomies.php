@@ -351,8 +351,8 @@ add_action( 'init', static function (): void {
             continue;
         }
 
-        $label    = (string) ( $group['label'] ?? ucfirst( $taxonomy ) );
-        $label_pl = $label . 's'; // Simple plural – proper i18n in Phase 5
+        $label    = (string) ( ( $group['label'] ?? '' ) ?: ucfirst( $taxonomy ) );
+        $label_pl = (string) ( ( $group['label_plural'] ?? '' ) ?: $label );
         $slug     = sanitize_title( (string) ( ( $group['slug'] ?? '' ) ?: $taxonomy ) );
 
         register_taxonomy(
@@ -363,13 +363,19 @@ add_action( 'init', static function (): void {
                 'labels'            => [
                     'name'          => $label_pl,
                     'singular_name' => $label,
-                    'search_items'  => sprintf( 'Search %s', $label_pl ),
-                    'all_items'     => sprintf( 'All %s', $label_pl ),
-                    'edit_item'     => sprintf( 'Edit %s', $label ),
-                    'update_item'   => sprintf( 'Update %s', $label ),
-                    'add_new_item'  => sprintf( 'Add New %s', $label ),
-                    'new_item_name' => sprintf( 'New %s Name', $label ),
-                    'menu_name'     => $label,
+                    /* translators: %s: plural label of a taxonomy, as entered in the filter group. */
+                    'search_items'  => sprintf( __( 'Search %s', 'jpkcom-post-filter' ), $label_pl ),
+                    /* translators: %s: plural label of a taxonomy, as entered in the filter group. */
+                    'all_items'     => sprintf( __( 'All %s', 'jpkcom-post-filter' ), $label_pl ),
+                    /* translators: %s: singular label of a taxonomy, as entered in the filter group. */
+                    'edit_item'     => sprintf( __( 'Edit %s', 'jpkcom-post-filter' ), $label ),
+                    /* translators: %s: singular label of a taxonomy, as entered in the filter group. */
+                    'update_item'   => sprintf( __( 'Update %s', 'jpkcom-post-filter' ), $label ),
+                    /* translators: %s: singular label of a taxonomy, as entered in the filter group. */
+                    'add_new_item'  => sprintf( __( 'Add New %s', 'jpkcom-post-filter' ), $label ),
+                    /* translators: %s: singular label of a taxonomy, as entered in the filter group. */
+                    'new_item_name' => sprintf( __( 'New %s Name', 'jpkcom-post-filter' ), $label ),
+                    'menu_name'     => $label_pl,
                 ],
                 'public'            => (bool) ( $group['public'] ?? true ),
                 'show_in_rest'      => (bool) ( $group['show_in_rest'] ?? true ),

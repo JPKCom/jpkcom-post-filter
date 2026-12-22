@@ -202,6 +202,49 @@ if ( ! function_exists( function: 'jpkcom_postfilter_cache_flush_group' ) ) {
 // Layer 3 – Transient helpers
 // ---------------------------------------------------------------------------
 
+if ( ! function_exists( function: 'jpkcom_postfilter_transient_key' ) ) {
+    /**
+     * Name of a plugin transient, with the generation of the last clean-up
+     *
+     * With a persistent object cache transients are not in the options table
+     * and cannot be listed. Clearing them therefore changes their names; the
+     * old ones expire.
+     *
+     * @since 1.8.0
+     *
+     * @param string $key Transient key (without plugin prefix).
+     * @return string
+     */
+    function jpkcom_postfilter_transient_key( string $key ): string {
+        $generation = (int) get_option( 'jpkcom_postfilter_cache_generation', 0 );
+
+        return 'jpkpf_' . ( $generation > 0 ? 'g' . $generation . '_' : '' ) . $key;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_transient_flush_all' ) ) {
+    /**
+     * Clear all plugin transients, wherever they are stored
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    function jpkcom_postfilter_transient_flush_all(): void {
+        global $wpdb;
+
+        update_option( 'jpkcom_postfilter_cache_generation', (int) get_option( 'jpkcom_postfilter_cache_generation', 0 ) + 1, true );
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_jpkpf\\_%' OR option_name LIKE '\\_transient\\_timeout\\_jpkpf\\_%'" );
+
+        // The per-request memo of the term slugs (url-policy.php).
+        $GLOBALS['_jpkpf_terms_memo_gen'] = (int) ( $GLOBALS['_jpkpf_terms_memo_gen'] ?? 0 ) + 1;
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_postfilter_transient_get' ) ) {
     /**
      * Get a plugin transient value
@@ -220,7 +263,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_transient_get' ) ) {
             return false;
         }
 
-        return get_transient( 'jpkpf_' . $key );
+        return get_transient( jpkcom_postfilter_transient_key( $key ) );
     }
 }
 
@@ -245,7 +288,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_transient_set' ) ) {
             return false;
         }
 
-        return set_transient( 'jpkpf_' . $key, $value, $ttl );
+        return set_transient( jpkcom_postfilter_transient_key( $key ), $value, $ttl );
     }
 }
 
@@ -260,7 +303,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_transient_delete' ) ) {
      * @return bool True on success.
      */
     function jpkcom_postfilter_transient_delete( string $key ): bool {
-        return delete_transient( 'jpkpf_' . $key );
+        return delete_transient( jpkcom_postfilter_transient_key( $key ) );
     }
 }
 

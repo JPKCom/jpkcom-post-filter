@@ -304,6 +304,49 @@ add_action( 'admin_init', static function (): void {
 // ---------------------------------------------------------------------------
 
 /**
+ * Post types for a list of checkboxes: every public one, then those that are
+ * selected already but not public or not registered in this request
+ *
+ * Without the second part, saving the page while another plugin is switched
+ * off for a while removed its post types from the settings.
+ *
+ * @since 1.8.0
+ *
+ * @param mixed $selected Selected post type names.
+ * @return array<string, array{label: string, missing: bool}> Keyed by name.
+ */
+function jpkcom_postfilter_post_type_choices( mixed $selected ): array {
+    $choices = [];
+    foreach ( get_post_types( [ 'public' => true ], 'objects' ) as $pt ) {
+        $choices[ $pt->name ] = [ 'label' => (string) ( $pt->labels->singular_name ?? $pt->name ), 'missing' => false ];
+    }
+
+    foreach ( is_array( $selected ) ? $selected : [] as $name ) {
+        $name = is_scalar( $name ) ? sanitize_key( (string) $name ) : '';
+        if ( $name !== '' && ! isset( $choices[ $name ] ) ) {
+            $object           = get_post_type_object( $name );
+            $choices[ $name ] = [ 'label' => (string) ( $object->labels->singular_name ?? $name ), 'missing' => $object === null ];
+        }
+    }
+
+    return $choices;
+}
+
+/**
+ * Print the note next to a selected post type that is not registered
+ *
+ * @since 1.8.0
+ *
+ * @param bool $missing Whether to print it.
+ * @return void
+ */
+function jpkcom_postfilter_missing_note( bool $missing ): void {
+    if ( $missing ) {
+        echo ' <em>' . esc_html__( '(not registered at the moment)', 'jpkcom-post-filter' ) . '</em>';
+    }
+}
+
+/**
  * Render: Enabled Post Types checkboxes
  *
  * @since 1.0.0
@@ -311,20 +354,20 @@ add_action( 'admin_init', static function (): void {
 function jpkcom_postfilter_field_enabled_post_types(): void {
     $settings    = jpkcom_postfilter_settings_get_group( 'general' );
     $enabled     = $settings['enabled_post_types'] ?? [ 'post' ];
-    $post_types  = get_post_types( [ 'public' => true ], 'objects' );
     ?>
     <fieldset>
         <legend class="screen-reader-text"><?php esc_html_e( 'Enabled Post Types', 'jpkcom-post-filter' ); ?></legend>
-        <?php foreach ( $post_types as $pt ) : ?>
+        <?php foreach ( jpkcom_postfilter_post_type_choices( $enabled ) as $name => $choice ) : ?>
             <label style="display: block; margin-bottom: 4px;">
                 <input
                     type="checkbox"
                     name="jpkcom_postfilter_general[enabled_post_types][]"
-                    value="<?php echo esc_attr( $pt->name ); ?>"
-                    <?php checked( in_array( $pt->name, $enabled, true ) ); ?>
+                    value="<?php echo esc_attr( $name ); ?>"
+                    <?php checked( in_array( $name, $enabled, true ) ); ?>
                 >
-                <?php echo esc_html( $pt->labels->singular_name ?? $pt->name ); ?>
-                <code style="font-size: 11px; color: #666;">(<?php echo esc_html( $pt->name ); ?>)</code>
+                <?php echo esc_html( $choice['label'] ); ?>
+                <code style="font-size: 11px; color: #666;">(<?php echo esc_html( $name ); ?>)</code>
+                <?php jpkcom_postfilter_missing_note( $choice['missing'] ); ?>
             </label>
         <?php endforeach; ?>
     </fieldset>
@@ -340,20 +383,20 @@ function jpkcom_postfilter_field_auto_inject(): void {
     $settings   = jpkcom_postfilter_settings_get_group( 'general' );
     $enabled    = $settings['enabled_post_types'] ?? [ 'post' ];
     $auto_inject = $settings['auto_inject'] ?? [ 'post' ];
-    $post_types  = get_post_types( [ 'public' => true ], 'objects' );
     ?>
     <fieldset>
         <legend class="screen-reader-text"><?php esc_html_e( 'Auto-inject filter into archive pages', 'jpkcom-post-filter' ); ?></legend>
-        <?php foreach ( $post_types as $pt ) : ?>
-            <?php if ( ! in_array( $pt->name, $enabled, true ) ) continue; ?>
+        <?php foreach ( jpkcom_postfilter_post_type_choices( $auto_inject ) as $name => $choice ) : ?>
+            <?php if ( ! in_array( $name, $enabled, true ) ) continue; ?>
             <label style="display: block; margin-bottom: 4px;">
                 <input
                     type="checkbox"
                     name="jpkcom_postfilter_general[auto_inject][]"
-                    value="<?php echo esc_attr( $pt->name ); ?>"
-                    <?php checked( in_array( $pt->name, $auto_inject, true ) ); ?>
+                    value="<?php echo esc_attr( $name ); ?>"
+                    <?php checked( in_array( $name, $auto_inject, true ) ); ?>
                 >
-                <?php echo esc_html( $pt->labels->singular_name ?? $pt->name ); ?>
+                <?php echo esc_html( $choice['label'] ); ?>
+                <?php jpkcom_postfilter_missing_note( $choice['missing'] ); ?>
             </label>
         <?php endforeach; ?>
         <p class="description"><?php esc_html_e( 'Automatically inject the filter bar into archive/blog pages for selected post types (no shortcode needed).', 'jpkcom-post-filter' ); ?></p>
@@ -825,25 +868,42 @@ function jpkcom_postfilter_field_robots_txt_mode(): void {
  * @param string $default    Default value shown as placeholder.
  */
 function jpkcom_postfilter_render_color_field( string $var_name, string $current, string $default ): void {
-    $is_hex = (bool) preg_match( '/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/', trim( $current ) );
+    // input[type=color] only takes #rrggbb. Anything else shows the default,
+    // and white when that is no hex colour either (transparent, currentColor).
+    $swatch = '#ffffff';
+    foreach ( [ $current, $default ] as $color ) {
+        if ( preg_match( '/^#(?:[0-9a-f]{3}){1,2}$/i', trim( $color ) ) === 1 ) {
+            $swatch = trim( $color );
+            $swatch = strlen( $swatch ) === 4 ? '#' . $swatch[1] . $swatch[1] . $swatch[2] . $swatch[2] . $swatch[3] . $swatch[3] : $swatch;
+            break;
+        }
+    }
+    $id = 'jpkpf-var-' . $var_name;
     ?>
     <div class="jpkpf-color-field">
         <input
             type="color"
             class="jpkpf-color-swatch"
-            value="<?php echo esc_attr( $is_hex ? $current : $default ); ?>"
+            value="<?php echo esc_attr( $swatch ); ?>"
             tabindex="-1"
             aria-hidden="true"
-            <?php echo ! $is_hex ? 'disabled' : ''; ?>
         >
         <input
             type="text"
+            id="<?php echo esc_attr( $id ); ?>"
             name="jpkcom_postfilter_layout[css_vars][<?php echo esc_attr( $var_name ); ?>]"
             value="<?php echo esc_attr( $current ); ?>"
             placeholder="<?php echo esc_attr( $default ); ?>"
             class="small-text jpkpf-color-text"
         >
-        <button type="button" class="jpkpf-color-reset" title="<?php esc_attr_e( 'Reset to default', 'jpkcom-post-filter' ); ?>">&#8635;</button>
+        <button
+            type="button"
+            class="jpkpf-color-reset"
+            id="<?php echo esc_attr( $id ); ?>-reset"
+            title="<?php esc_attr_e( 'Reset to default', 'jpkcom-post-filter' ); ?>"
+            aria-label="<?php esc_attr_e( 'Reset to default', 'jpkcom-post-filter' ); ?>"
+            aria-labelledby="<?php echo esc_attr( "{$id}-label {$id}-reset" ); ?>"
+        >&#8635;</button>
     </div>
     <?php
 }
@@ -861,6 +921,7 @@ function jpkcom_postfilter_render_text_var_field( string $var_name, string $curr
     ?>
     <input
         type="text"
+        id="jpkpf-var-<?php echo esc_attr( $var_name ); ?>"
         name="jpkcom_postfilter_layout[css_vars][<?php echo esc_attr( $var_name ); ?>]"
         value="<?php echo esc_attr( $current ); ?>"
         placeholder="<?php echo esc_attr( $default ); ?>"
@@ -877,12 +938,22 @@ function jpkcom_postfilter_render_text_var_field( string $var_name, string $curr
  * @param string                $var_name Short var name without --jpkpf- prefix.
  * @param string                $current  Current saved value.
  * @param array<string, string> $options  Options array [value => label].
+ * @param string                $default  Default value of the variable.
  */
 function jpkcom_postfilter_render_select_var_field( string $var_name, string $current, array $options, string $default = '' ): void {
+    // Empty means "not set", as in the text fields. Without this entry the
+    // browser preselected the first one, and saving the page stored it.
+    $choices = [
+        /* translators: %s: default value of a CSS variable, e.g. 600 */
+        '' => sprintf( __( 'Default (%s)', 'jpkcom-post-filter' ), $options[ $default ] ?? $default ),
+    ] + $options;
+    if ( ! isset( $choices[ $current ] ) ) {
+        $choices[ $current ] = $current; // imported or set by code
+    }
     ?>
-    <select name="jpkcom_postfilter_layout[css_vars][<?php echo esc_attr( $var_name ); ?>]" data-default="<?php echo esc_attr( $default ); ?>">
-        <?php foreach ( $options as $val => $label ) : ?>
-            <option value="<?php echo esc_attr( $val ); ?>" <?php selected( $current, $val ); ?>>
+    <select id="jpkpf-var-<?php echo esc_attr( $var_name ); ?>" name="jpkcom_postfilter_layout[css_vars][<?php echo esc_attr( $var_name ); ?>]">
+        <?php foreach ( $choices as $val => $label ) : ?>
+            <option value="<?php echo esc_attr( (string) $val ); ?>" <?php selected( $current, (string) $val ); ?>>
                 <?php echo esc_html( $label ); ?>
             </option>
         <?php endforeach; ?>
@@ -898,7 +969,11 @@ function jpkcom_postfilter_render_select_var_field( string $var_name, string $cu
  * @param string $title Section heading text (already translated).
  */
 function jpkcom_postfilter_layout_section_open( string $title ): void {
-    echo '<div class="jpkpf-settings-section"><h3>' . esc_html( $title ) . '</h3><div class="jpkpf-settings-grid">';
+    static $number = 0;
+    $id = 'jpkpf-section-' . ++$number;
+
+    // Several sections have a field "Background": the group name tells them apart.
+    echo '<div class="jpkpf-settings-section" role="group" aria-labelledby="' . esc_attr( $id ) . '"><h3 id="' . esc_attr( $id ) . '">' . esc_html( $title ) . '</h3><div class="jpkpf-settings-grid">';
 }
 
 /**
@@ -941,7 +1016,10 @@ function jpkcom_postfilter_layout_tab_reset_button( string $tab ): void {
  * @param string $desc       Optional description text (already translated).
  */
 function jpkcom_postfilter_layout_row( string $label, string $field_html, string $desc = '' ): void {
-    echo '<label>' . esc_html( $label ) . '</label>';
+    // Every field carries the id of its CSS variable.
+    $id = preg_match( '/ id="(jpkpf-var-[a-z0-9-]+)"/', $field_html, $m ) === 1 ? $m[1] : '';
+
+    echo '<label id="' . esc_attr( $id ) . '-label" for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>';
     echo $field_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
     if ( $desc !== '' ) {
         echo '<p class="description" style="grid-column:2;">' . esc_html( $desc ) . '</p>';
@@ -1197,14 +1275,14 @@ function jpkcom_postfilter_layout_tab_posts( array $settings, array $vars, array
     jpkcom_postfilter_layout_row( __( 'Card Padding', 'jpkcom-post-filter' ), ob_get_clean() );
 
     ob_start();
-    ?><input type="number" name="jpkcom_postfilter_layout[css_vars][grid-cols]"
+    ?><input type="number" id="jpkpf-var-grid-cols" name="jpkcom_postfilter_layout[css_vars][grid-cols]"
         value="<?php echo esc_attr( $vars['grid-cols'] ?? '' ); ?>"
         placeholder="<?php echo esc_attr( $defs['grid-cols'] ); ?>"
         min="1" max="6" class="small-text"><?php
     jpkcom_postfilter_layout_row( __( 'Grid Columns (desktop)', 'jpkcom-post-filter' ), ob_get_clean() );
 
     ob_start();
-    ?><input type="number" name="jpkcom_postfilter_layout[css_vars][grid-cols-md]"
+    ?><input type="number" id="jpkpf-var-grid-cols-md" name="jpkcom_postfilter_layout[css_vars][grid-cols-md]"
         value="<?php echo esc_attr( $vars['grid-cols-md'] ?? '' ); ?>"
         placeholder="<?php echo esc_attr( $defs['grid-cols-md'] ); ?>"
         min="1" max="4" class="small-text"><?php
@@ -1212,7 +1290,7 @@ function jpkcom_postfilter_layout_tab_posts( array $settings, array $vars, array
         __( 'Applies below 900px.', 'jpkcom-post-filter' ) );
 
     ob_start();
-    ?><input type="number" name="jpkcom_postfilter_layout[css_vars][grid-cols-sm]"
+    ?><input type="number" id="jpkpf-var-grid-cols-sm" name="jpkcom_postfilter_layout[css_vars][grid-cols-sm]"
         value="<?php echo esc_attr( $vars['grid-cols-sm'] ?? '' ); ?>"
         placeholder="<?php echo esc_attr( $defs['grid-cols-sm'] ); ?>"
         min="1" max="2" class="small-text"><?php
@@ -1349,7 +1427,7 @@ function jpkcom_postfilter_layout_tab_schemes( array $settings ): void {
                     <div class="jpkpf-scheme-preview jpkpf-scheme-preview--<?php echo esc_attr( $scheme['preview'] ); ?>">
                         <span></span><span></span><span></span><span></span>
                     </div>
-                    <strong class="jpkpf-scheme-name"><?php echo esc_html( $scheme['name'] ); ?></strong>
+                    <strong class="jpkpf-scheme-name"><label for="jpkpf_scheme_<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $scheme['name'] ); ?></label></strong>
                     <p class="description" style="text-align:center;margin:4px 0 0;font-size:11px;"><?php echo esc_html( $scheme['desc'] ); ?></p>
                 </div>
             </div>
@@ -1535,7 +1613,7 @@ function jpkcom_postfilter_layout_tab_advanced( array $settings ): void {
     </div>
 
     <div class="jpkpf-settings-section">
-        <h3><?php esc_html_e( 'Custom CSS', 'jpkcom-post-filter' ); ?></h3>
+        <h3><label for="jpkcom_postfilter_custom_css"><?php esc_html_e( 'Custom CSS', 'jpkcom-post-filter' ); ?></label></h3>
         <textarea
             id="jpkcom_postfilter_custom_css"
             name="jpkcom_postfilter_layout[custom_css]"
@@ -1780,6 +1858,24 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <td>
                                     <select name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][taxonomy]"
                                             <?php echo ! empty( $group['custom'] ) ? 'disabled' : ''; ?>>
+                                        <?php
+                                        // Not in the list below: registered by a plugin that is
+                                        // switched off for a while, or without an admin screen.
+                                        // Without its own entry the browser would submit the first
+                                        // one and the next save would change the filter group.
+                                        $current_tax = (string) ( $group['taxonomy'] ?? '' );
+                                        if ( $current_tax !== '' && ! isset( $all_taxonomies[ $current_tax ] ) ) :
+                                            $tax_object = get_taxonomy( $current_tax );
+                                        ?>
+                                            <option value="<?php echo esc_attr( $current_tax ); ?>" selected>
+                                                <?php echo esc_html( (string) ( $tax_object->labels->singular_name ?? $current_tax ) ); ?>
+                                                <?php
+                                                echo $tax_object
+                                                    ? '(' . esc_html( $current_tax ) . ')'
+                                                    : esc_html__( '(not registered at the moment)', 'jpkcom-post-filter' );
+                                                ?>
+                                            </option>
+                                        <?php endif; ?>
                                         <?php foreach ( $all_taxonomies as $tax ) : ?>
                                             <option value="<?php echo esc_attr( $tax->name ); ?>" <?php selected( (string) ( $group['taxonomy'] ?? '' ), $tax->name ); ?>>
                                                 <?php echo esc_html( $tax->labels->singular_name ?? $tax->name ); ?>
@@ -1871,15 +1967,16 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                     $selected_pt = isset( $group['post_types'] ) && is_array( $group['post_types'] )
                                         ? $group['post_types']
                                         : [];
-                                    foreach ( $all_post_types as $pt ) :
+                                    foreach ( jpkcom_postfilter_post_type_choices( $selected_pt ) as $name => $choice ) :
                                     ?>
                                     <label style="display:inline-block; margin-right:12px;">
                                         <input type="checkbox"
                                             name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][post_types][]"
-                                            value="<?php echo esc_attr( $pt->name ); ?>"
-                                            <?php checked( in_array( $pt->name, $selected_pt, true ) ); ?>>
-                                        <?php echo esc_html( $pt->labels->singular_name ?? $pt->name ); ?>
-                                        <small>(<?php echo esc_html( $pt->name ); ?>)</small>
+                                            value="<?php echo esc_attr( $name ); ?>"
+                                            <?php checked( in_array( $name, $selected_pt, true ) ); ?>>
+                                        <?php echo esc_html( $choice['label'] ); ?>
+                                        <small>(<?php echo esc_html( $name ); ?>)</small>
+                                        <?php jpkcom_postfilter_missing_note( $choice['missing'] ); ?>
                                     </label>
                                     <?php endforeach; ?>
                                     <p class="description"><?php esc_html_e( 'On which archive pages should this filter group appear? Leave empty = all enabled post types. For new (custom) taxonomies this also determines for which post types the taxonomy is registered in WordPress.', 'jpkcom-post-filter' ); ?></p>
@@ -1893,6 +1990,16 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                         value="<?php echo esc_attr( (string) ( $group['label'] ?? '' ) ); ?>"
                                         class="regular-text">
                                     <p class="description"><?php esc_html_e( 'Shown in the filter bar and (for custom taxonomies) in the WordPress backend.', 'jpkcom-post-filter' ); ?></p>
+                                </td>
+                            </tr>
+                            <tr class="jpkcom-custom-row"<?php echo empty( $group['custom'] ) ? ' style="display:none;"' : ''; ?>>
+                                <th><?php esc_html_e( 'Plural Label', 'jpkcom-post-filter' ); ?></th>
+                                <td>
+                                    <input type="text"
+                                        name="jpkcom_postfilter_filter_groups[groups][<?php echo $index; ?>][label_plural]"
+                                        value="<?php echo esc_attr( (string) ( $group['label_plural'] ?? '' ) ); ?>"
+                                        class="regular-text">
+                                    <p class="description"><?php esc_html_e( 'Used in the WordPress backend, e.g. as menu name. Leave empty to use the label.', 'jpkcom-post-filter' ); ?></p>
                                 </td>
                             </tr>
                             <tr>
@@ -1928,7 +2035,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                                 <?php esc_html_e( 'Remove Group', 'jpkcom-post-filter' ); ?>
                             </button>
                             <span class="jpkcom-remove-custom-warning"<?php echo empty( $group['custom'] ) ? ' style="display:none;"' : ''; ?> aria-live="polite">
-                                <strong style="color:#d63638;">&#9888; <?php esc_html_e( 'Warning: Removing this group will unregister the custom taxonomy — all term assignments on posts will be permanently lost and cannot be recovered.', 'jpkcom-post-filter' ); ?></strong>
+                                <strong style="color:#d63638;">&#9888; <?php esc_html_e( 'Removing this group unregisters the custom taxonomy: its archive pages stop working and its terms can no longer be edited. The terms and their assignments stay in the database and come back with a custom taxonomy of the same slug.', 'jpkcom-post-filter' ); ?></strong>
                             </span>
                         </div>
                     </div>
@@ -2090,6 +2197,15 @@ function jpkcom_postfilter_page_filter_groups(): void {
                         <p class="description"><?php esc_html_e( 'Shown in the filter bar and (for custom taxonomies) in the WordPress backend.', 'jpkcom-post-filter' ); ?></p>
                     </td>
                 </tr>
+                <tr class="jpkcom-custom-row" style="display:none;">
+                    <th><?php esc_html_e( 'Plural Label', 'jpkcom-post-filter' ); ?></th>
+                    <td>
+                        <input type="text"
+                            name="jpkcom_postfilter_filter_groups[groups][__INDEX__][label_plural]"
+                            value="" class="regular-text">
+                        <p class="description"><?php esc_html_e( 'Used in the WordPress backend, e.g. as menu name. Leave empty to use the label.', 'jpkcom-post-filter' ); ?></p>
+                    </td>
+                </tr>
                 <tr>
                     <th><?php esc_html_e( 'Order', 'jpkcom-post-filter' ); ?></th>
                     <td>
@@ -2122,7 +2238,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
                     <?php esc_html_e( 'Remove Group', 'jpkcom-post-filter' ); ?>
                 </button>
                 <span class="jpkcom-remove-custom-warning" style="display:none;" aria-live="polite">
-                    <strong style="color:#d63638;">&#9888; <?php esc_html_e( 'Warning: Removing this group will unregister the custom taxonomy — all term assignments on posts will be permanently lost and cannot be recovered.', 'jpkcom-post-filter' ); ?></strong>
+                    <strong style="color:#d63638;">&#9888; <?php esc_html_e( 'Removing this group unregisters the custom taxonomy: its archive pages stop working and its terms can no longer be edited. The terms and their assignments stay in the database and come back with a custom taxonomy of the same slug.', 'jpkcom-post-filter' ); ?></strong>
                 </span>
             </div>
         </div>
@@ -2137,7 +2253,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
         // characters in the confirm dialog. Kept as an escape rather than as the
         // character itself: the em dash does not survive every editing path into
         // this file, which is how the bare form got here in the first place.
-        confirmRemoveCustom: <?php echo wp_json_encode( __( "Warning: This group uses a Custom Taxonomy registered by this plugin.\n\nRemoving it will unregister the taxonomy \u{2014} all term assignments on posts will be permanently lost and cannot be recovered.\n\nAre you sure you want to remove this group?", 'jpkcom-post-filter' ) ); ?>
+        confirmRemoveCustom: <?php echo wp_json_encode( __( "Warning: This group uses a Custom Taxonomy registered by this plugin.\n\nRemoving it unregisters the taxonomy \u{2014} its archive pages stop working and its terms can no longer be edited. The terms and their assignments stay in the database and come back with a custom taxonomy of the same slug.\n\nAre you sure you want to remove this group?", 'jpkcom-post-filter' ) ); ?>
     };
     document.addEventListener( 'change', function ( e ) {
         if ( ! e.target.classList.contains( 'jpkcom-custom-toggle' ) ) return;
@@ -2146,8 +2262,9 @@ function jpkcom_postfilter_page_filter_groups(): void {
 
         // Slug + hierarchical + custom-only rows + taxonomy text: only visible when custom
         [ '.jpkcom-slug-row', '.jpkcom-hierarchical-row', '.jpkcom-custom-row', '.jpkcom-taxonomy-text-row' ].forEach( function ( sel ) {
-            var row = group.querySelector( sel );
-            if ( row ) row.style.display = on ? '' : 'none';
+            group.querySelectorAll( sel ).forEach( function ( row ) {
+                row.style.display = on ? '' : 'none';
+            } );
         } );
 
         // Taxonomy select: only visible when NOT custom
@@ -2160,7 +2277,7 @@ function jpkcom_postfilter_page_filter_groups(): void {
         if ( sel ) sel.disabled = on;
         if ( txt ) txt.disabled = ! on;
 
-        // Show/hide the custom taxonomy data-loss warning near the remove button
+        // Show/hide the custom taxonomy note near the remove button
         var warning = group.querySelector( '.jpkcom-remove-custom-warning' );
         if ( warning ) warning.style.display = on ? '' : 'none';
     } );
@@ -2482,10 +2599,7 @@ function jpkcom_postfilter_page_cache(): void {
             case 'flush_all':
                 jpkcom_postfilter_cache_flush_group();
                 jpkcom_postfilter_settings_delete_cache( '*' );
-                // Flush transients
-                global $wpdb;
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-                $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_jpkpf_%' OR option_name LIKE '_transient_timeout_jpkpf_%'" );
+                jpkcom_postfilter_transient_flush_all();
                 add_settings_error( 'jpkcom_postfilter_cache_messages', 'flushed', __( 'All caches cleared.', 'jpkcom-post-filter' ), 'success' );
                 break;
 
@@ -2495,9 +2609,7 @@ function jpkcom_postfilter_page_cache(): void {
                 break;
 
             case 'flush_transients':
-                global $wpdb;
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-                $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_jpkpf_%' OR option_name LIKE '_transient_timeout_jpkpf_%'" );
+                jpkcom_postfilter_transient_flush_all();
                 add_settings_error( 'jpkcom_postfilter_cache_messages', 'flushed', __( 'Transient cache cleared.', 'jpkcom-post-filter' ), 'success' );
                 break;
 

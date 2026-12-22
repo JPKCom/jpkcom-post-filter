@@ -236,8 +236,8 @@ if ( ! function_exists( function: 'jpkcom_postfilter_server_inputs_from_raw' ) )
             if ( isset( $raw['enabled_post_types'] ) && is_array( $raw['enabled_post_types'] ) ) {
                 $enabled_post_types = $slugs( $raw['enabled_post_types'] );
                 if ( $sanitized ) {
-                    $public             = get_post_types( [ 'public' => true ] );
-                    $enabled_post_types = array_filter( $enabled_post_types, static fn( string $pt ): bool => isset( $public[ $pt ] ) );
+                    $selectable         = jpkcom_postfilter_selectable_post_types( 'enabled_post_types' );
+                    $enabled_post_types = array_filter( $enabled_post_types, static fn( string $pt ): bool => isset( $selectable[ $pt ] ) );
                 }
             } elseif ( $sanitized ) {
                 $enabled_post_types = [];   // the sanitizer reads a missing checkbox list as "none"
