@@ -113,6 +113,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_refresh' ) ) {
             'jpkcom_postfilter_cache',
             'jpkcom_postfilter_settings_migrated',
             'jpkcom_postfilter_settings_conflict',
+            'jpkcom_postfilter_auto_inject_migrated',
+            'jpkcom_postfilter_rewrite_version',
+            'jpkcom_postfilter_flush_rewrite',
+            'jpkcom_postfilter_listable_types',
+            'jpkcom_postfilter_list_scan',
+            'jpkcom_postfilter_refused_lists',
         ];
 
         wp_cache_delete( 'alloptions', 'options' );
@@ -175,6 +181,11 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_get_group' ) ) {
 
         if ( isset( $memo[ $group ] ) ) {
             return $memo[ $group ];
+        }
+
+        // Another request took the old files over while this one was starting.
+        if ( function_exists( function: 'jpkcom_postfilter_settings_catch_up' ) && jpkcom_postfilter_settings_catch_up( 'jpkcom_postfilter_settings_migrated' ) ) {
+            return jpkcom_postfilter_settings_get_group( $group );
         }
 
         $db_value = get_option( 'jpkcom_postfilter_' . $group, [] );

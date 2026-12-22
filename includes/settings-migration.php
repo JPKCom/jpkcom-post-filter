@@ -31,7 +31,10 @@
  * files that arrive later (an old backup, a copied wp-content) have no effect.
  *
  * The second step, jpkcom_postfilter_migrate_auto_inject(), keeps the filter
- * bar on the archives that show it: Auto-Inject counts per post type now.
+ * bar on the archives that show it: Auto-Inject counts per post type now. The
+ * third, in includes/internal-types.php, keeps the lists of internal post
+ * types. jpkcom_postfilter_run_update_steps() runs all of them, one request
+ * at a time.
  *
  * @package   JPKCom_Post_Filter
  * @since     1.8.0
@@ -45,6 +48,190 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
 
 /** Settings groups that had a file. */
 const JPKCOM_POSTFILTER_SETTINGS_GROUPS = [ 'general', 'filter_groups', 'layout', 'cache' ];
+
+
+// ---------------------------------------------------------------------------
+// Parallel requests
+// ---------------------------------------------------------------------------
+
+if ( ! function_exists( function: 'jpkcom_postfilter_db_lock' ) ) {
+    /**
+     * Take a named database lock for the current site
+     *
+     * GET_LOCK() and not an option: the database releases it when the request
+     * ends, also when it is killed.
+     *
+     * @since 1.8.0
+     *
+     * @param string $name Short name.
+     * @param int    $wait Seconds to wait while another request holds it.
+     * @return bool False while another request holds it. True as well on a
+     *              database without such locks; every step can be repeated.
+     */
+    function jpkcom_postfilter_db_lock( string $name, int $wait ): bool {
+        global $wpdb;
+
+        $quiet = $wpdb->suppress_errors( true );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, %d )', 'jpkpf_' . $name . '_' . md5( DB_NAME . $wpdb->options ), $wait ) );
+        $wpdb->suppress_errors( $quiet );
+
+        return $got === null || (string) $got === '1';
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_db_unlock' ) ) {
+    /**
+     * Release a lock of jpkcom_postfilter_db_lock()
+     *
+     * @since 1.8.0
+     *
+     * @param string $name Short name.
+     * @return void
+     */
+    function jpkcom_postfilter_db_unlock( string $name ): void {
+        global $wpdb;
+
+        $quiet = $wpdb->suppress_errors( true );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', 'jpkpf_' . $name . '_' . md5( DB_NAME . $wpdb->options ) ) );
+        $wpdb->suppress_errors( $quiet );
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_settings_catch_up' ) ) {
+    /**
+     * Read the settings again when another request has changed them since this one began
+     *
+     * A request loads all options at its start. If another one runs an update
+     * step after that, this one finds the step's marker (not among its loaded
+     * options, so looked up in the database) next to the settings from before.
+     * It would then register the filter routes of settings nobody uses any
+     * more, and may store them as the site's rewrite rules.
+     *
+     * @since 1.8.0
+     *
+     * @param string $marker Option an update step writes when it is done.
+     * @return bool Whether the settings have to be read again.
+     */
+    function jpkcom_postfilter_settings_catch_up( string $marker ): bool {
+        if ( (string) get_option( $marker, '' ) === '' || isset( wp_load_alloptions()[ $marker ] ) ) {
+            return false;
+        }
+
+        // Once: the marker may have lost its autoload flag for good.
+        $key = $marker . '@' . (int) get_current_blog_id();
+        if ( isset( $GLOBALS['_jpkpf_caught_up'][ $key ] ) ) {
+            return false;
+        }
+        $GLOBALS['_jpkpf_caught_up'][ $key ] = true;
+
+        jpkcom_postfilter_settings_refresh();
+        return true;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_update_step_due' ) ) {
+    /**
+     * Whether the steps for sites from before 1.8.0 have to run
+     *
+     * Also a second time after a downgrade: the older version showed the
+     * filter bar and the lists by its own rules, and its General form knows
+     * nothing of the new ones. The marker is `2` from the steps until the
+     * version change of the same update is through (init 99), `1` after it, so
+     * parallel requests in between do not start over.
+     *
+     * @since 1.8.0
+     *
+     * @return bool
+     */
+    function jpkcom_postfilter_update_step_due(): bool {
+        $marker = (string) get_option( 'jpkcom_postfilter_auto_inject_migrated', '' );
+        if ( $marker !== '1' ) {
+            return $marker === '';
+        }
+
+        $version = (string) get_option( 'jpkcom_postfilter_rewrite_version', '' );
+
+        return $version !== '' && $version !== JPKCOM_POSTFILTER_VERSION && version_compare( $version, '1.8.0', '<' );
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_was_installed_before' ) ) {
+    /**
+     * Whether the plugin has run on this site before this request
+     *
+     * @since 1.8.0
+     *
+     * @return bool
+     */
+    function jpkcom_postfilter_was_installed_before(): bool {
+        if ( (string) get_option( 'jpkcom_postfilter_rewrite_version', '' ) !== '' ) {
+            return true;
+        }
+        foreach ( JPKCOM_POSTFILTER_SETTINGS_GROUPS as $group ) {
+            if ( get_option( 'jpkcom_postfilter_' . $group, null ) !== null ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}
+
+
+if ( ! function_exists( function: 'jpkcom_postfilter_run_update_steps' ) ) {
+    /**
+     * init, priority 98: everything a site from before 1.8.0 needs once
+     *
+     * After every post type, taxonomy and route is registered (the .htaccess
+     * sync needs them) and before the version change at 99. One request at a
+     * time: each step reads a whole settings array, changes it and writes it
+     * back, so a request that was slower in between would write the state
+     * from before another one's step over its result. The others wait - a few
+     * milliseconds - and then find the work done.
+     *
+     * @since 1.8.0
+     *
+     * @return void
+     */
+    function jpkcom_postfilter_run_update_steps(): void {
+        $lists = function_exists( function: 'jpkcom_postfilter_list_scan_state' );
+        $open  = static fn(): bool => (string) get_option( 'jpkcom_postfilter_settings_migrated', '' ) === ''
+            || jpkcom_postfilter_update_step_due()
+            || ( $lists && jpkcom_postfilter_list_scan_state() === null );
+
+        if ( $open() ) {
+            if ( ! jpkcom_postfilter_db_lock( 'update', 10 ) ) {
+                // This request goes on with the settings as they were.
+                return;
+            }
+            try {
+                jpkcom_postfilter_settings_refresh();
+                if ( $open() ) {
+                    if ( $lists && ( jpkcom_postfilter_update_step_due() || jpkcom_postfilter_list_scan_state() === null ) ) {
+                        jpkcom_postfilter_list_scan_start( jpkcom_postfilter_was_installed_before() );
+                    }
+                    jpkcom_postfilter_settings_migrate_files();
+                    jpkcom_postfilter_migrate_auto_inject();
+                }
+            } finally {
+                jpkcom_postfilter_db_unlock( 'update' );
+            }
+        } else {
+            jpkcom_postfilter_settings_migrate_files();   // the old files go later
+            jpkcom_postfilter_settings_catch_up( 'jpkcom_postfilter_auto_inject_migrated' );
+        }
+
+        if ( $lists ) {
+            jpkcom_postfilter_list_scan_continue();
+        }
+    }
+}
 
 
 // ---------------------------------------------------------------------------
@@ -115,8 +302,9 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_remove_files' ) ) 
     /**
      * Delete the current site's settings files, and the directory when nothing else is in it
      *
-     * Only files the plugin wrote itself: JPKCOM_POSTFILTER_SETTINGS_DIR can
-     * be any directory below wp-content, one with other content included.
+     * Only files the plugin wrote itself, which its header in them says:
+     * JPKCOM_POSTFILTER_SETTINGS_DIR can be any directory below wp-content,
+     * and `cache.php` or `layout.php` are names others use as well.
      *
      * @since 1.8.0
      *
@@ -128,10 +316,18 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_remove_files' ) ) 
                 continue;
             }
 
-            // A finished file, or the temporary one of a write that died.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+            $starts_with = static fn( string $file ): string => (string) @file_get_contents( $file, false, null, 0, 300 );
+
+            // A finished file, or the temporary one of a write that died -
+            // empty when it died at once.
             foreach ( JPKCOM_POSTFILTER_SETTINGS_GROUPS as $group ) {
-                foreach ( array_merge( [ $dir . '/' . $group . '.php' ], glob( $dir . '/' . $group . '.php.tmp.*' ) ?: [] ) as $file ) {
-                    if ( is_file( $file ) ) {
+                $path = $dir . '/' . $group . '.php';
+                foreach ( array_merge( [ $path ], glob( $path . '.tmp.*' ) ?: [] ) as $file ) {
+                    if ( ! is_file( $file ) ) {
+                        continue;
+                    }
+                    if ( str_contains( $starts_with( $file ), 'JPKCom Post Filter' ) || ( $file !== $path && @filesize( $file ) === 0 ) ) {
                         if ( function_exists( 'opcache_invalidate' ) ) {
                             opcache_invalidate( $file, true );
                         }
@@ -147,8 +343,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_remove_files' ) ) 
                 continue;
             }
             foreach ( [ '.htaccess' => 'JPKCom Post Filter', 'index.php' => 'Silence is golden' ] as $name => $ours ) {
-                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-                if ( is_file( $dir . '/' . $name ) && str_contains( (string) @file_get_contents( $dir . '/' . $name ), $ours ) ) {
+                if ( is_file( $dir . '/' . $name ) && str_contains( $starts_with( $dir . '/' . $name ), $ours ) ) {
                     // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
                     @unlink( $dir . '/' . $name );
                 }
@@ -266,24 +461,18 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_legacy' ) ) {
         // Nothing stored at all: the plugin was deleted here before and is
         // being installed again. Files of the earlier installation are no
         // settings of this one.
-        $installed = (string) get_option( 'jpkcom_postfilter_rewrite_version', '' ) !== '';
-        foreach ( JPKCOM_POSTFILTER_SETTINGS_GROUPS as $other ) {
-            $installed = $installed || get_option( 'jpkcom_postfilter_' . $other, null ) !== null;
-        }
-
-        return $installed ? $file : null;
+        return jpkcom_postfilter_was_installed_before() ? $file : null;
     }
 }
 
 
 if ( ! function_exists( function: 'jpkcom_postfilter_settings_migrate_files' ) ) {
     /**
-     * init, priority 98: make the database the only place, once per site
+     * Make the database the only place, once per site
      *
-     * After every post type, taxonomy and route is registered (the .htaccess
-     * sync needs them) and before the version change at 99. Until it has run,
-     * jpkcom_postfilter_settings_get_group() keeps answering with the values
-     * the site was running on, so nothing earlier in the request sees others.
+     * Until it has run, jpkcom_postfilter_settings_get_group() keeps answering
+     * with the values the site was running on, so nothing earlier in the
+     * request sees others.
      *
      * @since 1.8.0
      *
@@ -338,7 +527,12 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_migrate_files' ) )
         }
 
         update_option( 'jpkcom_postfilter_settings_migrated', (string) time(), true );
-        jpkcom_postfilter_settings_memo_reset();
+
+        // Not only the memo: where another request had stored the same value
+        // already, update_option() finds no changed row and leaves this
+        // request's copy of the option on the old value. The next step would
+        // read it there and write it back.
+        jpkcom_postfilter_settings_refresh();
     }
 }
 
@@ -399,18 +593,25 @@ if ( ! function_exists( function: 'jpkcom_postfilter_auto_inject_as_before' ) ) 
 
 if ( ! function_exists( function: 'jpkcom_postfilter_migrate_auto_inject' ) ) {
     /**
-     * init, priority 98, after the takeover of the files: keep the filter bar where it is shown today
+     * After the takeover of the files: keep the filter bar where it is shown today
      *
-     * Once per site, with a marker of its own: a database that arrives from a
-     * site with 1.7.3 has none and is brought over as well, and sites that
-     * unticked a type after the update are left alone.
+     * Once per site and update from before 1.8.0, with a marker of its own: a
+     * database that arrives from a site with 1.7.3 has none and is brought
+     * over as well, and sites that unticked a type after the update are left
+     * alone. After a downgrade it runs again: 1.7.3 shows the bar on all
+     * types while one is ticked, and its form does not offer the types only a
+     * filter group names, so a save there drops them.
      *
      * @since 1.8.0
      *
      * @return void
      */
     function jpkcom_postfilter_migrate_auto_inject(): void {
-        if ( get_option( 'jpkcom_postfilter_auto_inject_migrated' ) ) {
+        if ( ! jpkcom_postfilter_update_step_due() ) {
+            return;
+        }
+        jpkcom_postfilter_settings_refresh();
+        if ( ! jpkcom_postfilter_update_step_due() ) {
             return;
         }
 
@@ -437,7 +638,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_migrate_auto_inject' ) ) {
             update_option( 'jpkcom_postfilter_settings_conflict', $conflict, true );
         }
 
-        update_option( 'jpkcom_postfilter_auto_inject_migrated', '1', true );
+        update_option( 'jpkcom_postfilter_auto_inject_migrated', '2', true );
     }
 }
 
@@ -687,8 +888,7 @@ if ( ! function_exists( function: 'jpkcom_postfilter_settings_conflict_action' )
 // Hooks
 // ---------------------------------------------------------------------------
 
-add_action( 'init', 'jpkcom_postfilter_settings_migrate_files', 98 );
-add_action( 'init', 'jpkcom_postfilter_migrate_auto_inject', 98 );
+add_action( 'init', 'jpkcom_postfilter_run_update_steps', 98 );
 add_action( 'admin_notices', 'jpkcom_postfilter_settings_conflict_notice', 10, 0 );
 add_action( 'admin_post_jpkcom_postfilter_settings_conflict', 'jpkcom_postfilter_settings_conflict_action', 10, 0 );
 

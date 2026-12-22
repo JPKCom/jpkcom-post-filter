@@ -22,6 +22,7 @@ define( 'JPKCOM_POSTFILTER_DEBUG', false );
 define( 'WP_CONTENT_DIR', sys_get_temp_dir() . '/jpkpf-inject-' . getmypid() );
 define( 'JPKCOM_POSTFILTER_SETTINGS_DIR', WP_CONTENT_DIR . '/x' );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'JPKCOM_POSTFILTER_VERSION', '1.8.0' );
 
 // --- WordPress stand-ins ------------------------------------------------------------------
 
@@ -158,6 +159,23 @@ chk( 'the other settings stay', $GLOBALS['__options']['jpkcom_postfilter_general
 $GLOBALS['__options']['jpkcom_postfilter_general']['auto_inject'] = [ 'post' ];   // the admin unticks job
 migrate();
 chk( 'once only: a type unticked afterwards stays off', bars() === [ 'post' ], implode( ',', bars() ) );
+
+// ---------------------------------------------------------------------------
+section( 'Back to 1.7.3 and forth again' );
+// 1.7.3 shows the bar on every enabled type while one is ticked, and its form
+// does not offer `book`, which only a filter group names: a save drops it.
+site( [ 'enabled_post_types' => [ 'post', 'job' ], 'auto_inject' => [ 'post' ] ], [ $group( [ 'book' ] ) ],
+	[ 'jpkcom_postfilter_auto_inject_migrated' => '1', 'jpkcom_postfilter_rewrite_version' => '1.7.3' ] );
+migrate();
+chk( 'the archives that had the bar with 1.7.3 keep it', bars() === [ 'post', 'job', 'book' ], implode( ',', bars() ) );
+$GLOBALS['__options']['jpkcom_postfilter_general']['auto_inject'] = [ 'post' ];
+migrate();
+chk( 'a parallel request before the version marker is written does not start over', bars() === [ 'post' ], implode( ',', bars() ) );
+foreach ( [ '1.8.0', '1.9.0', '' ] as $version ) {
+	site( [ 'enabled_post_types' => [ 'post', 'job' ], 'auto_inject' => [ 'post' ] ], [], [ 'jpkcom_postfilter_auto_inject_migrated' => '1', 'jpkcom_postfilter_rewrite_version' => $version ] );
+	migrate();
+	chk( 'coming from ' . ( $version ?: 'an unknown version' ) . ': the ticks stay', bars() === [ 'post' ], implode( ',', bars() ) );
+}
 
 // ---------------------------------------------------------------------------
 section( 'While file and database differ (see test-settings-source.php)' );

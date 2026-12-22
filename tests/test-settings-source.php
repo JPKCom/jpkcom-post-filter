@@ -112,7 +112,7 @@ function old_file( string $group, array $value, string $dir = DIR ): void {
 	@mkdir( $dir, 0755, true );
 	file_put_contents( $dir . '/.htaccess', "# JPKCom Post Filter – Settings cache directory\nDeny from all\n" );
 	file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
-	file_put_contents( $dir . '/' . $group . '.php', "<?php\nreturn " . var_export( $value, true ) . ";\n" );
+	file_put_contents( $dir . '/' . $group . '.php', "<?php\n/**\n * JPKCom Post Filter – Settings Cache: {$group}\n * Auto-generated on 2026-11-02 08:15:00\n */\n\nreturn " . var_export( $value, true ) . ";\n" );
 }
 /** A site that ran 1.7.3 with these rows and files. */
 function site_173( array $rows, array $files ): void {
@@ -272,16 +272,29 @@ section( 'Removing the files' );
 
 $remove = static fn() => function_exists( 'jpkcom_postfilter_settings_remove_files' ) ? jpkcom_postfilter_settings_remove_files() : null;
 site_173( [], [ 'general' => $A ] );
-file_put_contents( DIR . '/general.php.tmp.a1b2', 'half' );
+file_put_contents( DIR . '/general.php.tmp.a1b2', "<?php\n/**\n * JPKCom Post Filter – Sett" );   // the disk was full
+file_put_contents( DIR . '/layout.php.tmp.c3d4', '' );
 file_put_contents( DIR . '/notes.txt', 'not ours' );
 $remove();
 clearstatcache();
 chk( 'only the plugin\'s own files go; with something else inside, directory and protection stay',
-	! is_file( DIR . '/general.php' ) && ! is_file( DIR . '/general.php.tmp.a1b2' ) && is_file( DIR . '/notes.txt' ) && is_file( DIR . '/.htaccess' ) );
+	! is_file( DIR . '/general.php' ) && glob( DIR . '/*.tmp.*' ) === [] && is_file( DIR . '/notes.txt' ) && is_file( DIR . '/.htaccess' ) );
 unlink( DIR . '/notes.txt' );
 $remove();
 clearstatcache();
 chk( 'the empty directory goes', ! file_exists( DIR ) );
+
+// JPKCOM_POSTFILTER_SETTINGS_DIR may point to a directory others use as well.
+site_173( [], [ 'general' => $A ] );
+$foreign = [ 'cache.php' => "<?php\n// Page cache of the theme\nreturn [];\n", 'layout.php' => '', 'layout.php.tmp.bak' => 'notes', 'filter_groups.php' => "<?php return [ 'groups' => [] ];\n" ];
+foreach ( $foreign as $name => $content ) {
+	file_put_contents( DIR . '/' . $name, $content );
+}
+$remove();
+clearstatcache();
+$left = array_filter( $foreign, static fn( $content, $name ) => is_file( DIR . '/' . $name ) && file_get_contents( DIR . '/' . $name ) === $content, ARRAY_FILTER_USE_BOTH );
+chk( 'files of others with the same names stay', $left === $foreign && ! is_file( DIR . '/general.php' ), 'left: ' . implode( ', ', array_keys( $left ) ) );
+array_map( static fn( $name ) => @unlink( DIR . '/' . $name ), array_keys( $foreign ) );
 
 $GLOBALS['__multisite'] = true;
 old_file( 'general', $A, DIR . '/site-1' );

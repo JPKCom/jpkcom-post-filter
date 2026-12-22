@@ -233,7 +233,12 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
 
     $stored = (string) get_option( 'jpkcom_postfilter_rewrite_version', '' );
 
-    if ( $stored === JPKCOM_POSTFILTER_VERSION ) {
+    // 1.8.0: what this request loaded at its start may predate the update
+    // steps of another one. The migration below writes the whole General array
+    // back, and would undo them. If the other one is through, its flag still
+    // makes this request flush (init 999), or the rules just read are new.
+    jpkcom_postfilter_settings_refresh();
+    if ( (string) get_option( 'jpkcom_postfilter_rewrite_version', '' ) === JPKCOM_POSTFILTER_VERSION ) {
         return;
     }
 
@@ -277,6 +282,12 @@ function jpkcom_postfilter_maybe_flush_rewrites(): void {
     if ( get_option( 'jpkcom_postfilter_flush_rewrite', null ) === null ) {
         update_option( 'jpkcom_postfilter_flush_rewrite', '0', true );
     }
+    // 1.8.0: the update steps (init 98) belong to this version change and are
+    // through with it. See jpkcom_postfilter_update_step_due().
+    if ( get_option( 'jpkcom_postfilter_auto_inject_migrated' ) === '2' ) {
+        update_option( 'jpkcom_postfilter_auto_inject_migrated', '1', true );
+    }
+
 
     // 1.8.0: settings files a downgrade in between may have written again.
     if ( get_option( 'jpkcom_postfilter_settings_migrated' ) === 'done' ) {

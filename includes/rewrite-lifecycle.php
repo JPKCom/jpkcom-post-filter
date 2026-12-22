@@ -88,6 +88,15 @@ if ( ! function_exists( 'jpkcom_postfilter_clear_rewrite_flush' ) ) {
 
         update_option( 'jpkcom_postfilter_flush_rewrite', '0', true );
 
+        // The same with the flag itself, when a parallel request reset it
+        // first. If this request then saved the settings, its
+        // update_option( '1' ) would compare with the outdated '1' and write
+        // nothing, and the changed routes would answer with a 404.
+        if ( get_option( 'jpkcom_postfilter_flush_rewrite' ) !== '0' ) {
+            wp_cache_delete( 'alloptions', 'options' );
+            wp_cache_delete( 'jpkcom_postfilter_flush_rewrite', 'options' );
+        }
+
         // What the stored rules were built from, as `init` 999 saw it - that
         // is where the next request compares.
         if ( isset( $GLOBALS['jpkcom_postfilter_routes_now'] ) ) {
