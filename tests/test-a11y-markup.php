@@ -78,7 +78,7 @@ function jpkcom_postfilter_should_auto_inject( \WP_Query $query ): bool { return
 function jpkcom_postfilter_get_injected_post_type( \WP_Query $query ): string { return 'post'; }
 function jpkcom_postfilter_get_archive_base_url( string $pt ): string { return 'https://example.test/blog/'; }
 function jpkcom_postfilter_get_terms_for_group( array $group, array $active ): array { return []; }
-function jpkcom_postfilter_get_template_part( string $slug, string $name = '', array $args = [] ): void {}
+function jpkcom_postfilter_get_template_part( string $slug, string $name = '', array $args = [] ): void { $GLOBALS['__parts'][] = $slug; }
 function jpkcom_postfilter_zone_open(): void {}
 function jpkcom_postfilter_zone_close(): void {}
 
@@ -358,6 +358,15 @@ foreach ( [ 'templates', 'debug-templates' ] as $dir ) {
 		$f = $dir . '/partials/list/list-' . $layout . '.php';
 		chk( "{$f}: no aria-live", ! str_contains( (string) file_get_contents( __DIR__ . '/../' . $f ), 'aria-live' ) );
 		chk( "{$f}: identical to its pair", $dir !== 'debug-templates' || file_get_contents( __DIR__ . '/../' . $f ) === file_get_contents( __DIR__ . '/../templates/partials/list/list-' . $layout . '.php' ) );
+	}
+}
+
+// The wrapper of the list shortcode knows every layout, in debug mode too (1.8.0).
+foreach ( [ 'templates', 'debug-templates' ] as $dir ) {
+	foreach ( [ 'cards', 'rows', 'minimal', 'theme' ] as $layout ) {
+		$GLOBALS['__parts'] = [];
+		( static function ( string $file, string $layout ): void { include $file; } )( __DIR__ . '/../' . $dir . '/shortcodes/posts-list.php', $layout );
+		chk( "{$dir}: layout {$layout} renders list-{$layout}", $GLOBALS['__parts'] === [ 'partials/list/list-' . $layout ], json_encode( $GLOBALS['__parts'] ) );
 	}
 }
 

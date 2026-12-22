@@ -8,7 +8,7 @@
  *
  * Available variables:
  * @var WP_Query $query       The posts query object.
- * @var string   $layout      List layout: cards | rows | minimal.
+ * @var string   $layout      List layout: cards | rows | minimal | theme.
  * @var string   $post_type   Current post type slug.
  * @var string   $extra_class Additional CSS classes.
  *
