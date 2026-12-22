@@ -406,4 +406,37 @@ if ( $node === '' ) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+section( 'Right after an update: new template, old helpers.php' );
+
+// OPcache can hold the file of the version before for a moment, where
+// jpkcom_postfilter_unique_id() does not exist yet. A process of its own,
+// because helpers.php is loaded here.
+$old_helpers = <<<'PHP'
+define( 'ABSPATH', '/' );
+function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_html( $s ) { return esc_attr( $s ); }
+function esc_url( $s ) { return esc_attr( $s ); }
+function esc_attr_e( $s, $d = '' ) { echo esc_attr( $s ); }
+function esc_html_e( $s, $d = '' ) { echo esc_attr( $s ); }
+function esc_attr__( $s, $d = '' ) { return esc_attr( $s ); }
+function esc_html__( $s, $d = '' ) { return esc_attr( $s ); }
+function __( $s, $d = '' ) { return $s; }
+function _n( $a, $b, $n, $d = '' ) { return $n === 1 ? $a : $b; }
+function sanitize_html_class( $s ) { return $s; }
+function jpkcom_postfilter_term_link_attributes( ...$a ) { return [ 'aria' => '', 'attrs' => '', 'tag' => '' ]; }
+$filter_groups  = [ [ 'slug' => 'category', 'label' => 'Category', 'taxonomy' => 'category', 'terms' => [ (object) [ 'slug' => 'a', 'name' => 'A', 'count' => 1 ] ] ] ];
+$active_filters = [];
+$base_url       = '/blog/';
+$post_type      = 'post';
+$show_reset     = false;
+$reset_mode     = 'never';
+$extra_class    = '';
+require $argv[1];
+PHP;
+foreach ( [ 'templates', 'debug-templates' ] as $dir ) {
+	$html = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' -d display_errors=1 -r ' . escapeshellarg( $old_helpers ) . ' ' . escapeshellarg( dirname( __DIR__ ) . "/{$dir}/partials/filter/filter-dropdown.php" ) . ' 2>&1' );
+	chk( "{$dir}: the dropdown is complete, with a plain id", str_contains( $html, 'id="jpkpf-dp-category"' ) && str_contains( $html, 'aria-controls="jpkpf-dp-category"' ) && str_contains( $html, '</nav>' ) && ! str_contains( $html, 'Error' ), substr( trim( $html ), 0, 300 ) );
+}
+
 exit( summary() );

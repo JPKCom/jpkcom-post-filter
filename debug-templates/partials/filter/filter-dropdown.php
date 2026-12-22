@@ -34,7 +34,10 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
                 continue;
             }
 
-            $group_id     = jpkcom_postfilter_unique_id( 'jpkpf-dp-' . sanitize_html_class( $group['taxonomy'] ) );
+            // The function is new in 1.8.0: right after an update OPcache can
+            // still hold the old helpers.php next to this template.
+            $group_id     = 'jpkpf-dp-' . sanitize_html_class( $group['taxonomy'] );
+            $group_id     = function_exists( 'jpkcom_postfilter_unique_id' ) ? jpkcom_postfilter_unique_id( $group_id ) : $group_id;
             $term_slugs   = array_column( $group['terms'], 'slug' );
             $active_count = isset( $active_filters[ $group['taxonomy'] ] )
                 ? count( array_intersect( $term_slugs, $active_filters[ $group['taxonomy'] ] ) )
