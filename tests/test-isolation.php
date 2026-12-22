@@ -279,16 +279,12 @@ chk( 'without an object cache the rows are deleted from the table, others stay',
 switch_to_blog( 6 );
 chk( 'another site keeps its lists', get_option( 'jpkcom_postfilter_cache_generation', 0 ) === 0 );
 
-// Clean up.
-foreach ( array_reverse( glob( WP_CONTENT_DIR . '/{,.}*/{,.}*/{,.}*', GLOB_BRACE ) ?: [] ) as $f ) {
-	if ( is_file( $f ) ) {
-		@unlink( $f );
-	}
+// Clean up, only below WP_CONTENT_DIR. Not with glob( '.*' ): that matches ".." as
+// well, and up to 1.7.3 this deleted the files of other programs in the temp directory.
+$items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WP_CONTENT_DIR, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+foreach ( $items as $f ) {
+	$f->isDir() && ! $f->isLink() ? @rmdir( $f->getPathname() ) : @unlink( $f->getPathname() );
 }
-foreach ( array_reverse( glob( WP_CONTENT_DIR . '/{,.}*/{,.}*', GLOB_BRACE ) ?: [] ) as $f ) {
-	is_file( $f ) ? @unlink( $f ) : @rmdir( $f );
-}
-@rmdir( JPKCOM_POSTFILTER_SETTINGS_DIR );
 @rmdir( WP_CONTENT_DIR );
 
 printf( "\n  %d passed, %d failed\n", $GLOBALS['__pass'], $GLOBALS['__fail'] );
