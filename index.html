@@ -1,98 +1,17 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="generator" content="pandoc" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>JPKCom Plugin Docs</title>
-  <style>
-    code{white-space: pre-wrap;}
-    span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-    /* The extra [class] is a hack that increases specificity enough to
-       override a similar rule in reveal.js */
-    ul.task-list[class]{list-style: none;}
-    ul.task-list li input[type="checkbox"] {
-      font-size: inherit;
-      width: 0.8em;
-      margin: 0 0.8em 0.2em -1.6em;
-      vertical-align: middle;
-    }
-    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-    /* CSS for syntax highlighting */
-    html { -webkit-text-size-adjust: 100%; }
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      {   }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
-    code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
-    code span.er { color: #ff0000; font-weight: bold; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-    code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-  </style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simpledotcss/2.3.7/simple.min.css" />
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>JPKCom Post Filter</title>
+	<link rel="stylesheet" href="https://jpkcom.github.io/jpkcss/v1/jpkcss-brand.min.css">
 </head>
 <body>
-<header id="title-block-header">
-<h1 class="title">Plugin Documentation</h1>
+<a href="#_main">Skip to content</a>
+<header>
+<p><strong>Plugin Documentation</strong></p>
 </header>
+<main id="_main" tabindex="-1">
 <h1 id="jpkcom-post-filter">JPKCom Post Filter</h1>
 <p><strong>Plugin Name:</strong> JPKCom Post Filter<br />
 <strong>Plugin URI:</strong>
@@ -121,6 +40,24 @@ https://github.com/JPKCom/jpkcom-post-filter</p>
 <p>Filter any post type by taxonomy terms — SEO-friendly URLs, AJAX, and
 shortcodes included.</p>
 <hr />
+<nav aria-label="Contents">
+<ul>
+<li><a href="#description">Description</a></li>
+<li><a href="#installation">Installation</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#shortcodes">Shortcodes</a></li>
+<li><a href="#gutenberg-blocks">Gutenberg Blocks</a></li>
+<li><a href="#elementor-widgets">Elementor Widgets</a></li>
+<li><a href="#oxygen-builder-elements">Oxygen Builder Elements</a></li>
+<li><a href="#auto-inject-mode">Auto-Inject Mode</a></li>
+<li><a href="#template-overrides">Template Overrides</a></li>
+<li><a href="#css-customisation">CSS Customisation</a></li>
+<li><a href="#abilities-api">Abilities API</a></li>
+<li><a href="#developer-reference">Developer Reference</a></li>
+<li><a href="#faq">FAQ</a></li>
+<li><a href="#changelog">Changelog</a></li>
+</ul>
+</nav>
 <h2 id="description">Description</h2>
 <p><strong>JPKCom Post Filter</strong> adds faceted taxonomy filtering
 to any WordPress archive page or via shortcodes. Visitors can narrow
@@ -193,80 +130,74 @@ taxonomies you want as filter dimensions.</li>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <h3 id="general-settings">General Settings</h3>
+<div tabindex="0" aria-label="General Settings" role="region">
 <table>
-<colgroup>
-<col style="width: 38%" />
-<col style="width: 61%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Option</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Enabled Post Types</td>
 <td>Which post types to activate filtering for</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Internal Post Types in Lists</td>
 <td>Post types without public pages, such as testimonials or team
 members, that lists may show (since 1.8.0). See <em>Internal post types
 in lists</em></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Auto-Inject Filter</td>
 <td>Automatically add filter UI to the archive/blog pages of each ticked
 post type. The list shows the enabled post types and those named in a
 filter group; a post type you have just enabled appears after saving.
 See <em>Auto-Inject Mode</em></td>
 </tr>
-<tr>
+<tr class="even">
 <td>URL Endpoint</td>
 <td>URL path segment for filter URLs (default: <code>filter</code>)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Bare Endpoint Behaviour</td>
 <td>What happens when <code>/filter/</code> is accessed without filter
 terms: 404, redirect to blog homepage, or custom URL</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Max Filter Combinations</td>
 <td>Maximum simultaneous active filter groups (affects URL and JS)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Max. Filters per Group</td>
 <td>Maximum terms selectable within one filter group (0 = unlimited).
 Default 2 for new installations since 1.6.0; installations from before
 1.6.0 keep 3</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Debug Mode</td>
 <td>Use <code>debug-templates/</code> and write detailed logs to PHP
 error log</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>Crawlers &amp; SEO</strong> (since 1.5.0). Every combination
 of filter terms is its own URL; these settings keep that space small
 without locking any crawler out of content. Each can also be pinned in
 <code>wp-config.php</code> (the field is then shown locked).</p>
+<div tabindex="0" aria-label="General Settings 2" role="region">
 <table>
-<colgroup>
-<col style="width: 26%" />
-<col style="width: 30%" />
-<col style="width: 43%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Option</th>
 <th>Default</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Filter Links for Crawlers</td>
 <td>Single terms only</td>
 <td>What a term button links to for clients without JavaScript: its own
@@ -275,7 +206,7 @@ limits (<code>combo</code>), or nothing (<code>none</code>). Visitors
 with JavaScript can always combine terms. Constant
 <code>JPKCOM_POSTFILTER_LINK_MODE</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Indexable Filter Pages</td>
 <td>1</td>
 <td>Filter pages with up to this many terms are
@@ -285,7 +216,7 @@ which replaces the noindex; unknown terms or no results → always
 <code>noindex, nofollow</code>, no canonical. Constant
 <code>JPKCOM_POSTFILTER_INDEX_MAX_TERMS</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Canonical: Single Term</td>
 <td>Term archive</td>
 <td>Canonical of a filter page with one term (since 1.7.0):
@@ -299,7 +230,7 @@ Yoast. From page 2 on, as long as one-term filter pages may be indexed
 paginated filter page itself; with <code>off</code> there is none (since
 1.7.1). Constant <code>JPKCOM_POSTFILTER_CANONICAL_SINGLE</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Canonical: Multiple Terms</td>
 <td>Archive base</td>
 <td>Canonical of a filter page with two or more terms (since 1.7.0):
@@ -313,40 +244,40 @@ canonical at all. From page 2 on these pages follow <em>Indexable Filter
 Pages</em> with a canonical to themselves (since 1.7.1). Constant
 <code>JPKCOM_POSTFILTER_CANONICAL_MULTI</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Max. Terms in Total</td>
 <td>0 (off)</td>
 <td>Cap across all groups, enforced by the filter bar and the server.
 Constant <code>JPKCOM_POSTFILTER_MAX_TERMS_TOTAL</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Strict Filter URLs</td>
 <td>on</td>
 <td>301 every other spelling of a selection to its canonical URL; reject
 impossible paths before the database is queried. Constant
 <code>JPKCOM_POSTFILTER_STRICT_URLS</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Invalid Combinations</td>
 <td>410</td>
 <td>Status for paths beyond the limits (410 or 404). Constant
 <code>JPKCOM_POSTFILTER_REJECT_STATUS</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Unknown Terms in URLs</td>
 <td>Redirect</td>
 <td><code>redirect</code> to the selection without them,
 <code>noindex</code>, or <code>reject</code>. Constant
 <code>JPKCOM_POSTFILTER_UNKNOWN_TERMS_ACTION</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Query Strings on Filter URLs</td>
 <td>off</td>
 <td>301 <code>/filter/x/?a=b</code> to <code>/filter/x/</code>; keep
 parameters via the <code>jpkcom_postfilter_strip_query_allowlist</code>
 filter. Constant <code>JPKCOM_POSTFILTER_STRIP_QUERY</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>robots.txt Rules</td>
 <td>Disallow combinations</td>
 <td>Rules appended to WordPress’s virtual robots.txt (shown on the
@@ -355,6 +286,7 @@ settings page for copying into a physical file). Constant
 </tr>
 </tbody>
 </table>
+</div>
 <p>The existing caps can be pinned too:
 <code>JPKCOM_POSTFILTER_MAX_FILTERS_PER_GROUP</code>,
 <code>JPKCOM_POSTFILTER_MAX_FILTER_COMBOS</code>.</p>
@@ -372,92 +304,88 @@ the moment</em>.</p>
 <h3 id="filter-groups">Filter Groups</h3>
 <p>Each filter group maps a taxonomy to a URL position. Groups are
 applied in the configured order:</p>
-<pre><code>/archive-base/filter/{group-1-slugs}/{group-2-slugs}/
+<pre tabindex="0"><code>/archive-base/filter/{group-1-slugs}/{group-2-slugs}/
 /blog/filter/web-design+marketing/wordpress/</code></pre>
 <p>Configure groups at <strong>Post Filter → Filter Groups</strong>.
 Each group has:</p>
+<div tabindex="0" aria-label="Filter Groups" role="region">
 <table>
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 65%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Taxonomy</td>
 <td>Select an existing WP taxonomy, or enable “Register as new taxonomy”
 to create one</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Label</td>
 <td>Displayed in the filter bar (and as admin label for new
 taxonomies)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Post Types</td>
 <td>Which archive pages this group appears on (empty = all enabled post
 types)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Order</td>
 <td>Numeric sort position — determines URL segment order</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Enabled</td>
 <td>Toggle group on/off without deleting it</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>Creating new taxonomies</strong> — When “Register as new
 WordPress taxonomy” is checked, additional fields appear:</p>
+<div tabindex="0" aria-label="Filter Groups 2" role="region">
 <table>
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 65%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Field</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Taxonomy Slug</td>
 <td>Unique identifier, lowercase letters and hyphens</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Plural Label</td>
 <td>Used where WordPress shows the plural, e.g. in the admin menu; empty
 = the label (since 1.8.0)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Rewrite Slug</td>
 <td>URL prefix for term archive pages</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Hierarchical</td>
 <td>Category-like (parent/child) or tag-like (flat)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Public</td>
 <td>Enable frontend term archive pages</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Admin Column</td>
 <td>Show taxonomy as column in post list table</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>REST API</td>
 <td>Expose in REST API (required for Gutenberg)</td>
 </tr>
 </tbody>
 </table>
+</div>
 <blockquote>
 <p><strong>Note:</strong> Removing a filter group that registered a
 custom taxonomy unregisters that taxonomy: its archive pages stop
@@ -481,55 +409,53 @@ typography and link colors.</p>
 (default, hover, active), border radius, and font size.</p>
 <p><strong>Tab: Color Schemes</strong> — Choose a preset color scheme.
 Custom variable overrides from the other tabs are applied on top.</p>
+<div tabindex="0" aria-label="Layout &amp; Design" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Scheme</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Default</td>
 <td>WordPress blue accent, light backgrounds</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Dark</td>
 <td>Dark backgrounds, light text, blue accent</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Contrast</td>
 <td>Red reset button for stronger visual differentiation</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Monochrome</td>
 <td>Black, white, and grey only — no color accent</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>Tab: Advanced</strong> — Stylesheet mode, filter interaction,
 pagination position, and custom CSS.</p>
+<div tabindex="0" aria-label="Layout &amp; Design 2" role="region">
 <table>
-<colgroup>
-<col style="width: 29%" />
-<col style="width: 29%" />
-<col style="width: 41%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Setting</th>
 <th>Options</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Stylesheet Mode</td>
 <td>Full / Variables only / Disabled</td>
 <td>Full loads the complete plugin CSS; Variables only outputs only the
 <code>:root</code> block as inline style; Disabled loads nothing</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Load CSS and JavaScript only where needed</td>
 <td>on/off (default: off)</td>
 <td>Loads the plugin’s files only on pages with a filter bar, a post
@@ -537,12 +463,12 @@ list or a pagination of this plugin (since 1.8.0). Leave it off if a
 filter is loaded into the page later, for example in a popup; the filter
 <code>jpkcom_postfilter_load_assets</code> decides for single pages</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Reset Button Visibility</td>
 <td>Always / On selection / Never</td>
 <td>Controls when the “Reset filters” link is shown</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Plus/Minus Mode</td>
 <td>on/off</td>
 <td>Adds +/– icons; clicking the label selects a filter exclusively, the
@@ -550,52 +476,51 @@ filter is loaded into the page later, for example in a popup; the filter
 current selection or removes it. Both can be reached with the Tab
 key</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Show More Button</td>
 <td>on/off + threshold</td>
 <td>Hides filters beyond the threshold behind a <code>…</code> toggle;
 selected filters stay visible (not available in Dropdown layout)</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Pagination Position</td>
 <td>Below / Above / Both</td>
 <td>Auto-inject only; shortcode pagination is placed manually</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Custom CSS</td>
 <td>textarea</td>
 <td>Additional rules appended after the plugin stylesheet</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="cache-performance">Cache &amp; Performance</h3>
 <p>Enable or disable individual cache layers, set the transient TTL, and
 clear caches from <strong>Post Filter → Cache</strong>.</p>
+<div tabindex="0" aria-label="Cache &amp; Performance" role="region">
 <table>
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 65%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Layer</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Object Cache</td>
 <td><code>wp_cache_*</code> for the results of the post lists, and APCu
 where it is installed; invalidated when a post or term is saved or
 deleted</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Transient Cache</td>
 <td><code>get/set_transient</code> for taxonomy term lists; invalidated
 on term changes</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>The settings are read from the database (one autoloaded option per
 page of the menu). Up to 1.7.3 a file in
 <code>wp-content/.ht.jpkcom-post-filter-settings/</code> was read first;
@@ -649,7 +574,7 @@ settings files, the cached term lists and options that only hold a
 state. <strong>The settings and the terms of custom taxonomies
 stay,</strong> so installing the plugin again continues where you left
 off. To remove the settings too:</p>
-<div class="sourceCode" id="cb2"><pre
+<div class="sourceCode" id="cb2"><pre tabindex="0"
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> option delete jpkcom_postfilter_general jpkcom_postfilter_filter_groups jpkcom_postfilter_layout <span class="dt">\</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  jpkcom_postfilter_cache jpkcom_postfilter_server_rules jpkcom_postfilter_rewrite_version <span class="dt">\</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  jpkcom_postfilter_settings_migrated jpkcom_postfilter_settings_conflict <span class="dt">\</span></span>
@@ -667,19 +592,16 @@ FrankenPHP</strong>, <strong>Ferron 3</strong>, <strong>Ferron
 2.8</strong> and <strong>OpenLiteSpeed</strong>. The server PHP runs on
 is detected and its tab preselected.</p>
 <p>Each tab contains, as far as the server allows:</p>
+<div tabindex="0" aria-label="Server Rules" role="region">
 <table>
-<colgroup>
-<col style="width: 30%" />
-<col style="width: 70%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Part</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Reject before PHP</td>
 <td>Answers filter URLs with more terms per group, or more segments,
 than the plugin accepts - with the same 410 (or 404) status,
@@ -689,12 +611,12 @@ than the plugin accepts - with the same 410 (or 404) status,
 <code>Cache-Control: no-store</code>. Not available for Ferron 2.8 (no
 tested rule) and without headers on OpenLiteSpeed</td>
 </tr>
-<tr>
+<tr class="even">
 <td>robots.txt</td>
 <td>How <code>/robots.txt</code> reaches WordPress, so the plugin’s
 robots.txt lines are served</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Rate limit</td>
 <td>For filter URLs requested <strong>without any cookie</strong>: a cap
 on concurrent renders, a site-wide rate, a per-IP rate and a separate
@@ -704,16 +626,17 @@ workers (default 8) and the render time of a filter page (default 0.4
 s). Not possible in <code>.htaccess</code> or on OpenLiteSpeed; reduced
 on Ferron</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Check after installing</td>
 <td>curl commands to verify the rule</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Page cache</td>
 <td>When to purge it</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p><strong>The rules never reject a URL the plugin serves with the
 current settings.</strong> Rules pasted into a server configuration do
 not change by themselves, so follow the order on the page: when
@@ -803,48 +726,45 @@ behind.</p>
 <h3
 id="jpkcom_postfilter_filter"><code>[jpkcom_postfilter_filter]</code></h3>
 <p>Renders the filter bar.</p>
+<div tabindex="0" aria-label="[jpkcom_postfilter_filter]" role="region">
 <table>
-<colgroup>
-<col style="width: 39%" />
-<col style="width: 28%" />
-<col style="width: 32%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Attribute</th>
 <th>Values</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>post_type</code></td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>layout</code></td>
 <td><code>bar</code> / <code>columns</code> / <code>sidebar</code> /
 <code>dropdown</code></td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>groups</code></td>
 <td>comma-separated group slugs</td>
 <td>all groups</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>reset</code></td>
 <td><code>true</code> / <code>false</code> / <code>always</code></td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>class</code></td>
 <td>string</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>The <code>reset</code> attribute overrides the global Reset Button
 Visibility setting: <code>false</code> forces “never”,
 <code>always</code> forces “always”, <code>true</code> uses the backend
@@ -852,54 +772,51 @@ setting.</p>
 <h3
 id="jpkcom_postfilter_list"><code>[jpkcom_postfilter_list]</code></h3>
 <p>Renders the filtered post list.</p>
+<div tabindex="0" aria-label="[jpkcom_postfilter_list]" role="region">
 <table>
-<colgroup>
-<col style="width: 39%" />
-<col style="width: 28%" />
-<col style="width: 32%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Attribute</th>
 <th>Values</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>post_type</code></td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>layout</code></td>
 <td><code>cards</code> / <code>rows</code> / <code>minimal</code> /
 <code>theme</code></td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>limit</code></td>
 <td>integer</td>
 <td><code>-1</code> (all)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>orderby</code></td>
 <td><code>date</code> / <code>title</code> / <code>menu_order</code> /
 <code>modified</code> / <code>rand</code></td>
 <td><code>date</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>order</code></td>
 <td><code>ASC</code> / <code>DESC</code></td>
 <td><code>DESC</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>class</code></td>
 <td>string</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h4 id="internal-post-types-in-lists">Internal post types in lists</h4>
 <p><em>Since 1.8.0</em> a list shows post types with public content, and
 internal ones only if an administrator has allowed them under
@@ -931,29 +848,32 @@ id="jpkcom_postfilter_pagination"><code>[jpkcom_postfilter_pagination]</code></h
 <p>Renders pagination for the filtered list. Must be placed after
 <code>[jpkcom_postfilter_list]</code>. Returns empty output when there
 is only one page.</p>
+<div tabindex="0" aria-label="[jpkcom_postfilter_pagination]"
+role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Attribute</th>
 <th>Values</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>post_type</code></td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>class</code></td>
 <td>string</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="example">Example</h3>
-<pre><code>[jpkcom_postfilter_filter post_type=&quot;portfolio&quot; layout=&quot;dropdown&quot;]
+<pre tabindex="0"><code>[jpkcom_postfilter_filter post_type=&quot;portfolio&quot; layout=&quot;dropdown&quot;]
 [jpkcom_postfilter_list post_type=&quot;portfolio&quot; layout=&quot;cards&quot; limit=&quot;12&quot;]
 [jpkcom_postfilter_pagination post_type=&quot;portfolio&quot;]</code></pre>
 <p>Use the interactive shortcode builder at <strong>Post Filter →
@@ -965,97 +885,103 @@ Post Filter</strong> block category. They work in the classic Block
 Editor and in the Full Site Editor (FSE).</p>
 <h3 id="post-filter">Post Filter</h3>
 <p>Renders the filter/facets UI.</p>
+<div tabindex="0" aria-label="Post Filter" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Setting</th>
 <th>Options</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Bar / Sidebar / Dropdown / Columns</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Filter Groups</td>
 <td>comma-separated slugs</td>
 <td>all groups</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Reset Button</td>
 <td>Default / Always / Never</td>
 <td>backend setting</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-list">Post List</h3>
 <p>Renders the filtered post listing.</p>
+<div tabindex="0" aria-label="Post List" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Setting</th>
 <th>Options</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Cards / Rows / Minimal / Theme</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Posts per Page</td>
 <td>-1 to 100</td>
 <td><code>5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Order By</td>
 <td>Date / Title / Menu Order</td>
 <td><code>date</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Order</td>
 <td>ASC / DESC</td>
 <td><code>DESC</code></td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-pagination">Post Pagination</h3>
 <p>Renders pagination for the post listing. Can be placed both
 <strong>above and below</strong> the Post List block — the plugin
 pre-scans the block tree before rendering to ensure pagination works at
 any position. Shows a static preview with example pages in the
 editor.</p>
+<div tabindex="0" aria-label="Post Pagination" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Setting</th>
 <th>Options</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>any registered post type</td>
 <td><code>post</code></td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="block-placement-notes">Block placement notes</h3>
 <ul>
 <li>All three blocks must use the same <strong>Post Type</strong>
@@ -1071,7 +997,7 @@ previews.</li>
 </ul>
 <h3 id="building-from-source">Building from source</h3>
 <p>Block editor scripts require a build step:</p>
-<div class="sourceCode" id="cb4"><pre
+<div class="sourceCode" id="cb4"><pre tabindex="0"
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build</span></code></pre></div>
 <p>Built files are output to <code>blocks/build/</code>. The plugin
@@ -1082,116 +1008,112 @@ skips block registration when the build directory is missing.</p>
 Filter</strong> widget category. They are only loaded when Elementor is
 active.</p>
 <h3 id="post-filter-1">Post Filter</h3>
+<div tabindex="0" aria-label="Post Filter 2" role="region">
 <table>
-<colgroup>
-<col style="width: 37%" />
-<col style="width: 25%" />
-<col style="width: 37%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Select</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Select (Default / Bar / Sidebar / Dropdown / Columns)</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Filter Groups</td>
 <td>Text (comma-separated slugs)</td>
 <td>all groups</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Reset Button</td>
 <td>Select (Default / Always / Never)</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>CSS Class</td>
 <td>Text</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-list-1">Post List</h3>
+<div tabindex="0" aria-label="Post List 2" role="region">
 <table>
-<colgroup>
-<col style="width: 37%" />
-<col style="width: 25%" />
-<col style="width: 37%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Select</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Select (Default / Cards / Rows / Minimal / Theme)</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Posts per Page</td>
 <td>Number (-1 to 100)</td>
 <td><code>5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Order By</td>
 <td>Select (Date / Title / Menu Order / Modified / Random)</td>
 <td><code>date</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Order</td>
 <td>Select (DESC / ASC)</td>
 <td><code>DESC</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>CSS Class</td>
 <td>Text</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-pagination-1">Post Pagination</h3>
+<div tabindex="0" aria-label="Post Pagination 2" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Select</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>CSS Class</td>
 <td>Text</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="widget-placement-notes">Widget placement notes</h3>
 <ul>
 <li>All three widgets must use the same <strong>Post Type</strong> to
@@ -1209,101 +1131,97 @@ placement.</li>
 <strong>Post Filter</strong> section in the Oxygen Add Elements panel.
 They are only loaded when Oxygen Builder is active.</p>
 <h3 id="post-filter-2">Post Filter</h3>
+<div tabindex="0" aria-label="Post Filter 3" role="region">
 <table>
-<colgroup>
-<col style="width: 37%" />
-<col style="width: 25%" />
-<col style="width: 37%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Dropdown</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Dropdown (Default / Bar / Sidebar / Dropdown / Columns)</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Filter Groups</td>
 <td>Text (comma-separated slugs)</td>
 <td>all groups</td>
 </tr>
-<tr>
+<tr class="even">
 <td>Reset Button</td>
 <td>Dropdown (Default / Always / Never)</td>
 <td>backend setting</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-list-2">Post List</h3>
+<div tabindex="0" aria-label="Post List 3" role="region">
 <table>
-<colgroup>
-<col style="width: 37%" />
-<col style="width: 25%" />
-<col style="width: 37%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Dropdown</td>
 <td><code>post</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Layout</td>
 <td>Dropdown (Default / Cards / Rows / Minimal / Theme)</td>
 <td>backend setting</td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Posts per Page</td>
 <td>Text (-1 = all)</td>
 <td><code>5</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td>Order By</td>
 <td>Dropdown (Date / Title / Menu Order / Modified / Random)</td>
 <td><code>date</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td>Order</td>
 <td>Dropdown (Descending / Ascending)</td>
 <td><code>DESC</code></td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="post-pagination-2">Post Pagination</h3>
+<div tabindex="0" aria-label="Post Pagination 3" role="region">
 <table>
 <thead>
-<tr>
+<tr class="header">
 <th>Control</th>
 <th>Type</th>
 <th>Default</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td>Post Type</td>
 <td>Dropdown</td>
 <td><code>post</code></td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="element-placement-notes">Element placement notes</h3>
 <ul>
 <li>All three elements must use the same <strong>Post Type</strong> to
@@ -1365,7 +1283,7 @@ when debug mode is on)</li>
 to
 <code>themes/your-theme/jpkcom-post-filter/partials/list/list-cards.php</code>.</p>
 <h3 id="available-templates">Available templates</h3>
-<pre><code>partials/filter/filter-bar.php       ← Horizontal bar layout
+<pre tabindex="0"><code>partials/filter/filter-bar.php       ← Horizontal bar layout
 partials/filter/filter-columns.php   ← Columns layout
 partials/filter/filter-sidebar.php   ← Sidebar layout
 partials/filter/filter-dropdown.php  ← Dropdown layout
@@ -1378,7 +1296,7 @@ shortcodes/filter.php                ← Shortcode wrapper → delegates to part
 shortcodes/posts-list.php            ← Shortcode wrapper → delegates to partials/list/
 shortcodes/pagination.php            ← Shortcode wrapper → delegates to partials/pagination/</code></pre>
 <h3 id="template-action-hooks">Template action hooks</h3>
-<div class="sourceCode" id="cb6"><pre
+<div class="sourceCode" id="cb6"><pre tabindex="0"
 class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Fires before and after every template part</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_before_template_part&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>add_action( <span class="st">&#39;jpkcom_postfilter_after_template_part&#39;</span><span class="ot">,</span>  <span class="kw">function</span>( <span class="va">$path</span><span class="ot">,</span> <span class="va">$slug</span><span class="ot">,</span> <span class="va">$name</span><span class="ot">,</span> <span class="va">$args</span> ) { ... }<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">4</span> )<span class="ot">;</span></span></code></pre></div>
@@ -1387,25 +1305,25 @@ class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#c
 <p>All styles use CSS custom properties prefixed <code>--jpkpf-</code>.
 Override them in your theme stylesheet, via the CSS Variables fields in
 <strong>Layout &amp; Design</strong>, or via the Custom CSS field:</p>
-<div class="sourceCode" id="cb7"><pre
+<div class="sourceCode" id="cb7"><pre tabindex="0"
 class="sourceCode css"><code class="sourceCode css"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="in">:root</span> {</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary</span><span class="ch">:</span>             <span class="cn">#0073aa</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary-hover</span><span class="ch">:</span>       <span class="cn">#005d8c</span><span class="op">;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-bg</span><span class="ch">:</span>           <span class="cn">#f0f0f1</span><span class="op">;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-bg</span><span class="ch">:</span>    <span class="cn">#0073aa</span><span class="op">;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-color</span><span class="ch">:</span> <span class="cn">#ffffff</span><span class="op">;</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-radius</span><span class="ch">:</span>       <span class="dv">3</span><span class="dt">px</span><span class="op">;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-gap</span><span class="ch">:</span>                 <span class="dv">0.5</span><span class="dt">rem</span><span class="op">;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-card-radius</span><span class="ch">:</span>         <span class="dv">4</span><span class="dt">px</span><span class="op">;</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-transition</span><span class="ch">:</span>          <span class="dv">0.2</span><span class="dt">s</span> <span class="dv">ease</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary</span>:             <span class="cn">#0073aa</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-primary-hover</span>:       <span class="cn">#005d8c</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-bg</span>:           <span class="cn">#f0f0f1</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-bg</span>:    <span class="cn">#0073aa</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-active-color</span>: <span class="cn">#ffffff</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-filter-radius</span>:       <span class="dv">3</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-gap</span>:                 <span class="dv">0.5</span><span class="dt">rem</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-card-radius</span>:         <span class="dv">4</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">--jpkpf-transition</span>:          <span class="dv">0.2</span><span class="dt">s</span> <span class="dv">ease</span><span class="op">;</span></span>
 <span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 <p>In plus/minus mode (markup since 1.8.0) a filter is a pair of
 controls in one wrapper; the icon is a button of its own next to the
 label, not inside it any more:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode html"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-pm-item&quot;</span><span class="dt">&gt;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">a</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-filter-btn&quot;</span><span class="ot"> </span><span class="er">…</span><span class="dt">&gt;</span>Label<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> type</span><span class="op">=</span><span class="st">&quot;button&quot;</span><span class="ot"> class</span><span class="op">=</span><span class="st">&quot;jpkpf-filter-btn jpkpf-pm-toggle&quot;</span><span class="ot"> aria-label</span><span class="op">=</span><span class="st">&quot;Add Label to the selection&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<div class="sourceCode" id="cb8"><pre tabindex="0"
+class="sourceCode html"><code class="sourceCode html"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">span</span> <span class="er">class</span><span class="ot">=</span><span class="st">&quot;jpkpf-pm-item&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">a</span> <span class="er">class</span><span class="ot">=</span><span class="st">&quot;jpkpf-filter-btn&quot;</span> <span class="er">…</span><span class="dt">&gt;</span>Label<span class="dt">&lt;/</span><span class="kw">a</span><span class="dt">&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">button</span> <span class="er">type</span><span class="ot">=</span><span class="st">&quot;button&quot;</span> <span class="er">class</span><span class="ot">=</span><span class="st">&quot;jpkpf-filter-btn jpkpf-pm-toggle&quot;</span> <span class="er">aria-label</span><span class="ot">=</span><span class="st">&quot;Add Label to the selection&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span></code></pre></div>
 <hr />
 <h2 id="abilities-api">Abilities API</h2>
@@ -1414,30 +1332,28 @@ machine-readable capabilities that AI assistants, MCP clients and
 automation tools can discover and call. This plugin registers two of
 them, both <strong>read-only</strong>, so an assistant can answer
 questions about your posts without scraping the front end.</p>
+<div tabindex="0" aria-label="Abilities API" role="region">
 <table>
-<colgroup>
-<col style="width: 39%" />
-<col style="width: 60%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Ability</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>jpkcom-post-filter/list-filters</code></td>
 <td>Reports which taxonomies and terms a post type can be filtered by,
 with a post count per term</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>jpkcom-post-filter/query-posts</code></td>
 <td>Runs a filtered, paginated query and returns the matching posts plus
 a shareable filter URL</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>The point of the pair is that the first one removes the guesswork
 from the second: an assistant looks up the real taxonomy keys and term
 slugs, then filters with values that exist. A filter naming a taxonomy
@@ -1446,12 +1362,12 @@ your site does not have is rejected with an error listing the valid ones
 <h3 id="what-a-call-looks-like">What a call looks like</h3>
 <p>Both are reachable at <code>/wp-json/wp-abilities/v1/</code>. Because
 they only read, they answer on <code>GET</code>:</p>
-<pre><code>GET /wp-json/wp-abilities/v1/abilities/jpkcom-post-filter/list-filters/run?input[post_type]=post
+<pre tabindex="0"><code>GET /wp-json/wp-abilities/v1/abilities/jpkcom-post-filter/list-filters/run?input[post_type]=post
 
 { &quot;post_type&quot;: &quot;post&quot;,
   &quot;groups&quot;: [ { &quot;taxonomy&quot;: &quot;category&quot;, &quot;label&quot;: &quot;Kategorie&quot;,
                 &quot;terms&quot;: [ { &quot;slug&quot;: &quot;allgemein&quot;, &quot;name&quot;: &quot;Allgemein&quot;, &quot;count&quot;: 2 }, … ] } ] }</code></pre>
-<pre><code>GET /wp-json/wp-abilities/v1/abilities/jpkcom-post-filter/query-posts/run
+<pre tabindex="0"><code>GET /wp-json/wp-abilities/v1/abilities/jpkcom-post-filter/query-posts/run
       ?input[post_type]=post&amp;input[filters][category][]=allgemein&amp;input[per_page]=3
 
 { &quot;post_type&quot;: &quot;post&quot;, &quot;filters&quot;: { &quot;category&quot;: [ &quot;allgemein&quot; ] },
@@ -1492,11 +1408,11 @@ not something specific to this plugin.</li>
 it</h3>
 <p>Add this to <code>wp-config.php</code> to register nothing at
 all:</p>
-<div class="sourceCode" id="cb11"><pre
+<div class="sourceCode" id="cb11"><pre tabindex="0"
 class="sourceCode php"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_POSTFILTER_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep the abilities but raise the bar for running them, filter the
 capability:</p>
-<div class="sourceCode" id="cb12"><pre
+<div class="sourceCode" id="cb12"><pre tabindex="0"
 class="sourceCode php"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_postfilter_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">fn</span>()<span class="ot">:</span> <span class="dt">string</span> =&gt; <span class="st">&#39;edit_posts&#39;</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep them out of MCP clients while leaving the REST route intact,
 or the other way round, use <code>jpkcom_postfilter_ability_meta</code>
@@ -1509,63 +1425,60 @@ layer documentation, template action hooks, and implementation
 notes.</p>
 <h3 id="constants-wp-config.php-overridable">Constants (wp-config.php
 overridable)</h3>
+<div tabindex="0" aria-label="Constants (wp-config.php overridable)"
+role="region">
 <table>
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 32%" />
-<col style="width: 32%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Constant</th>
 <th>Default</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_VERSION</code></td>
 <td>the header <code>Version:</code></td>
 <td>Plugin version - do not override</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_BASENAME</code></td>
 <td><code>plugin_basename(__FILE__)</code></td>
 <td>Plugin basename</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_PLUGIN_PATH</code></td>
 <td><code>plugin_dir_path(__FILE__)</code></td>
 <td>Absolute plugin path</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_PLUGIN_URL</code></td>
 <td><code>plugin_dir_url(__FILE__)</code></td>
 <td>Plugin URL</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_SETTINGS_DIR</code></td>
 <td><code>WP_CONTENT_DIR . '/.ht.jpkcom-post-filter-settings'</code></td>
 <td>Where 1.7.3 and older kept the settings files (inside
 <code>wp-content</code>). Only used to take them over and remove them;
 can be deleted from <code>wp-config.php</code> afterwards</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_CACHE_ENABLED</code></td>
 <td><code>true</code></td>
 <td>Master cache toggle</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_DEBUG</code></td>
 <td><code>WP_DEBUG</code></td>
 <td>Enables debug mode and debug templates</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_URL_ENDPOINT</code></td>
 <td><code>'filter'</code></td>
 <td>URL path segment</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_ABILITIES</code></td>
 <td><code>true</code></td>
 <td>Registers the WordPress Abilities API integration. Set to
@@ -1574,19 +1487,16 @@ entirely.</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>URL and crawler settings: each of these also exists as a setting
 under <strong>General</strong>; a defined constant wins and locks the
 field. Every value also passes the filter
 <code>jpkcom_postfilter_{setting key}</code>.</p>
+<div tabindex="0" aria-label="Constants (wp-config.php overridable) 2"
+role="region">
 <table>
-<colgroup>
-<col style="width: 24%" />
-<col style="width: 31%" />
-<col style="width: 21%" />
-<col style="width: 21%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Constant</th>
 <th>Setting key</th>
 <th>Default</th>
@@ -1594,78 +1504,78 @@ field. Every value also passes the filter
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_MAX_FILTERS_PER_GROUP</code></td>
 <td><code>max_filters_per_group</code></td>
 <td><code>2</code> (new installations since 1.6.0; existing ones keep
 <code>3</code>)</td>
 <td>Terms per group as they appear in the URL (0 = unlimited)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_MAX_FILTER_COMBOS</code></td>
 <td><code>max_filter_combos</code></td>
 <td><code>3</code></td>
 <td>Active filter groups (0 = unlimited)</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_MAX_TERMS_TOTAL</code></td>
 <td><code>max_terms_total</code></td>
 <td><code>0</code></td>
 <td>Terms across all groups (0 = off)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_LINK_MODE</code></td>
 <td><code>filter_link_mode</code></td>
 <td><code>'single'</code></td>
 <td><code>single</code> / <code>combo</code> / <code>none</code> - what
 term buttons link to</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_INDEX_MAX_TERMS</code></td>
 <td><code>seo_index_max_terms</code></td>
 <td><code>1</code></td>
 <td>Filter pages with up to N terms are <code>index, follow</code> (0 =
 none)</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_STRICT_URLS</code></td>
 <td><code>strict_urls</code></td>
 <td><code>true</code></td>
 <td>Request guard on/off</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_REJECT_STATUS</code></td>
 <td><code>reject_status</code></td>
 <td><code>410</code></td>
 <td><code>404</code> or <code>410</code> for impossible filter URLs</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_UNKNOWN_TERMS_ACTION</code></td>
 <td><code>unknown_terms_action</code></td>
 <td><code>'redirect'</code></td>
 <td><code>redirect</code> / <code>noindex</code> /
 <code>reject</code></td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_ROBOTS_TXT</code></td>
 <td><code>robots_txt_mode</code></td>
 <td><code>'deep'</code></td>
 <td><code>deep</code> / <code>all</code> / <code>off</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_STRIP_QUERY</code></td>
 <td><code>strip_query</code></td>
 <td><code>false</code></td>
 <td>301 filter URLs with a query string to the bare path</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_CANONICAL_SINGLE</code></td>
 <td><code>canonical_single</code></td>
 <td><code>'archive'</code></td>
 <td><code>archive</code> / <code>filter</code> / <code>off</code> -
 canonical of a one-term page</td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_CANONICAL_MULTI</code></td>
 <td><code>canonical_multi</code></td>
 <td><code>'home'</code></td>
@@ -1674,62 +1584,61 @@ canonical of a page with two or more terms</td>
 </tr>
 </tbody>
 </table>
+</div>
 <p>Constant only, no setting:</p>
+<div tabindex="0" aria-label="Constants (wp-config.php overridable) 3"
+role="region">
 <table>
-<colgroup>
-<col style="width: 35%" />
-<col style="width: 32%" />
-<col style="width: 32%" />
-</colgroup>
 <thead>
-<tr>
+<tr class="header">
 <th>Constant</th>
 <th>Default</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_ROBOTS_HEADER</code></td>
 <td><code>true</code></td>
 <td>Sends <code>X-Robots-Tag</code> on filter pages that are not
 <code>index, follow</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_LINK_MAX_TERMS</code></td>
 <td><code>0</code> (no extra limit)</td>
 <td>Depth limit for links in <code>combo</code> mode</td>
 </tr>
-<tr>
+<tr class="odd">
 <td><code>JPKCOM_POSTFILTER_PAGECACHE_MAX_TERMS</code></td>
 <td><code>0</code> (off)</td>
 <td>Above N terms the page sets <code>DONOTCACHEPAGE</code></td>
 </tr>
-<tr>
+<tr class="even">
 <td><code>JPKCOM_POSTFILTER_QUERY_CACHE_MAX_TERMS</code></td>
 <td><code>1</code></td>
 <td>Selections with more terms skip the query cache</td>
 </tr>
 </tbody>
 </table>
+</div>
 <h3 id="javascript-data-attributes">JavaScript data attributes</h3>
-<div class="sourceCode" id="cb13"><pre
+<div class="sourceCode" id="cb13"><pre tabindex="0"
 class="sourceCode html"><code class="sourceCode html"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Auto-inject mode: plugin adds data-jpkpf-wrapper automatically --&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-wrapper data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/blog/&quot;</span><span class="dt">&gt;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span> <span class="er">data-jpkpf-wrapper</span> <span class="er">data-jpkpf-base-url</span><span class="ot">=</span><span class="st">&quot;/blog/&quot;</span><span class="dt">&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">nav</span> <span class="er">data-jpkpf-filter-bar</span> <span class="er">data-jpkpf-post-type</span><span class="ot">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span> <span class="er">data-jpkpf-results</span> <span class="er">data-jpkpf-post-type</span><span class="ot">=</span><span class="st">&quot;post&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Shortcode / Block / Elementor / Oxygen mode: paired by data-jpkpf-post-type --&gt;</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-filter-bar data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="ot"> data-jpkpf-base-url</span><span class="op">=</span><span class="st">&quot;/portfolio/&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> data-jpkpf-results data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span><span class="ot"> data-jpkpf-pagination data-jpkpf-post-type</span><span class="op">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span></code></pre></div>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span> <span class="er">data-jpkpf-filter-bar</span> <span class="er">data-jpkpf-post-type</span><span class="ot">=</span><span class="st">&quot;portfolio&quot;</span> <span class="er">data-jpkpf-base-url</span><span class="ot">=</span><span class="st">&quot;/portfolio/&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span> <span class="er">data-jpkpf-results</span> <span class="er">data-jpkpf-post-type</span><span class="ot">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">nav</span> <span class="er">data-jpkpf-pagination</span> <span class="er">data-jpkpf-post-type</span><span class="ot">=</span><span class="st">&quot;portfolio&quot;</span><span class="dt">&gt;</span>…<span class="dt">&lt;/</span><span class="kw">nav</span><span class="dt">&gt;</span></span></code></pre></div>
 <p>The <code>data-jpkpf-pagination</code> attribute on standalone
 pagination elements (blocks/shortcodes/Elementor) enables the JS to swap
 pagination content during AJAX filter requests, keeping pagination links
 filter-aware.</p>
 <h3 id="key-php-functions">Key PHP functions</h3>
-<div class="sourceCode" id="cb14"><pre
+<div class="sourceCode" id="cb14"><pre tabindex="0"
 class="sourceCode php"><code class="sourceCode php"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Settings</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get( <span class="st">&#39;general&#39;</span><span class="ot">,</span> <span class="st">&#39;url_endpoint&#39;</span><span class="ot">,</span> <span class="st">&#39;filter&#39;</span> )</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>jpkcom_postfilter_settings_get_group( <span class="st">&#39;layout&#39;</span> )</span>
@@ -3096,5 +3005,6 @@ Monochrome)</li>
 <li>Settings import/export (JSON)</li>
 <li>Translations: de_DE, de_DE_formal</li>
 </ul>
+</main>
 </body>
 </html>
